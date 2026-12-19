@@ -5,6 +5,10 @@ node_modules/
 dist/
 coverage/
 
+# Playwright output
+test-results/
+playwright-report/
+
 # Environment (keep the examples)
 .env
 .env.*
@@ -24,4 +28,6 @@ Thumbs.db
 
 # Local tooling and the test brief (not part of the deliverable)
 .claude/
+.agents/
+skills-lock.json
 HelpDeskPro.pdf

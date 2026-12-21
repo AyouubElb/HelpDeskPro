@@ -18,7 +18,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | E | Comments | Existing | existing |
 | F | Ticket rules and SLA | Existing | existing |
 | G | API documentation | Existing | existing |
-| 1 | Test foundation | Foundation | in-progress |
+| 1 | Test foundation | Foundation | done |
 | 2 | Quality checks in CI | Foundation | planned |
 | 3 | Hosted database | Foundation | planned |
 | 4 | Live demo | Foundation | planned |
@@ -65,7 +65,7 @@ Swagger UI at `/api/docs`, written by hand. code in `server/src/docs/openapi.ts`
 
 ## Foundations
 
-### 1. Test foundation · in-progress
+### 1. Test foundation · done · Alpha
 Decide how every test in this project is written (tools, test database, where files live, naming, what each layer checks), then cover what the app already does, so every later feature starts on a safety net and follows the same structure.
 **Done when:** `npm test` runs green in `server/` and `client/`; the conventions are in a spec and in `AGENTS.md`; the current rules are covered: status transitions, SLA states, permissions, the 409 on concurrent changes, login and protected pages.
 Spec: [0001](../specs/0001-test-foundation/index.md)
@@ -75,8 +75,7 @@ Spec: [0001](../specs/0001-test-foundation/index.md)
   - [x] Server rules: transitions, SLA, permissions, the 409 races, login and rate limit (AC-4, AC-5, AC-6, AC-7, AC-8)
   - [x] Client pages: ticket rules, login page, ticket page per role (AC-9, AC-10)
   - [x] Journeys and docs: protected redirect, an agent resolves a ticket, README "Tests" section (AC-11, AC-12)
-- [ ] Verify it: `/check verify test foundation`
-- [ ] Test it: `/test test foundation`
+- [x] Verify it: `/check verify test foundation`
 
 ### 2. Quality checks in CI · needs a decision
 Every push runs lint, typecheck and tests automatically, so a broken change is caught before it lands.

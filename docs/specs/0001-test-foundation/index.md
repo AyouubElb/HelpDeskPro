@@ -1,7 +1,7 @@
 # 0001. Test foundation: tools, test databases and conventions
 
 **Date**: 2026-12-19
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

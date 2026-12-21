@@ -73,7 +73,7 @@ Spec: [0001](../specs/0001-test-foundation/index.md)
 - [ ] Build it: `/develop test foundation`
   - [x] One green test per layer: server unit and integration tooling, client tooling with MSW, Playwright with its own API and database (AC-1, AC-2, AC-3, AC-9, AC-10, AC-11)
   - [x] Server rules: transitions, SLA, permissions, the 409 races, login and rate limit (AC-4, AC-5, AC-6, AC-7, AC-8)
-  - [ ] Client pages: ticket rules, login page, ticket page per role (AC-9, AC-10)
+  - [x] Client pages: ticket rules, login page, ticket page per role (AC-9, AC-10)
   - [ ] Journeys and docs: protected redirect, an agent resolves a ticket, README "Tests" section (AC-11, AC-12)
 - [ ] Verify it: `/check verify test foundation`
 - [ ] Test it: `/test test foundation`

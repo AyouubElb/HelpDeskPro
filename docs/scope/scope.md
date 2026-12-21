@@ -70,11 +70,11 @@ Decide how every test in this project is written (tools, test database, where fi
 **Done when:** `npm test` runs green in `server/` and `client/`; the conventions are in a spec and in `AGENTS.md`; the current rules are covered: status transitions, SLA states, permissions, the 409 on concurrent changes, login and protected pages.
 Spec: [0001](../specs/0001-test-foundation/index.md)
 - [x] Design it (spec): `/architect test foundation`
-- [ ] Build it: `/develop test foundation`
+- [x] Build it: `/develop test foundation`
   - [x] One green test per layer: server unit and integration tooling, client tooling with MSW, Playwright with its own API and database (AC-1, AC-2, AC-3, AC-9, AC-10, AC-11)
   - [x] Server rules: transitions, SLA, permissions, the 409 races, login and rate limit (AC-4, AC-5, AC-6, AC-7, AC-8)
   - [x] Client pages: ticket rules, login page, ticket page per role (AC-9, AC-10)
-  - [ ] Journeys and docs: protected redirect, an agent resolves a ticket, README "Tests" section (AC-11, AC-12)
+  - [x] Journeys and docs: protected redirect, an agent resolves a ticket, README "Tests" section (AC-11, AC-12)
 - [ ] Verify it: `/check verify test foundation`
 - [ ] Test it: `/test test foundation`
 

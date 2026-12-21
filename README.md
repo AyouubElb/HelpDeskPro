@@ -105,6 +105,31 @@ Les variables sont validées au démarrage : l'API refuse de démarrer si l'une 
 | `client` | `npm run dev` | Front en mode développement |
 | `client` | `npm run build` | Vérification des types et build de production dans `client/dist` |
 
+## Tests
+
+Les tests ne touchent jamais la base de développement `helpdeskpro`. Ils utilisent deux bases dédiées sur le même serveur PostgreSQL que `DATABASE_URL` (seul le nom de la base change) :
+
+| Base | Utilisée par | Préparée par |
+|---|---|---|
+| `helpdeskpro_test` | Tests d'intégration de l'API | Vitest, à chaque lancement : création si absente, migrations, politiques SLA. Les tables sont vidées avant chaque test |
+| `helpdeskpro_e2e` | Parcours Playwright | `npm run serve:e2e`, à chaque lancement : création si absente, migrations, seed |
+
+PostgreSQL doit tourner avant les tests d'intégration et E2E (par exemple `pg_ctl start` s'il n'est pas installé comme service).
+
+| Dossier | Commande | Effet |
+|---|---|---|
+| `server` | `npm test` | Tests unitaires et d'intégration |
+| `server` | `npm run test:unit` | Tests unitaires seuls, sans base de données |
+| `server` | `npm run test:int` | Tests d'intégration seuls (requêtes HTTP sur une vraie base) |
+| `server` | `npm run test:watch` | Vitest en mode surveillance |
+| `client` | `npm test` | Tests unitaires et tests de pages (API simulée par MSW, l'API n'a pas besoin de tourner) |
+| `client` | `npm run test:watch` | Vitest en mode surveillance |
+| `client` | `npm run test:e2e` | 3 parcours dans Chromium ; démarre lui-même l'API (port 3100) et le front (port 5174) |
+
+Avant le premier `npm run test:e2e`, installez Chromium dans `client/` : `npx playwright install chromium`.
+
+Sous Windows, lancez les tests depuis un chemin dont la lettre de lecteur est en majuscule (`D:\…` et non `d:\…`) : sinon Vitest 5 échoue avec « Vitest failed to find the runner » ([vitest-dev/vitest#11872](https://github.com/vitest-dev/vitest/issues/11872)).
+
 ## Structure du dépôt
 
 ```

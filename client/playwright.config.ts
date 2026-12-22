@@ -5,6 +5,9 @@ const CLIENT_PORT = 5174;
 
 export default defineConfig({
   testDir: 'e2e',
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   // Journeys share one seeded database.
   workers: 1,
   use: { baseURL: `http://localhost:${CLIENT_PORT}`, trace: 'retain-on-failure' },

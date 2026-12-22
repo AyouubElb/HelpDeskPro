@@ -20,7 +20,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | G | API documentation | Existing | existing |
 | 1 | Test foundation | Foundation | done |
 | 2 | Quality checks in CI | Foundation | done |
-| 3 | Hosted database | Foundation | planned |
+| 3 | Hosted database | Foundation | in-progress |
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | planned |
 | 6 | Customers | Slice 1 | planned |
@@ -90,10 +90,17 @@ Spec: [0002](../specs/0002-quality-checks-ci/index.md)
 - [x] Verify it: `/check verify quality checks in CI`
 - [ ] Test it: `/test quality checks in CI` (skipped: the CI jobs are the test)
 
-### 3. Hosted database · needs a decision
+### 3. Hosted database · in-progress
 Move from the PostgreSQL running on your own machine to a managed PostgreSQL in the cloud, so the live demo runs on a real database that stays up and is backed up. The provider is chosen at design time.
 **Done when:** the API runs against the hosted database with the migrations and seed applied; migrations run the same way locally and on the hosted database; the connection string stays out of the repo; backups and connection limits are known.
-- [ ] Design it (spec): `/architect hosted database`
+Spec: [0003](../specs/0003-hosted-database/index.md)
+- [x] Design it (spec): `/architect hosted database`
+- [ ] Build it: `/develop hosted database`
+  - [ ] Neon and migrations end to end: the Frankfurt project, `server/.env.hosted`, `db:deploy:hosted` applied and safe when the file is missing (AC-1, AC-2, AC-3, AC-6)
+  - [ ] Demo data and the API on Neon: `db:seed:hosted`, `dev:hosted`, login and a comment stored in Neon, wake up after idle (AC-4, AC-5, AC-6, AC-7)
+  - [ ] Facts and docs: measured version and `max_connections`, the README section and scripts table, local checks unchanged (AC-2, AC-6, AC-8)
+- [ ] Verify it: `/check verify hosted database`
+- [ ] Test it: `/test hosted database`
 
 ### 4. Live demo · needs a decision
 The app runs online with the demo accounts, so an interviewer can open a link. Deploying early proves the whole chain works before features pile up.
@@ -200,6 +207,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Admin audit log**: one global log of every action, for the admin · needs a decision
 - **Back to TypeScript 7**: move both packages to TypeScript 7 once typescript-eslint supports it as a stable peer (from spec 0002)
 - **Branch protection**: require the `server`, `client` and `e2e` checks on `main` if work moves to pull requests (from spec 0002)
+- **Least privilege database role**: the API connects to Neon with a role that only reads and writes rows, migrations keep the owner role; worth it once the hosted data cannot be rebuilt from the seed (from spec 0003)
 
 ## Legend
 

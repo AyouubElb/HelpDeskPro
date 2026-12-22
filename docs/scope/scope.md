@@ -82,11 +82,11 @@ Every push runs lint, typecheck and tests automatically, so a broken change is c
 **Done when:** lint is set up in both packages; a pull request shows a failing check when a test, a type or a lint rule breaks; the workflow passes a security review.
 Spec: [0002](../specs/0002-quality-checks-ci/index.md)
 - [x] Design it (spec): `/architect quality checks in CI`
-- [ ] Build it: `/develop quality checks in CI`
-  - [ ] Pipeline end to end: LF line endings, the hardened workflow running typecheck, tests, build and E2E green, Playwright failure evidence (AC-2, AC-8, AC-10, AC-11, AC-12)
-  - [ ] Formatting: Prettier in both packages, one reformat commit, `format:check` in CI (AC-1, AC-8)
-  - [ ] Lint: server on TypeScript 6.0, ESLint in both packages, existing code fixed, lint in CI, `npm run check` (AC-3, AC-4, AC-5, AC-6, AC-7, AC-8)
-  - [ ] Upkeep and proof: Dependabot, hardening and efficiency reviews, the throwaway red PR, README (AC-9, AC-10, AC-11, AC-12, AC-13, AC-14)
+- [x] Build it: `/develop quality checks in CI`
+  - [x] Pipeline end to end: LF line endings, the hardened workflow running typecheck, tests, build and E2E green, Playwright failure evidence (AC-2, AC-8, AC-10, AC-11, AC-12)
+  - [x] Formatting: Prettier in both packages, one reformat commit, `format:check` in CI (AC-1, AC-8)
+  - [x] Lint: server on TypeScript 6.0, ESLint in both packages, existing code fixed, lint in CI, `npm run check` (AC-3, AC-4, AC-5, AC-6, AC-7, AC-8)
+  - [x] Upkeep and proof: Dependabot, hardening and efficiency reviews, the throwaway red PR, README (AC-9, AC-10, AC-11, AC-12, AC-13, AC-14)
 - [ ] Verify it: `/check verify quality checks in CI`
 - [ ] Test it: `/test quality checks in CI`
 

@@ -4,7 +4,13 @@ let sequence = 0;
 
 export function makeUser(overrides: Partial<User> = {}): User {
   sequence += 1;
-  return { id: `user-${sequence}`, name: `Agent ${sequence}`, email: `agent.${sequence}@test.local`, role: 'agent', ...overrides };
+  return {
+    id: `user-${sequence}`,
+    name: `Agent ${sequence}`,
+    email: `agent.${sequence}@test.local`,
+    role: 'agent',
+    ...overrides,
+  };
 }
 
 export function makeTicket(overrides: Partial<Ticket> = {}): Ticket {

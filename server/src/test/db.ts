@@ -15,7 +15,8 @@ export function assertTestDatabase(name: string) {
 /** The dev DATABASE_URL with only the database name replaced, so any local credentials work. */
 export function testDatabaseUrl(name: string): string {
   assertTestDatabase(name);
-  const devUrl = process.env.DATABASE_URL ?? (existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')).DATABASE_URL : undefined);
+  const devUrl =
+    process.env.DATABASE_URL ?? (existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')).DATABASE_URL : undefined);
   if (!devUrl) throw new Error('DATABASE_URL is not set (environment or server/.env).');
 
   const url = new URL(devUrl);

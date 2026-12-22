@@ -74,7 +74,9 @@ export function AssignPanel({ ticket }: { ticket: Ticket }) {
       </Row>
       {user.role === 'admin' && (
         <p className="text-xs text-pencil">
-          {ticket.status === 'closed' ? 'Ticket fermé : l’agent ne change plus.' : 'Rouvrez le ticket pour changer d’agent.'}
+          {ticket.status === 'closed'
+            ? 'Ticket fermé : l’agent ne change plus.'
+            : 'Rouvrez le ticket pour changer d’agent.'}
         </p>
       )}
     </section>
@@ -93,7 +95,12 @@ function AssignForm({ ticket }: { ticket: Ticket }) {
         <label htmlFor="agent" className="label">
           Agent
         </label>
-        <select id="agent" className="input select" value={agentId} onChange={(event) => setAgentId(event.target.value)}>
+        <select
+          id="agent"
+          className="input select"
+          value={agentId}
+          onChange={(event) => setAgentId(event.target.value)}
+        >
           <option value="">Choisir un agent</option>
           {agents.data?.map((agent) => (
             <option key={agent.id} value={agent.id}>

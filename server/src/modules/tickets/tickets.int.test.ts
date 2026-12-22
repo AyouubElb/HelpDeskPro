@@ -79,7 +79,9 @@ describe('POST /api/tickets', () => {
     async (priority, hours) => {
       const agent = await createUser({ role: 'agent' });
 
-      const res = await (await loginAs(agent))
+      const res = await (
+        await loginAs(agent)
+      )
         .post('/api/tickets')
         .send({ title: 'Imprimante en panne', description: 'Le client ne peut plus imprimer ses factures.', priority });
 

@@ -60,7 +60,9 @@ describe('canDelete', () => {
 
 describe('statusBlockedReason', () => {
   it('asks the admin to assign an unassigned ticket', () => {
-    expect(statusBlockedReason(admin, makeTicket({ assignedTo: null }))).toBe('Assignez un agent pour changer le statut.');
+    expect(statusBlockedReason(admin, makeTicket({ assignedTo: null }))).toBe(
+      'Assignez un agent pour changer le statut.',
+    );
   });
 
   it('tells an agent that an admin must assign the ticket first', () => {

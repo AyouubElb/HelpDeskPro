@@ -72,7 +72,9 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
 
   const describedBy = (field: keyof TicketInput) => (errors[field] ? `${field}-error` : undefined);
   const formError =
-    mutation.isError && Object.keys(getFieldErrors(mutation.error)).length === 0 ? getErrorMessage(mutation.error) : null;
+    mutation.isError && Object.keys(getFieldErrors(mutation.error)).length === 0
+      ? getErrorMessage(mutation.error)
+      : null;
   const saving = mutation.isPending;
 
   return (
@@ -147,7 +149,13 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving && <span aria-hidden="true" className="spin" />}
-            {ticket ? (saving ? 'Enregistrement en cours' : 'Enregistrer') : saving ? 'Création en cours' : 'Créer le ticket'}
+            {ticket
+              ? saving
+                ? 'Enregistrement en cours'
+                : 'Enregistrer'
+              : saving
+                ? 'Création en cours'
+                : 'Créer le ticket'}
           </button>
         </div>
       </form>

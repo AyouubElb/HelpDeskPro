@@ -65,7 +65,14 @@ export default function TicketsPage() {
     // Only a new debounced value writes to the URL; other URL changes must not trigger it.
   }, [debouncedSearch]);
 
-  const params: TicketParams = { status, priority, assignedTo, search: urlSearch || undefined, page, pageSize: PAGE_SIZE };
+  const params: TicketParams = {
+    status,
+    priority,
+    assignedTo,
+    search: urlSearch || undefined,
+    page,
+    pageSize: PAGE_SIZE,
+  };
   const tickets = useTickets(params);
   const agents = useAgents();
   const data = tickets.data;
@@ -101,7 +108,10 @@ export default function TicketsPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-[1_1_300px]">
-          <SearchIcon size={14} className="pointer-events-none absolute top-1/2 left-[11px] -translate-y-1/2 text-pencil" />
+          <SearchIcon
+            size={14}
+            className="pointer-events-none absolute top-1/2 left-[11px] -translate-y-1/2 text-pencil"
+          />
           <label htmlFor="search" className="sr-only">
             Rechercher
           </label>
@@ -145,8 +155,9 @@ export default function TicketsPage() {
 
       {!data && tickets.isPending && <SkeletonRows />}
       {!data && tickets.isError && <BrokenState onRetry={() => tickets.refetch()} />}
-      {data && data.data.length === 0 && (
-        filtered ? (
+      {data &&
+        data.data.length === 0 &&
+        (filtered ? (
           <EmptyState
             title="Aucun ticket ne correspond"
             text="Changez les filtres ou la recherche."
@@ -158,8 +169,7 @@ export default function TicketsPage() {
           />
         ) : (
           <EmptyState title="Aucun ticket pour l’instant" text="Les tickets créés apparaîtront ici." />
-        )
-      )}
+        ))}
       {data && data.data.length > 0 && (
         <>
           <div className={`card overflow-x-auto transition-opacity ${tickets.isPlaceholderData ? 'opacity-60' : ''}`}>
@@ -188,7 +198,9 @@ export default function TicketsPage() {
                     <td>
                       <PriorityLabel priority={ticket.priority} />
                     </td>
-                    <td className={ticket.assignedTo ? '' : 'text-pencil'}>{ticket.assignedTo?.name ?? 'Non assigné'}</td>
+                    <td className={ticket.assignedTo ? '' : 'text-pencil'}>
+                      {ticket.assignedTo?.name ?? 'Non assigné'}
+                    </td>
                     <td>
                       <SlaDue ticket={ticket} />
                     </td>

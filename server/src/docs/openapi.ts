@@ -189,8 +189,12 @@ export const openApiDocument = {
       },
     },
     responses: {
-      Error400: errorResponse('Données invalides (`VALIDATION_ERROR`) ou assignation à un non-agent (`INVALID_ASSIGNEE`)'),
-      Error401: errorResponse('Session absente ou expirée (`UNAUTHORIZED`), identifiants incorrects (`INVALID_CREDENTIALS`)'),
+      Error400: errorResponse(
+        'Données invalides (`VALIDATION_ERROR`) ou assignation à un non-agent (`INVALID_ASSIGNEE`)',
+      ),
+      Error401: errorResponse(
+        'Session absente ou expirée (`UNAUTHORIZED`), identifiants incorrects (`INVALID_CREDENTIALS`)',
+      ),
       Error403: errorResponse('Action non autorisée pour ce rôle, ou origine refusée (`FORBIDDEN`)'),
       Error404: errorResponse('Ticket ou utilisateur introuvable (`NOT_FOUND`)'),
       Error409: errorResponse(
@@ -302,8 +306,7 @@ export const openApiDocument = {
       patch: {
         tags: ['Tickets'],
         summary: 'Assigner ou désassigner',
-        description:
-          'Admin uniquement. `assignedTo: null` désassigne : un ticket `in_progress` repasse alors `open`.',
+        description: 'Admin uniquement. `assignedTo: null` désassigne : un ticket `in_progress` repasse alors `open`.',
         requestBody: requestBody('AssignTicketInput'),
         responses: { 200: response('Ticket mis à jour', 'Ticket'), ...errors(400, 401, 403, 404, 409) },
       },

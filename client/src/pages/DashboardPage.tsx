@@ -12,7 +12,9 @@ function Tile({ label, value, sub, late = false }: { label: string; value: numbe
   return (
     <div className={`card grid gap-[5px] p-3.5 ${late ? 'border-red' : ''}`}>
       <span className="text-[12.5px] text-pencil">{label}</span>
-      <b className={`text-2xl leading-tight font-bold tracking-[-0.01em] tabular-nums ${late ? 'text-red' : ''}`}>{value}</b>
+      <b className={`text-2xl leading-tight font-bold tracking-[-0.01em] tabular-nums ${late ? 'text-red' : ''}`}>
+        {value}
+      </b>
       <span className="text-[12.5px] text-pencil">{sub}</span>
     </div>
   );
@@ -47,12 +49,20 @@ export default function DashboardPage() {
             <Tile
               label="Ouverts"
               value={stats.data.open}
-              sub={<Link to="/tickets?status=open" className={tileLink}>Voir les tickets ouverts</Link>}
+              sub={
+                <Link to="/tickets?status=open" className={tileLink}>
+                  Voir les tickets ouverts
+                </Link>
+              }
             />
             <Tile
               label="En cours"
               value={stats.data.inProgress}
-              sub={<Link to="/tickets?status=in_progress" className={tileLink}>Voir les tickets en cours</Link>}
+              sub={
+                <Link to="/tickets?status=in_progress" className={tileLink}>
+                  Voir les tickets en cours
+                </Link>
+              }
             />
             <Tile
               label="En retard"

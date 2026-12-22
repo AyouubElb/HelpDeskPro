@@ -121,7 +121,7 @@ const tickets: SeedTicket[] = [
   },
   {
     title: "Ajout d'un utilisateur au compte entreprise",
-    description: "Le client Atlas Logistique demande un accès pour sa nouvelle assistante de direction.",
+    description: 'Le client Atlas Logistique demande un accès pour sa nouvelle assistante de direction.',
     priority: 'low',
     status: 'closed',
     createdBy: 'youssef',

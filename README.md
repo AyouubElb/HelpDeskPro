@@ -1,5 +1,7 @@
 # HelpDeskPro
 
+[![CI](https://github.com/AyouubElb/HelpDeskPro/actions/workflows/ci.yml/badge.svg)](https://github.com/AyouubElb/HelpDeskPro/actions/workflows/ci.yml)
+
 Système de tickets support avec suivi des délais de résolution (SLA) : le personnel enregistre les demandes des clients, l'admin les répartit entre les agents, les agents les traitent, et chacun voit d'un coup d'œil ce qui est en retard.
 
 Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en TypeScript de bout en bout.
@@ -104,6 +106,10 @@ Les variables sont validées au démarrage : l'API refuse de démarrer si l'une 
 | `server` | `npm run db:reset` | Recrée la base à vide (supprime toutes les données) |
 | `client` | `npm run dev` | Front en mode développement |
 | `client` | `npm run build` | Vérification des types et build de production dans `client/dist` |
+| `server`, `client` | `npm run format` | Formate le code avec Prettier |
+| `server`, `client` | `npm run format:check` | Vérifie le formatage sans modifier les fichiers |
+| `server`, `client` | `npm run lint` | ESLint, aucun avertissement toléré |
+| `server`, `client` | `npm run check` | Ce que vérifie la CI : formatage, lint, types, tests et build. Dans `server`, PostgreSQL doit tourner |
 
 ## Tests
 

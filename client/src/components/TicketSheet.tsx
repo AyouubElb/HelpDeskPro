@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router';
 import Field from './Field';
@@ -29,7 +29,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
     register,
     handleSubmit,
     setError,
-    watch,
+    control,
     formState: { errors },
   } = useForm<TicketInput>({
     resolver: zodResolver(ticketSchema),
@@ -37,7 +37,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
       ? { title: ticket.title, description: ticket.description, priority: ticket.priority }
       : { title: '', description: '', priority: 'medium' },
   });
-  const priority = watch('priority');
+  const priority = useWatch({ control, name: 'priority' });
   const otherDelays = PRIORITIES.filter((p) => p !== priority)
     .reverse()
     .map((p, i) => `${i === 0 ? PRIORITY_LABELS[p] : PRIORITY_LABELS[p].toLowerCase()} : ${SLA_HOURS[p]} h`)
@@ -63,7 +63,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
       create.mutate(values, {
         onSuccess: (created) => {
           close();
-          navigate(`/tickets/${created.id}`);
+          void navigate(`/tickets/${created.id}`);
         },
         onError,
       });
@@ -79,7 +79,11 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
 
   return (
     <dialog ref={dialogRef} onClose={onClose} aria-labelledby="ticket-sheet-title" className="sheet">
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+        className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]"
+      >
         <div className="flex items-center justify-between gap-2.5 border-b border-line px-5 py-4">
           <h2 id="ticket-sheet-title" className="font-mono text-base font-semibold">
             {ticket ? 'Modifier le ticket' : 'Nouveau ticket'}

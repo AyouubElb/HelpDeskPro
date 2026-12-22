@@ -35,8 +35,8 @@ function useTicketChanged() {
   const queryClient = useQueryClient();
   return (ticket: Ticket) => {
     queryClient.setQueryData(ticketKeys.detail(ticket.id), ticket);
-    queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
-    queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
+    void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
+    void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
   };
 }
 
@@ -106,8 +106,8 @@ export function useDeleteTicket() {
     mutationFn: (ticket: Ticket) => ticketsApi.remove(ticket.id),
     meta: { inlineError: true },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
+      void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
       toast.success('Ticket supprimé.');
     },
   });
@@ -119,7 +119,7 @@ export function useAddComment(id: string) {
     mutationFn: (message: string) => ticketsApi.addComment(id, message),
     meta: { inlineError: true },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ticketKeys.comments(id) });
+      void queryClient.invalidateQueries({ queryKey: ticketKeys.comments(id) });
       toast.success('Commentaire ajouté.');
     },
   });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { PlusIcon, SearchIcon } from '../components/Icons';
 import { BrokenState, EmptyState, PageHead, SkeletonRows } from '../components/PageStates';
@@ -59,10 +59,12 @@ export default function TicketsPage() {
     });
   };
 
-  useEffect(() => {
-    const value = debouncedSearch.trim();
+  // Only a new debounced value writes to the URL; other URL changes must not trigger it.
+  const writeSearch = useEffectEvent((value: string) => {
     if (value !== urlSearch) updateParams({ search: value || undefined });
-    // Only a new debounced value writes to the URL; other URL changes must not trigger it.
+  });
+  useEffect(() => {
+    writeSearch(debouncedSearch.trim());
   }, [debouncedSearch]);
 
   const params: TicketParams = {

@@ -33,5 +33,5 @@ api.interceptors.response.use(undefined, (error) => {
   if (axios.isAxiosError(error) && error.response?.status === 401) {
     queryClient.setQueryData(authKeys.me, null);
   }
-  return Promise.reject(error);
+  throw error;
 });

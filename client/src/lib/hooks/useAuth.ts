@@ -25,7 +25,7 @@ export function useLogin() {
     meta: { inlineError: true },
     onSuccess: (user) => {
       queryClient.setQueryData(authKeys.me, user);
-      navigate('/', { replace: true });
+      void navigate('/', { replace: true });
     },
   });
 }
@@ -38,7 +38,7 @@ export function useLogout() {
     onSuccess: () => {
       queryClient.clear();
       queryClient.setQueryData(authKeys.me, null);
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     },
   });
 }

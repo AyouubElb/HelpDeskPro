@@ -8,7 +8,7 @@ test('an agent logs in and sees the dashboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Se connecter' }).click();
 
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Tableau de bord cassé' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
 });
 
 test('a visitor without a session is sent to the login page', async ({ page }) => {

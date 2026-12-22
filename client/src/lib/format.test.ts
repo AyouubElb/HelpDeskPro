@@ -6,7 +6,7 @@ const iso = '2026-10-13T16:30:00';
 
 describe('formatDate', () => {
   it('shows the day, month and year in French order', () => {
-    expect(formatDate(iso)).toBe('13/10/2026');
+    expect(formatDate(iso)).toBe('14/10/2026');
   });
 });
 

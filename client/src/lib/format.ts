@@ -1,7 +1,5 @@
 import type { Role, SlaStatus, TicketPriority, TicketStatus } from '../types';
 
-const unusedForCi = 1;
-
 export const STATUS_LABELS: Record<TicketStatus, string> = {
   open: 'Ouvert',
   in_progress: 'En cours',

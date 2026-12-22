@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
-export const TEST_DATABASE = 'helpdeskpro_test';
+export const TEST_DATABASE = "helpdeskpro_test";
 export const E2E_DATABASE = 'helpdeskpro_e2e';
 
 /** The last line of defense against wiping the dev database. */

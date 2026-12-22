@@ -17,7 +17,7 @@ describe('guardedWrite under a concurrent change', () => {
     const res = await client.patch(`/api/tickets/${ticket.id}/status`).send({ status: 'resolved' });
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe('TICKET_MODIFIED');
+    expect(res.body).toMatchObject({ error: { code: 'TICKET_MODIFIED' } });
   });
 
   it('refuses the agent when the admin reassigns the ticket between the check and the write', async () => {
@@ -34,7 +34,7 @@ describe('guardedWrite under a concurrent change', () => {
     const res = await client.patch(`/api/tickets/${ticket.id}/status`).send({ status: 'resolved' });
 
     expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('FORBIDDEN');
+    expect(res.body).toMatchObject({ error: { code: 'FORBIDDEN' } });
     const stored = await prisma.ticket.findUniqueOrThrow({ where: { id: ticket.id } });
     expect(stored).toMatchObject({ assignedToId: other.id, status: 'in_progress' });
   });

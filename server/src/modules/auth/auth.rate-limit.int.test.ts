@@ -16,6 +16,6 @@ describe('POST /api/auth/login', () => {
     const res = await failedLogin();
 
     expect(res.status).toBe(429);
-    expect(res.body.error.code).toBe('TOO_MANY_REQUESTS');
+    expect(res.body).toMatchObject({ error: { code: 'TOO_MANY_REQUESTS' } });
   }, 15_000);
 });

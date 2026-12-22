@@ -21,7 +21,7 @@ describe('POST /api/auth/login', () => {
     const res = await request(app).post('/api/auth/login').send({ email: user.email, password: 'wrong-password' });
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+    expect(res.body).toMatchObject({ error: { code: 'INVALID_CREDENTIALS' } });
     expect(res.headers['set-cookie']).toBeUndefined();
   });
 });
@@ -47,6 +47,6 @@ describe('POST /api/auth/logout', () => {
 
     expect(logout.status).toBe(204);
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe('UNAUTHORIZED');
+    expect(res.body).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
   });
 });

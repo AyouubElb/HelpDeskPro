@@ -5,7 +5,7 @@ import { ACCESS_TOKEN_COOKIE, verifyAccessToken, type AuthUser } from '../module
 
 /** Reads the JWT from the httpOnly cookie and attaches the user to the request. */
 export const authenticate: RequestHandler = (req, _res, next) => {
-  const token: unknown = req.cookies?.[ACCESS_TOKEN_COOKIE];
+  const token = (req.cookies as Record<string, unknown> | undefined)?.[ACCESS_TOKEN_COOKIE];
   if (typeof token !== 'string') throw unauthorized();
 
   req.user = verifyAccessToken(token);

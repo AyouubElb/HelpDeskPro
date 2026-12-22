@@ -12,7 +12,8 @@ import {
 
 /** Request bodies are generated from the Zod schemas the API validates with, so docs and validation cannot drift. */
 function fromZod(schema: z.ZodType) {
-  const { $schema: _dialect, ...jsonSchema } = z.toJSONSchema(schema, { io: 'input' });
+  const jsonSchema = z.toJSONSchema(schema, { io: 'input' });
+  delete jsonSchema.$schema;
   return jsonSchema;
 }
 

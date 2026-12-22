@@ -29,5 +29,6 @@ Thumbs.db
 # Local tooling and the test brief (not part of the deliverable)
 .claude/
 .agents/
+docs/.agent-cache/
 skills-lock.json
 HelpDeskPro.pdf

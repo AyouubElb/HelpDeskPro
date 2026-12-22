@@ -184,10 +184,10 @@ Tracer Bullet: slice 1 runs the existing checks end to end on GitHub, already lo
 
 ## Follow-up
 
-- [ ] `/sync`: root `AGENTS.md` `## Stack` and `## Commands` gain ESLint, Prettier, GitHub Actions, `npm run check` and `npm run format`; note the server now runs TypeScript 6.0 and why.
-- [ ] `/sync`: root `AGENTS.md` `## Agent skills` gains `github-actions-efficiency` (`github/awesome-copilot`, `.agents/skills/github-actions-efficiency/`); its `Declined:` line records `patricio0312rev/skills@eslint-prettier-config` and `wshobson/agents@github-actions-templates` (both contradict this spec) and the GitHub MCP server (the `gh` CLI covers it).
-- [ ] `/sync`: remove "No lint is set up in this package yet" from `client/AGENTS.md`, and add a gotcha in both package files: keep `typescript` below 6.1 until typescript-eslint supports 7.
+- [x] `/sync`: root `AGENTS.md` `## Stack` and `## Commands` gain ESLint, Prettier, GitHub Actions, `npm run check` and `npm run format`; note the server now runs TypeScript 6.0 and why.
+- [x] `/sync`: root `AGENTS.md` `## Agent skills` gains `github-actions-efficiency` (`github/awesome-copilot`, `.agents/skills/github-actions-efficiency/`); its `Declined:` line records `patricio0312rev/skills@eslint-prettier-config` and `wshobson/agents@github-actions-templates` (both contradict this spec) and the GitHub MCP server (the `gh` CLI covers it).
+- [x] `/sync`: remove "No lint is set up in this package yet" from `client/AGENTS.md`, and add a gotcha in both package files: keep `typescript` below 6.1 until typescript-eslint supports 7.
 - [ ] When typescript-eslint supports TypeScript 7 as a stable peer (issue #10940), move both packages to 7 in one change.
 - [ ] If you start working through pull requests, turn on branch protection for `main` with `server`, `client` and `e2e` as required checks.
 - [ ] Spec 0001's Follow-up item "Feature 2 (CI)" is covered by this spec.
-- [ ] `docs/.agent-cache/` (the local research and tool discovery cache from this design) is not gitignored yet; add it to `.gitignore`, or delete it.
+- [x] `docs/.agent-cache/` (the local research and tool discovery cache from this design) is not gitignored yet; add it to `.gitignore`, or delete it.

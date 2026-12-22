@@ -1,7 +1,7 @@
 # 0002. Quality checks in CI: lint, format, types, tests and E2E on every push
 
 **Date**: 2026-12-21
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

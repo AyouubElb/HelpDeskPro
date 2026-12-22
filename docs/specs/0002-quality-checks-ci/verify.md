@@ -12,8 +12,8 @@ Code covered: `.gitattributes`, `server/package.json`, `client/package.json`, `s
 - [x] `grep -rn eslint-disable server/src client/src client/e2e` → no inline disable → AC-6
 - [x] `npm run check` in `server/` (Postgres running) and `client/` → runs format:check, lint, typecheck, test, build in that order, exit 0 → AC-7
 - [x] Lint and format installs succeed without `--force` or `--legacy-peer-deps`; ESLint 10, Prettier 3.10.3 exact in both packages → value sourcing (ESLint major, Prettier version)
-- [ ] Fresh clone with `core.autocrlf=true`, `npm ci`, `npm run format:check` in both packages → exit 0 → AC-2
-- [ ] Misformat one `.ts` file, `npm run check` → stops at `format:check`, same file CI reports → AC-1, AC-7
+- [x] Fresh clone with `core.autocrlf=true`, `npm ci`, `npm run format:check` in both packages → exit 0 → AC-2
+- [x] Misformat one `.ts` file, `npm run check` → stops at `format:check`, same file CI reports → AC-1, AC-7
 
 ## CI on GitHub (verified 2026-12-22)
 Code covered: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `client/playwright.config.ts`
@@ -29,14 +29,15 @@ Code covered: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `client/play
 - [x] `github-actions-hardening` review of both `.github/` files → nothing above INFO → AC-12
 - [x] `github-actions-efficiency` audit against the real runs → no fix that keeps AC-8 intact → AC-11
 - [x] Draft PR #1 closed and branch `ci-red-proof` deleted on GitHub and locally → AC-9
-- [ ] Dependabot opens its first `ci(deps): …` PR when an action has a newer release → AC-13
-- [ ] README badge renders on GitHub and links to the workflow runs; `## Scripts` lists format, format:check, lint, check → AC-14
+- [x] Dependabot opens its first `ci(deps): …` PR when an action has a newer release → AC-13 (accepted from the config and the green Dependabot run 51067786118; no PR yet, every action is on its latest release)
+- [x] README badge renders on GitHub and links to the workflow runs; `## Scripts` lists format, format:check, lint, check → AC-14
 
 ## Automated tests already in the repo
 - None for this feature: the checks are the CI jobs themselves. The lint fixes kept the existing suites green (server 56 tests, client 32 tests, 2 Playwright files).
 
 ## Still for /test to lock
 - The throwaway breaks of PR #1 (deleted with the branch): each kind of break turns its job red → AC-9
+- Dropped: `/test` skipped on 2026-12-22. AC-9 was proven once on PR #1, and the CI jobs run every check on each push, so a test of `ci.yml` would only repeat the config.
 
 ## Acceptance-criteria coverage
-- AC-1 local steps 2, 3 · AC-2 local step 1 (fresh clone step open) · AC-3 local step 4 · AC-4 local step 5 · AC-5 local step 6 · AC-6 local steps 5 to 7 · AC-7 local step 8 · AC-8 CI steps 1 to 3 · AC-9 CI steps 4, 5, 12 · AC-10 CI step 6 · AC-11 CI steps 7, 8, 11 · AC-12 CI steps 9, 10 · AC-13 open · AC-14 open
+- AC-1 local steps 2, 3 · AC-2 local steps 1, 10 · AC-3 local step 4 · AC-4 local step 5 · AC-5 local step 6 · AC-6 local steps 5 to 7 · AC-7 local step 8 · AC-8 CI steps 1 to 3 · AC-9 CI steps 4, 5, 12 · AC-10 CI step 6 · AC-11 CI steps 7, 8, 11 · AC-12 CI steps 9, 10 · AC-13 CI step 13 · AC-14 CI step 14

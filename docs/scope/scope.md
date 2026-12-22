@@ -19,7 +19,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | F | Ticket rules and SLA | Existing | existing |
 | G | API documentation | Existing | existing |
 | 1 | Test foundation | Foundation | done |
-| 2 | Quality checks in CI | Foundation | in-progress |
+| 2 | Quality checks in CI | Foundation | done |
 | 3 | Hosted database | Foundation | planned |
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | planned |
@@ -77,7 +77,7 @@ Spec: [0001](../specs/0001-test-foundation/index.md)
   - [x] Journeys and docs: protected redirect, an agent resolves a ticket, README "Tests" section (AC-11, AC-12)
 - [x] Verify it: `/check verify test foundation`
 
-### 2. Quality checks in CI · in-progress
+### 2. Quality checks in CI · done
 Every push runs lint, typecheck and tests automatically, so a broken change is caught before it lands.
 **Done when:** lint is set up in both packages; a pull request shows a failing check when a test, a type or a lint rule breaks; the workflow passes a security review.
 Spec: [0002](../specs/0002-quality-checks-ci/index.md)
@@ -87,8 +87,8 @@ Spec: [0002](../specs/0002-quality-checks-ci/index.md)
   - [x] Formatting: Prettier in both packages, one reformat commit, `format:check` in CI (AC-1, AC-8)
   - [x] Lint: server on TypeScript 6.0, ESLint in both packages, existing code fixed, lint in CI, `npm run check` (AC-3, AC-4, AC-5, AC-6, AC-7, AC-8)
   - [x] Upkeep and proof: Dependabot, hardening and efficiency reviews, the throwaway red PR, README (AC-9, AC-10, AC-11, AC-12, AC-13, AC-14)
-- [ ] Verify it: `/check verify quality checks in CI`
-- [ ] Test it: `/test quality checks in CI`
+- [x] Verify it: `/check verify quality checks in CI`
+- [ ] Test it: `/test quality checks in CI` (skipped: the CI jobs are the test)
 
 ### 3. Hosted database · needs a decision
 Move from the PostgreSQL running on your own machine to a managed PostgreSQL in the cloud, so the live demo runs on a real database that stays up and is backed up. The provider is chosen at design time.

@@ -19,7 +19,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | F | Ticket rules and SLA | Existing | existing |
 | G | API documentation | Existing | existing |
 | 1 | Test foundation | Foundation | done |
-| 2 | Quality checks in CI | Foundation | planned |
+| 2 | Quality checks in CI | Foundation | in-progress |
 | 3 | Hosted database | Foundation | planned |
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | planned |
@@ -77,10 +77,18 @@ Spec: [0001](../specs/0001-test-foundation/index.md)
   - [x] Journeys and docs: protected redirect, an agent resolves a ticket, README "Tests" section (AC-11, AC-12)
 - [x] Verify it: `/check verify test foundation`
 
-### 2. Quality checks in CI · needs a decision
+### 2. Quality checks in CI · in-progress
 Every push runs lint, typecheck and tests automatically, so a broken change is caught before it lands.
 **Done when:** lint is set up in both packages; a pull request shows a failing check when a test, a type or a lint rule breaks; the workflow passes a security review.
-- [ ] Design it (spec): `/architect quality checks in CI`
+Spec: [0002](../specs/0002-quality-checks-ci/index.md)
+- [x] Design it (spec): `/architect quality checks in CI`
+- [ ] Build it: `/develop quality checks in CI`
+  - [ ] Pipeline end to end: LF line endings, the hardened workflow running typecheck, tests, build and E2E green, Playwright failure evidence (AC-2, AC-8, AC-10, AC-11, AC-12)
+  - [ ] Formatting: Prettier in both packages, one reformat commit, `format:check` in CI (AC-1, AC-8)
+  - [ ] Lint: server on TypeScript 6.0, ESLint in both packages, existing code fixed, lint in CI, `npm run check` (AC-3, AC-4, AC-5, AC-6, AC-7, AC-8)
+  - [ ] Upkeep and proof: Dependabot, hardening and efficiency reviews, the throwaway red PR, README (AC-9, AC-10, AC-11, AC-12, AC-13, AC-14)
+- [ ] Verify it: `/check verify quality checks in CI`
+- [ ] Test it: `/test quality checks in CI`
 
 ### 3. Hosted database · needs a decision
 Move from the PostgreSQL running on your own machine to a managed PostgreSQL in the cloud, so the live demo runs on a real database that stays up and is backed up. The provider is chosen at design time.
@@ -190,6 +198,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Shared rules package**: one source for rules and types used by both client and server · needs a decision
 - **Data fetching upgrades**: retries, request cancellation, optimistic comments · needs a decision
 - **Admin audit log**: one global log of every action, for the admin · needs a decision
+- **Back to TypeScript 7**: move both packages to TypeScript 7 once typescript-eslint supports it as a stable peer (from spec 0002)
+- **Branch protection**: require the `server`, `client` and `e2e` checks on `main` if work moves to pull requests (from spec 0002)
 
 ## Legend
 

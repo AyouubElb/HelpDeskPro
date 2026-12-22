@@ -11,7 +11,9 @@ export const notFoundHandler: RequestHandler = (req) => {
 };
 
 /** Single place where errors become HTTP responses. Never leaks stack traces or SQL details. */
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+
   if (err instanceof AppError) {
     return sendError(res, err.status, err.code, err.message, err.details);
   }

@@ -94,6 +94,34 @@ Les variables sont validées au démarrage : l'API refuse de démarrer si l'une 
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:3000/api` | Adresse de l'API |
 
+## Base de données hébergée
+
+La démo en ligne utilise une base PostgreSQL gérée chez **Neon**. Le développement, les tests et la CI restent sur la base locale : seuls les trois scripts `*:hosted` ci dessous touchent Neon.
+
+**Créer `server/.env.hosted`** (ignoré par git, ne jamais le committer) :
+
+1. Dans la console Neon, bouton **Connect**, base `helpdeskpro`, **Connection pooling désactivé** : l'hôte ne doit pas contenir `-pooler`, car `migrate deploy` a besoin d'une connexion directe.
+2. Copier la chaîne de connexion et remplacer tout ce qui suit `?` par `sslmode=verify-full` (chiffrement et vérification du certificat du serveur).
+3. Enregistrer une seule ligne :
+
+```
+DATABASE_URL=postgresql://<rôle>:<mot de passe>@<hôte>/helpdeskpro?sslmode=verify-full
+```
+
+Seul `DATABASE_URL` vient de ce fichier ; les autres variables restent lues dans `server/.env`. Si `.env.hosted` manque, les scripts s'arrêtent avant toute connexion.
+
+| Commande (dans `server`) | Effet |
+|---|---|
+| `npm run db:deploy:hosted` | Applique les migrations en attente sur Neon. Ne supprime jamais de données. |
+| `npm run db:seed:hosted` | **Vide puis recharge** les données de démo sur Neon : c'est la remise à zéro de la démo. |
+| `npm run dev:hosted` | Lance l'API locale sur la base Neon. |
+
+> **Attention :** avec `dev:hosted`, tout ce que vous créez ou modifiez part dans la démo en ligne. `db:seed:hosted` efface tout et remet les données de démo.
+
+Seul `migrate deploy` s'exécute sur Neon : un changement de schéma se crée en local avec `db:migrate`, est committé, puis déployé avec `db:deploy:hosted`.
+
+Si `db:seed:hosted` échoue avec `P2028` juste après une période d'inactivité, il suffit de le relancer : le réveil de la base a dépassé le délai de 2 secondes accordé à la transaction.
+
 ## Scripts
 
 | Dossier | Commande | Effet |
@@ -104,6 +132,9 @@ Les variables sont validées au démarrage : l'API refuse de démarrer si l'une 
 | `server` | `npm run db:migrate` / `db:deploy` | Applique les migrations (développement / production) |
 | `server` | `npm run db:seed` | Insère les données de test |
 | `server` | `npm run db:reset` | Recrée la base à vide (supprime toutes les données) |
+| `server` | `npm run db:deploy:hosted` | Applique les migrations sur la base hébergée (Neon) |
+| `server` | `npm run db:seed:hosted` | Remet à zéro les données de la démo hébergée |
+| `server` | `npm run dev:hosted` | API locale branchée sur la base hébergée (écrit dans la démo) |
 | `client` | `npm run dev` | Front en mode développement |
 | `client` | `npm run build` | Vérification des types et build de production dans `client/dist` |
 | `server`, `client` | `npm run format` | Formate le code avec Prettier |

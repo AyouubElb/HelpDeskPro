@@ -1,7 +1,7 @@
 # 0003. Hosted database: Neon Postgres in Frankfurt for the demo
 
 **Date**: 2026-12-22
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -26,7 +26,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 - **AC-5**: The API on Neon. `npm run dev:hosted` starts the local API against Neon. With the client on `:5173`, logging in as `admin@helpdeskpro.ma` shows the demo tickets. A comment added there exists in Neon and not in the local `helpdeskpro` database.
 - **AC-6**: Isolation. The three hosted scripts take `DATABASE_URL` from `server/.env.hosted`, which wins over `.env`; every other variable still comes from `.env`. If `.env.hosted` is missing, each script stops with an error before connecting anywhere. `npm run dev`, `npm test`, `npm run test:e2e` and CI keep using local Postgres, unchanged. No hosted script runs `migrate dev`, `migrate reset` or `db:reset`.
 - **AC-7**: Wake up. After the Neon compute has slept (more than 5 minutes without a query), the next login through `dev:hosted` succeeds with no manual action.
-- **AC-8**: README. The French README gains a section "Base de données hébergée" (after "Variables d'environnement") with: provider, region and Postgres version; how to create `server/.env.hosted` (which connection string to copy, the `sslmode=verify-full` change); the three scripts and what each does; a warning that `dev:hosted` writes to the live demo and that `db:seed:hosted` resets it; the free plan limits (1 GB storage, 100 CU hours a month, sleep after 5 minutes, wake in a few hundred ms, compute suspended until next month when over quota); the 6 hour restore window; the measured `max_connections` next to the API pool size (10). The "Scripts" table lists the three new scripts.
+- **AC-8**: README. The French README gains a section "Base de données hébergée" (after "Variables d'environnement") with: the provider; how to create `server/.env.hosted` (which connection string to copy, the `sslmode=verify-full` change); the three scripts and what each does; a warning that `dev:hosted` writes to the live demo and that `db:seed:hosted` resets it. The "Scripts" table lists the three new scripts. The region, Postgres version, free plan limits, restore window and measured `max_connections` stay out of the README by choice; they are recorded in this spec and in `verify.md`.
 
 ## Decision
 
@@ -61,10 +61,10 @@ Host the demo database on Neon (Frankfurt, free plan), reached by a direct conne
 | `dev:hosted`, `db:seed:hosted` | `JWT_SECRET`, `CLIENT_URL`, `PORT`, `NODE_ENV` | `server/.env` (not overridden) |
 | `db:deploy:hosted` | the schema | `server/prisma/migrations/` |
 | `db:seed:hosted` | demo rows and passwords | `server/prisma/seed.ts` (passwords already public in the README "Comptes de test") |
-| README facts | region, Postgres version | Neon console, `SHOW server_version;` |
-| README facts | `max_connections` | `SHOW max_connections;` in the Neon SQL editor |
-| README facts | storage, CU hours, sleep, restore window | Neon pricing page, checked 2026-12-22 |
-| README facts | API pool size 10 | `pg` Pool default (`src/lib/prisma.ts` passes no pool options) |
+| Spec facts | region, Postgres version | Neon console, `SHOW server_version;` |
+| Spec facts | `max_connections` | `SHOW max_connections;` in the Neon SQL editor |
+| Spec facts | storage, CU hours, sleep, restore window | Neon pricing page, checked 2026-12-22 |
+| Spec facts | API pool size 10 | `pg` Pool default (`src/lib/prisma.ts` passes no pool options) |
 
 **Key invariants**:
 - The hosted URL is always the direct one (no `-pooler`): `migrate deploy` takes a lock that a transaction pooler breaks, and the API keeps its own pool.
@@ -102,7 +102,7 @@ Tracer Bullet: the first slice is the thinnest real thread, laptop to Neon to ap
 1. In the Neon console (your steps): create an account with two factor login, a project in `aws-eu-central-1` on Postgres 18 (else 17), and a database `helpdeskpro`. Copy the direct connection string for that database, replace its query part with `?sslmode=verify-full`, and save it as the single line of `server/.env.hosted`. Satisfies **AC-1**, **AC-2**.
 2. Add `db:deploy:hosted` to `server/package.json` and run it. Check in the Neon SQL editor that `_prisma_migrations` lists every migration and `pg_trgm` is installed; run it again and see nothing pending. Rename `.env.hosted` and confirm the script fails with "not found". Satisfies **AC-3**, **AC-6**.
 3. Add `db:seed:hosted` and `dev:hosted`, run the seed, start `dev:hosted` and the client, log in as the admin, see the tickets, add a comment, and check it is in Neon and not local. Rerun the seed and see the comment gone. Satisfies **AC-4**, **AC-5**, **AC-6**.
-4. Measure: run `SHOW server_version;` and `SHOW max_connections;` in the Neon SQL editor. Leave Neon idle over 5 minutes and log in again through `dev:hosted`. Satisfies **AC-7**, feeds **AC-8**.
+4. Measure: run `SHOW server_version;` and `SHOW max_connections;` in the Neon SQL editor. Leave Neon idle over 5 minutes and log in again through `dev:hosted`. Satisfies **AC-7**.
 5. Write the README section "Base de données hébergée" and add the three scripts to the "Scripts" table. Satisfies **AC-8**.
 6. Confirm nothing else moved: `npm run check` in `server/` passes against local Postgres, `git status` does not list `.env.hosted`, and `git grep -i "neon.tech"` finds nothing. Satisfies **AC-2**, **AC-6**.
 

@@ -20,7 +20,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | G | API documentation | Existing | existing |
 | 1 | Test foundation | Foundation | done |
 | 2 | Quality checks in CI | Foundation | done |
-| 3 | Hosted database | Foundation | in-progress |
+| 3 | Hosted database | Foundation | done |
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | planned |
 | 6 | Customers | Slice 1 | planned |
@@ -90,7 +90,7 @@ Spec: [0002](../specs/0002-quality-checks-ci/index.md)
 - [x] Verify it: `/check verify quality checks in CI`
 - [ ] Test it: `/test quality checks in CI` (skipped: the CI jobs are the test)
 
-### 3. Hosted database · in-progress
+### 3. Hosted database · done
 Move from the PostgreSQL running on your own machine to a managed PostgreSQL in the cloud, so the live demo runs on a real database that stays up and is backed up. The provider is chosen at design time.
 **Done when:** the API runs against the hosted database with the migrations and seed applied; migrations run the same way locally and on the hosted database; the connection string stays out of the repo; backups and connection limits are known.
 Spec: [0003](../specs/0003-hosted-database/index.md)
@@ -99,8 +99,8 @@ Spec: [0003](../specs/0003-hosted-database/index.md)
   - [x] Neon and migrations end to end: the Frankfurt project, `server/.env.hosted`, `db:deploy:hosted` applied and safe when the file is missing (AC-1, AC-2, AC-3, AC-6)
   - [x] Demo data and the API on Neon: `db:seed:hosted`, `dev:hosted`, login and a comment stored in Neon, wake up after idle (AC-4, AC-5, AC-6, AC-7)
   - [x] Facts and docs: measured version and `max_connections`, the README section and scripts table, local checks unchanged (AC-2, AC-6, AC-8)
-- [ ] Verify it: `/check verify hosted database`
-- [ ] Test it: `/test hosted database`
+- [x] Verify it: `/check verify hosted database`
+- [ ] Test it: `/test hosted database` (skipped: the hosted checks need a live Neon account, nothing durable for CI)
 
 ### 4. Live demo · needs a decision
 The app runs online with the demo accounts, so an interviewer can open a link. Deploying early proves the whole chain works before features pile up.

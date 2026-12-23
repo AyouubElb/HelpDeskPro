@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Quality checks in CI | Foundation | done |
 | 3 | Hosted database | Foundation | done |
 | 4 | Live demo | Foundation | planned |
-| 5 | Error handling polish | Foundation | planned |
+| 5 | Error handling polish | Foundation | in-progress |
 | 6 | Customers | Slice 1 | planned |
 | 7 | Activity history | Slice 1 | planned |
 | 8 | Categories | Slice 1 | planned |
@@ -107,10 +107,18 @@ The app runs online with the demo accounts, so an interviewer can open a link. D
 **Done when:** a public URL serves the client and the API over HTTPS on the hosted database; secrets stay out of the repo; a new version reaches the demo from the main branch.
 - [ ] Design it (spec): `/architect live demo`
 
-### 5. Error handling polish · needs a decision
+### 5. Error handling polish · in-progress
 Make failures traceable and honest: a reference on every server error, a clear message when the server is slow, client messages chosen from the error code, no blank screen on a crash.
 **Done when:** a 500 shows a reference ("réf. a1b2c3") that matches a server log line; a timeout says the server is slow, not the network; a render crash shows a recovery screen.
-- [ ] Design it (spec): `/architect error handling polish`
+Spec: [0004](../specs/0004-error-handling-polish.md)
+- [x] Design it (spec): `/architect error handling polish`
+- [ ] Build it: `/develop error handling polish`
+  - [ ] Reference end to end: request id header, log prefix and 500 `requestId` on the server, "(réf. …)" in every toast and inline error (AC-1, AC-2, AC-3, AC-4)
+  - [ ] Honest client messages: timeout (read and write), no network, server unavailable, and the reason shown in the page error box (AC-5, AC-6, AC-7, AC-8)
+  - [ ] Crash screens: `react-error-boundary` around the page area and around the app (AC-9, AC-10)
+  - [ ] Contract docs: OpenAPI `requestId` and `X-Request-Id` header (AC-11)
+- [ ] Verify it: `/check verify error handling polish`
+- [ ] Test it: `/test error handling polish`
 
 ## Slice 1: Core helpdesk
 
@@ -203,6 +211,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Kanban board**: tickets as columns by status, a candidate for the UI improvement · needs a decision
 - **Session expiry warning**: warn or extend before the 8 hour session ends · needs a decision
 - **Shared rules package**: one source for rules and types used by both client and server · needs a decision
+- **Structured logs and crash tracking**: JSON logs (`pino-http`) and browser crash reports (Sentry), once the live demo has a log viewer · from spec 0004 · needs a decision
 - **Data fetching upgrades**: retries, request cancellation, optimistic comments · needs a decision
 - **Admin audit log**: one global log of every action, for the admin · needs a decision
 - **Back to TypeScript 7**: move both packages to TypeScript 7 once typescript-eslint supports it as a stable peer (from spec 0002)

@@ -1,7 +1,7 @@
 # 0003. Hosted database: Neon Postgres in Frankfurt for the demo
 
 **Date**: 2026-12-22
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

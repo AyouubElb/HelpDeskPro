@@ -95,10 +95,10 @@ Move from the PostgreSQL running on your own machine to a managed PostgreSQL in 
 **Done when:** the API runs against the hosted database with the migrations and seed applied; migrations run the same way locally and on the hosted database; the connection string stays out of the repo; backups and connection limits are known.
 Spec: [0003](../specs/0003-hosted-database/index.md)
 - [x] Design it (spec): `/architect hosted database`
-- [ ] Build it: `/develop hosted database`
-  - [ ] Neon and migrations end to end: the Frankfurt project, `server/.env.hosted`, `db:deploy:hosted` applied and safe when the file is missing (AC-1, AC-2, AC-3, AC-6)
-  - [ ] Demo data and the API on Neon: `db:seed:hosted`, `dev:hosted`, login and a comment stored in Neon, wake up after idle (AC-4, AC-5, AC-6, AC-7)
-  - [ ] Facts and docs: measured version and `max_connections`, the README section and scripts table, local checks unchanged (AC-2, AC-6, AC-8)
+- [x] Build it: `/develop hosted database`
+  - [x] Neon and migrations end to end: the Frankfurt project, `server/.env.hosted`, `db:deploy:hosted` applied and safe when the file is missing (AC-1, AC-2, AC-3, AC-6)
+  - [x] Demo data and the API on Neon: `db:seed:hosted`, `dev:hosted`, login and a comment stored in Neon, wake up after idle (AC-4, AC-5, AC-6, AC-7)
+  - [x] Facts and docs: measured version and `max_connections`, the README section and scripts table, local checks unchanged (AC-2, AC-6, AC-8)
 - [ ] Verify it: `/check verify hosted database`
 - [ ] Test it: `/test hosted database`
 

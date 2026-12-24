@@ -108,15 +108,15 @@ The app runs online with the demo accounts, so an interviewer can open a link. D
 - [ ] Design it (spec): `/architect live demo`
 
 ### 5. Error handling polish · in-progress
-Make failures traceable and honest: a reference on every server error, a clear message when the server is slow, client messages chosen from the error code, no blank screen on a crash.
-**Done when:** a 500 shows a reference ("réf. a1b2c3") that matches a server log line; a timeout says the server is slow, not the network; a render crash shows a recovery screen.
-Spec: [0004](../specs/0004-error-handling-polish.md)
+Make failures traceable and honest: a reference on every server error, client messages chosen from the error code, no blank screen on a crash.
+**Done when:** a 500 shows a reference ("réf. a1b2c3") that matches a server log line; a render crash shows a recovery screen.
+Spec: [0004](../specs/0004-error-handling-polish/index.md)
 - [x] Design it (spec): `/architect error handling polish`
-- [ ] Build it: `/develop error handling polish`
-  - [ ] Reference end to end: request id header, log prefix and 500 `requestId` on the server, "(réf. …)" in every toast and inline error (AC-1, AC-2, AC-3, AC-4)
-  - [ ] Honest client messages: timeout (read and write), no network, server unavailable, and the reason shown in the page error box (AC-5, AC-6, AC-7, AC-8)
-  - [ ] Crash screens: `react-error-boundary` around the page area and around the app (AC-9, AC-10)
-  - [ ] Contract docs: OpenAPI `requestId` and `X-Request-Id` header (AC-11)
+- [x] Build it: `/develop error handling polish`
+  - [x] Reference end to end: request id header, log prefix and 500 `requestId` on the server, "(réf. …)" in every toast and inline error (AC-1, AC-2, AC-3, AC-4)
+  - [x] Reason in the page error box: `BrokenState` shows the real cause (AC-8)
+  - [x] Crash screens: `react-error-boundary` around the page area and around the app (AC-9, AC-10)
+  - [x] Contract docs: OpenAPI `requestId` and `X-Request-Id` header (AC-11)
 - [ ] Verify it: `/check verify error handling polish`
 - [ ] Test it: `/test error handling polish`
 

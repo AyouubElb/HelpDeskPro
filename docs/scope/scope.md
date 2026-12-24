@@ -117,7 +117,7 @@ Spec: [0004](../specs/0004-error-handling-polish/index.md)
   - [x] Reason in the page error box: `BrokenState` shows the real cause (AC-8)
   - [x] Crash screens: `react-error-boundary` around the page area and around the app (AC-9, AC-10)
   - [x] Contract docs: OpenAPI `requestId` and `X-Request-Id` header (AC-11)
-- [ ] Verify it: `/check verify error handling polish`
+- [x] Verify it: `/check verify error handling polish`
 - [ ] Test it: `/test error handling polish`
 
 ## Slice 1: Core helpdesk

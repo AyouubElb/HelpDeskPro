@@ -127,8 +127,8 @@ Tracer Bullet: the first slice is the thinnest real thread, laptop to Neon to ap
 
 ## Follow-up
 
-- [ ] `neon-postgres` (installed 2026-12-22 in `.agents/skills/`, linked for Claude Code) is not yet in root `AGENTS.md` `## Agent skills`; it belongs there (database work reaches the whole server). Note with it: the skills installer showed a Snyk rating of "Critical, 4 issues". The content read clean, and the likely triggers are its lines telling the agent to fetch the parent `neon` skill from a URL and to install the Neon CLI. Neither is needed for this project; do not follow them.
-- [ ] `server/AGENTS.md` should list the three hosted scripts under Commands and the rule "only `migrate deploy` runs against Neon, through the direct URL" under Gotchas (`/sync` owns both).
+- [x] `neon-postgres` (installed 2026-12-22 in `.agents/skills/`, linked for Claude Code) is not yet in root `AGENTS.md` `## Agent skills`; it belongs there (database work reaches the whole server). Note with it: the skills installer showed a Snyk rating of "Critical, 4 issues". The content read clean, and the likely triggers are its lines telling the agent to fetch the parent `neon` skill from a URL and to install the Neon CLI. Neither is needed for this project; do not follow them.
+- [x] `server/AGENTS.md` should list the three hosted scripts under Commands and the rule "only `migrate deploy` runs against Neon, through the direct URL" under Gotchas (`/sync` owns both).
 - [ ] Least privilege app role on Neon (the API only reads and writes rows, migrations run as owner). Worth doing if the demo ever holds data you cannot rebuild.
 - [ ] Feature 4: run `migrate deploy` automatically on release, host in Frankfurt, and decide whether a scheduled demo reset is needed.
 - [ ] Neon free plan facts were checked on 2026-12-22. Check them again if Neon changes its plans, since the choice rests on "never pauses".

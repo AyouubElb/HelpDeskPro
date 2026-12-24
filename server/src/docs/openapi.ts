@@ -20,10 +20,14 @@ function fromZod(schema: z.ZodType) {
 const schemaRef = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const jsonContent = (schema: object) => ({ content: { 'application/json': { schema } } });
 const requestBody = (schemaName: string) => ({ required: true, ...jsonContent(schemaRef(schemaName)) });
+const withRequestId = { headers: { 'X-Request-Id': { $ref: '#/components/headers/RequestId' } } };
 const response = (description: string, schemaName?: string) =>
-  schemaName ? { description, ...jsonContent(schemaRef(schemaName)) } : { description };
+  schemaName
+    ? { description, ...withRequestId, ...jsonContent(schemaRef(schemaName)) }
+    : { description, ...withRequestId };
 const listResponse = (description: string, itemSchemaName: string) => ({
   description,
+  ...withRequestId,
   ...jsonContent({
     type: 'object',
     properties: { data: { type: 'array', items: schemaRef(itemSchemaName) } },
@@ -32,7 +36,7 @@ const listResponse = (description: string, itemSchemaName: string) => ({
 });
 const errors = (...statuses: number[]) =>
   Object.fromEntries(statuses.map((status) => [status, { $ref: `#/components/responses/Error${status}` }]));
-const errorResponse = (description: string) => ({ description, ...jsonContent(schemaRef('Error')) });
+const errorResponse = (description: string) => ({ description, ...withRequestId, ...jsonContent(schemaRef('Error')) });
 
 const uuid = { type: 'string', format: 'uuid' };
 const dateTime = { type: 'string', format: 'date-time' };
@@ -52,7 +56,7 @@ export const openApiDocument = {
       '**Authentification** : appelez `POST /auth/login`. Le JWT est posé dans un cookie httpOnly',
       'et envoyé automatiquement avec chaque requête, y compris depuis cette page.',
       '',
-      'Toutes les erreurs ont le format `{ "error": { "code", "message", "details?" } }`.',
+      'Toutes les erreurs ont le format `{ "error": { "code", "message", "details?", "requestId?" } }`.',
     ].join('\n'),
   },
   servers: [{ url: '/api' }],
@@ -182,6 +186,11 @@ export const openApiDocument = {
                 type: 'array',
                 items: { type: 'object', properties: { field: text, message: text }, required: ['field', 'message'] },
               },
+              requestId: {
+                ...uuid,
+                description:
+                  'Présent uniquement sur une erreur 500 (`INTERNAL_ERROR`), égal à l’en-tête `X-Request-Id`.',
+              },
             },
             required: ['code', 'message'],
           },
@@ -202,6 +211,13 @@ export const openApiDocument = {
         "L'état du ticket interdit l'action (`INVALID_STATUS_TRANSITION`, `TICKET_CLOSED`, `TICKET_NOT_ASSIGNED`, `TICKET_FINISHED`, `TICKET_NOT_DELETABLE`, `TICKET_MODIFIED`)",
       ),
       Error429: errorResponse('Trop de tentatives de connexion (`TOO_MANY_REQUESTS`)'),
+    },
+    headers: {
+      RequestId: {
+        description:
+          'Identifiant unique de la requête, généré par le serveur. Il figure aussi dans les journaux du serveur.',
+        schema: uuid,
+      },
     },
   },
   paths: {

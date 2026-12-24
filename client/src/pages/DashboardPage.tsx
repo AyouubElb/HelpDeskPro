@@ -41,7 +41,7 @@ export default function DashboardPage() {
       />
 
       {stats.isPending && <SkeletonRows rows={3} />}
-      {stats.isError && <BrokenState onRetry={() => stats.refetch()} />}
+      {stats.isError && <BrokenState error={stats.error} onRetry={() => stats.refetch()} />}
       {stats.data && (
         <>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3">

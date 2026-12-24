@@ -10,8 +10,12 @@ export const api = axios.create({ baseURL, withCredentials: true, timeout: 10_00
 // The API's messages are already in French and meant to be shown as is.
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
-    const message = error.response?.data?.error?.message;
-    if (message) return message;
+    const body = error.response?.data?.error;
+    if (body?.message) {
+      return body.code === 'INTERNAL_ERROR' && typeof body.requestId === 'string'
+        ? `${body.message} (réf. ${body.requestId.slice(0, 8)})`
+        : body.message;
+    }
     if (!error.response) return 'Connexion impossible. Vérifiez votre réseau, puis réessayez.';
   }
   return 'Une erreur est survenue. Réessayez.';

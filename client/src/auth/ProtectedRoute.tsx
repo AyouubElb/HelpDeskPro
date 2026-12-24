@@ -3,7 +3,7 @@ import { BrokenState } from '../components/PageStates';
 import { useMe } from '../lib/hooks/useAuth';
 
 export default function ProtectedRoute() {
-  const { data: user, isPending, isError, refetch } = useMe();
+  const { data: user, isPending, isError, error, refetch } = useMe();
 
   if (isPending) {
     return <p className="ruled grid min-h-screen place-items-center font-mono text-pencil">Chargement…</p>;
@@ -11,7 +11,7 @@ export default function ProtectedRoute() {
   if (isError) {
     return (
       <div className="ruled grid min-h-screen place-items-center pr-5 pl-14">
-        <BrokenState onRetry={() => refetch()} />
+        <BrokenState error={error} onRetry={() => refetch()} />
       </div>
     );
   }

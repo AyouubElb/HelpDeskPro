@@ -36,7 +36,7 @@ export default function TicketPage() {
         />
       );
     }
-    return <BrokenState onRetry={() => ticketQuery.refetch()} />;
+    return <BrokenState error={ticketQuery.error} onRetry={() => ticketQuery.refetch()} />;
   }
 
   const ticket = ticketQuery.data;

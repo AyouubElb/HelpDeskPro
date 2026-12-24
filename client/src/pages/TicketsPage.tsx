@@ -156,7 +156,7 @@ export default function TicketsPage() {
       </div>
 
       {!data && tickets.isPending && <SkeletonRows />}
-      {!data && tickets.isError && <BrokenState onRetry={() => tickets.refetch()} />}
+      {!data && tickets.isError && <BrokenState error={tickets.error} onRetry={() => tickets.refetch()} />}
       {data &&
         data.data.length === 0 &&
         (filtered ? (

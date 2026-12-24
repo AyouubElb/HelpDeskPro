@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { getErrorMessage } from '../lib/api/client';
 
 export function PageHead({ crumb, title, action }: { crumb: ReactNode; title: string; action?: ReactNode }) {
   return (
@@ -22,11 +23,11 @@ export function EmptyState({ title, text, action }: { title: string; text: strin
   );
 }
 
-export function BrokenState({ onRetry }: { onRetry: () => void }) {
+export function BrokenState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
     <div role="alert" className="card grid justify-items-start gap-2 border-red px-5 py-[22px]">
       <h2 className="font-mono text-[15px] font-semibold">Cette page n’a pas pu s’afficher</h2>
-      <p className="max-w-[46ch] text-[13.5px] text-pencil">Rien n’a été perdu. Réessayez dans un instant.</p>
+      <p className="max-w-[46ch] text-[13.5px] text-pencil">{getErrorMessage(error)}</p>
       <button type="button" className="btn" onClick={onRetry}>
         Réessayer
       </button>

@@ -93,11 +93,6 @@ Règle suivie : une colonne n'est ajoutée que si l'application a besoin d'une d
 | `tickets.resolved_at` | Savoir *quand* le ticket a été résolu (SLA respecté ou dépassé). |
 | `updated_at` (`users`, `tickets`) | Date de dernière modification (timestamps cohérents). |
 
-Colonnes écartées volontairement :
-
-- **`resolved_by`** : un ticket terminé ne peut plus être réassigné, donc l'agent assigné *est* celui qui l'a résolu ; `assigned_to` suffit.
-- **`closed_at`** : un ticket fermé ne change plus jamais, donc son `updated_at` *est* sa date de fermeture.
-
 ## 4. Tables
 
 ### 4.1 `users`
@@ -264,12 +259,6 @@ stateDiagram-v2
 | Commenter | ✅ | ✅ |
 | Supprimer un ticket | ✅ si `open` | ❌ 403 |
 
-Pour tous, admin compris : un ticket fermé est figé, les transitions suivent le §7.1, un ticket terminé ne se réassigne pas.
-
-- L'admin répartit le travail mais ne traite pas les tickets. Il peut toutefois intervenir sur n'importe quel ticket (par exemple fermer un ticket résolu dont l'agent est absent) pour qu'aucun ticket ne reste bloqué.
-- Les agents voient tous les tickets : c'est ce qui donne un sens au filtre `assignedTo`.
-- Les commentaires sont ouverts à tout le personnel : ce sont des informations, pas des actions. Le créateur peut transmettre un rappel du client, un collègue peut partager une solution connue.
-
 ### 7.3 Assignation
 
 - Réservée à l'admin. La cible doit être un utilisateur de rôle `agent` (sinon **400**).
@@ -353,6 +342,8 @@ Toutes les erreurs ont le même format :
 ```
 
 Les erreurs de validation ajoutent `details` (champ concerné et message). Les codes sont en anglais, stables pour le client ; les messages sont en français et affichés tels quels par l'interface.
+
+Chaque réponse porte un en-tête `X-Request-Id` : un UUID généré par le serveur pour la requête (celui envoyé par l'appelant est ignoré), repris au début des lignes du journal serveur. Sur une 500, le corps contient aussi `requestId`, égal à cet en-tête ; l'interface en affiche les 8 premiers caractères ("réf. a1b2c3d4"), ce qui permet de retrouver la trace dans le journal.
 
 | HTTP | Quand | Codes |
 |---|---|---|

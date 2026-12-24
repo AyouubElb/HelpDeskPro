@@ -2,8 +2,17 @@ import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError, notFound, type ErrorCode } from '../lib/errors.js';
 
-function sendError(res: Response, status: number, code: ErrorCode, message: string, details?: unknown) {
-  res.status(status).json({ error: { code, message, ...(details !== undefined && { details }) } });
+function sendError(
+  res: Response,
+  status: number,
+  code: ErrorCode,
+  message: string,
+  details?: unknown,
+  requestId?: string,
+) {
+  res.status(status).json({
+    error: { code, message, ...(details !== undefined && { details }), ...(requestId !== undefined && { requestId }) },
+  });
 }
 
 export const notFoundHandler: RequestHandler = (req) => {
@@ -11,7 +20,7 @@ export const notFoundHandler: RequestHandler = (req) => {
 };
 
 /** Single place where errors become HTTP responses. Never leaks stack traces or SQL details. */
-export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (res.headersSent) return next(err);
 
   if (err instanceof AppError) {
@@ -29,8 +38,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     return sendError(res, err.status, 'VALIDATION_ERROR', message);
   }
 
-  console.error(err);
-  sendError(res, 500, 'INTERNAL_ERROR', 'Erreur interne du serveur.');
+  console.error(`[${req.id}] ${req.method} ${req.originalUrl}`, err);
+  sendError(res, 500, 'INTERNAL_ERROR', 'Erreur interne du serveur.', undefined, req.id);
 };
 
 function isClientError(err: unknown): err is { status: number; type?: string } {

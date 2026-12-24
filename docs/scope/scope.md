@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Quality checks in CI | Foundation | done |
 | 3 | Hosted database | Foundation | done |
 | 4 | Live demo | Foundation | planned |
-| 5 | Error handling polish | Foundation | in-progress |
+| 5 | Error handling polish | Foundation | done |
 | 6 | Customers | Slice 1 | planned |
 | 7 | Activity history | Slice 1 | planned |
 | 8 | Categories | Slice 1 | planned |
@@ -107,7 +107,7 @@ The app runs online with the demo accounts, so an interviewer can open a link. D
 **Done when:** a public URL serves the client and the API over HTTPS on the hosted database; secrets stay out of the repo; a new version reaches the demo from the main branch.
 - [ ] Design it (spec): `/architect live demo`
 
-### 5. Error handling polish · in-progress
+### 5. Error handling polish · done
 Make failures traceable and honest: a reference on every server error, client messages chosen from the error code, no blank screen on a crash.
 **Done when:** a 500 shows a reference ("réf. a1b2c3") that matches a server log line; a render crash shows a recovery screen.
 Spec: [0004](../specs/0004-error-handling-polish/index.md)
@@ -118,7 +118,7 @@ Spec: [0004](../specs/0004-error-handling-polish/index.md)
   - [x] Crash screens: `react-error-boundary` around the page area and around the app (AC-9, AC-10)
   - [x] Contract docs: OpenAPI `requestId` and `X-Request-Id` header (AC-11)
 - [x] Verify it: `/check verify error handling polish`
-- [ ] Test it: `/test error handling polish`
+- [x] Test it: `/test error handling polish`
 
 ## Slice 1: Core helpdesk
 

@@ -1,7 +1,7 @@
 # 0004. Error handling polish: request ids, honest client messages, crash screens
 
 **Date**: 2026-12-23
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

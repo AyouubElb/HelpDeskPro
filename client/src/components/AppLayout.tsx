@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { ROLE_LABELS } from '../lib/format';
 import { useCurrentUser, useLogout } from '../lib/hooks/useAuth';
+import { PageBoundary } from './ErrorBoundaries';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded px-2 py-1.5 ${isActive ? 'bg-tint font-semibold text-main-text' : 'text-ink hover:bg-paper'}`;
@@ -39,7 +40,9 @@ export default function AppLayout() {
         </div>
       </aside>
       <main className="ruled min-w-0 flex-1 py-6 pr-4 pl-14 md:pr-8 md:pb-8">
-        <Outlet />
+        <PageBoundary>
+          <Outlet />
+        </PageBoundary>
       </main>
     </div>
   );

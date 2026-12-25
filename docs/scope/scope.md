@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Hosted database | Foundation | done |
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | done |
-| 6 | Customers | Slice 1 | planned |
+| 6 | Customers | Slice 1 | in-progress |
 | 7 | Activity history | Slice 1 | planned |
 | 8 | Categories | Slice 1 | planned |
 | 9 | Quick views | Slice 1 | planned |
@@ -122,10 +122,18 @@ Spec: [0004](../specs/0004-error-handling-polish/index.md)
 
 ## Slice 1: Core helpdesk
 
-### 6. Customers · needs a decision
+### 6. Customers · in-progress
 Record who asked: customers and their companies, a requester on every ticket, and a customer page with their ticket history. Agents still handle all contact; customers never sign in.
 **Done when:** a ticket cannot be created without a requester; staff find or create the customer from the ticket form; a customer page lists all their tickets; the seed and the existing tickets have customers.
-- [ ] Design it (spec): `/architect customers`
+Spec: [0005](../specs/0005-customers/index.md)
+- [x] Design it (spec): `/architect customers`
+- [ ] Build it: `/develop customers`
+  - [ ] Requester end to end: schema, seed and database resets, create and list customers, `requesterId` on tickets, Downshift picker with the "Créer" dialog, requester card (AC-1, AC-2, AC-3, AC-4, AC-5, AC-8, AC-10)
+  - [ ] Customer rules and companies: email uniqueness, company typed by name with its suggestions (AC-6, AC-7)
+  - [ ] Clients list and customer page: read, edit, admin delete, the customer's paged tickets (AC-11, AC-12, AC-13, AC-14)
+  - [ ] Ticket list and contract: "Demandeur" column, requester search, OpenAPI, Neon reset (AC-2, AC-9, AC-15)
+- [ ] Verify it: `/check verify customers`
+- [ ] Test it: `/test customers`
 
 ### 7. Activity history · needs a decision
 Every change on a ticket (creation, status, assignment, priority, edits) is logged with who and when, and shown in an "Activité" tab to all staff. Built early so the later features log into it from day one.

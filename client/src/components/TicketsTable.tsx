@@ -6,15 +6,17 @@ import type { Ticket } from '../types';
 interface TicketsTableProps {
   tickets: Ticket[];
   refreshing: boolean;
+  showRequester?: boolean;
 }
 
-export default function TicketsTable({ tickets, refreshing }: TicketsTableProps) {
+export default function TicketsTable({ tickets, refreshing, showRequester = false }: TicketsTableProps) {
   return (
     <div className={`card overflow-x-auto transition-opacity ${refreshing ? 'opacity-60' : ''}`}>
       <table className="tbl">
         <thead>
           <tr>
             <th>Ticket</th>
+            {showRequester && <th>Demandeur</th>}
             <th>Statut</th>
             <th>Priorité</th>
             <th>Assigné à</th>
@@ -25,11 +27,19 @@ export default function TicketsTable({ tickets, refreshing }: TicketsTableProps)
         <tbody>
           {tickets.map((ticket) => (
             <tr key={ticket.id}>
-              <td className="min-w-[260px] whitespace-normal">
+              <td className="min-w-[240px] whitespace-normal">
                 <Link to={`/tickets/${ticket.id}`} className="ticket-link">
                   {ticket.title}
                 </Link>
               </td>
+              {showRequester && (
+                <td>
+                  {ticket.requester.name}
+                  {ticket.requester.company && (
+                    <span className="block text-xs text-pencil">{ticket.requester.company.name}</span>
+                  )}
+                </td>
+              )}
               <td>
                 <StatusStamp status={ticket.status} />
               </td>

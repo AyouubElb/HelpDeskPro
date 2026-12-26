@@ -76,7 +76,7 @@ export default function TicketsPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <SearchBox value={search} onChange={setSearch} placeholder="Rechercher dans le titre ou la description" />
+        <SearchBox value={search} onChange={setSearch} placeholder="Rechercher un ticket, un client, une entreprise…" />
         <select
           aria-label="Priorité"
           className="input select w-auto flex-[0_1_210px]"
@@ -124,7 +124,7 @@ export default function TicketsPage() {
         ))}
       {data && data.data.length > 0 && (
         <>
-          <TicketsTable tickets={data.data} refreshing={tickets.isPlaceholderData} />
+          <TicketsTable tickets={data.data} refreshing={tickets.isPlaceholderData} showRequester />
           <Pagination
             meta={data.meta}
             shown={data.data.length}

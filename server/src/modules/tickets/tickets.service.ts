@@ -1,4 +1,4 @@
-import type { Prisma, TicketPriority, TicketStatus } from '../../generated/prisma/client.js';
+import { Prisma, type TicketPriority, type TicketStatus } from '../../generated/prisma/client.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import type { AuthUser } from '../auth/auth.tokens.js';
@@ -18,6 +18,9 @@ const ticketSelect = {
   updatedAt: true,
   createdBy: { select: { id: true, name: true } },
   assignedTo: { select: { id: true, name: true } },
+  requester: {
+    select: { id: true, name: true, email: true, phone: true, company: { select: { id: true, name: true } } },
+  },
 } satisfies Prisma.TicketSelect;
 
 type TicketRow = Prisma.TicketGetPayload<{ select: typeof ticketSelect }>;
@@ -58,6 +61,18 @@ async function guardedWrite(
 
   check(await findTicketState(id));
   throw conflict('TICKET_MODIFIED', 'Le ticket a été modifié entre-temps. Rechargez la page et réessayez.');
+}
+
+/** The foreign key refuses a requester that does not exist, even one deleted a moment ago. */
+async function refuseUnknownRequester<T>(write: Promise<T>): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+      throw badRequest('INVALID_REQUESTER', 'Le demandeur choisi n’existe pas.');
+    }
+    throw error;
+  }
 }
 
 async function getResolutionHours(priority: TicketPriority) {
@@ -105,15 +120,17 @@ export async function getTicket(id: string) {
 
 export async function createTicket(input: CreateTicketInput, user: AuthUser) {
   const createdAt = new Date();
-  const ticket = await prisma.ticket.create({
-    data: {
-      ...input,
-      createdById: user.id,
-      createdAt,
-      dueAt: computeDueAt(createdAt, await getResolutionHours(input.priority)),
-    },
-    select: ticketSelect,
-  });
+  const ticket = await refuseUnknownRequester(
+    prisma.ticket.create({
+      data: {
+        ...input,
+        createdById: user.id,
+        createdAt,
+        dueAt: computeDueAt(createdAt, await getResolutionHours(input.priority)),
+      },
+      select: ticketSelect,
+    }),
+  );
   return toTicketDto(ticket);
 }
 
@@ -133,10 +150,12 @@ export async function updateTicket(id: string, input: UpdateTicketInput, user: A
         isActive(ticket.status) && input.priority !== ticket.priority
           ? computeDueAt(ticket.createdAt, await getResolutionHours(input.priority))
           : undefined;
-      return prisma.ticket.updateMany({
-        where: { id, status: ticket.status, assignedToId: ticket.assignedToId },
-        data: { ...input, dueAt },
-      });
+      return refuseUnknownRequester(
+        prisma.ticket.updateMany({
+          where: { id, status: ticket.status, assignedToId: ticket.assignedToId },
+          data: { ...input, dueAt },
+        }),
+      );
     },
   );
   return getTicket(id);

@@ -1,4 +1,4 @@
-import type { Role, TicketPriority, TicketStatus, User } from '../generated/prisma/client.js';
+import type { Customer, Role, TicketPriority, TicketStatus, User } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { hashPassword } from '../modules/auth/password.js';
 import { computeDueAt } from '../modules/tickets/sla.js';
@@ -24,6 +24,29 @@ export async function createUser({ role = 'agent', name }: { role?: Role; name?:
   });
 }
 
+interface CustomerOverrides {
+  name?: string;
+  email?: string | null;
+  phone?: string | null;
+  company?: string;
+}
+
+/** A company is given by name and created when missing, as the API does. */
+export async function createCustomer({ name, email, phone = null, company }: CustomerOverrides = {}) {
+  sequence += 1;
+  return prisma.customer.create({
+    data: {
+      name: name ?? `Customer ${sequence}`,
+      email: email === undefined ? `customer.${sequence}@test.example` : email,
+      phone,
+      company:
+        company === undefined
+          ? undefined
+          : { connectOrCreate: { where: { name: company }, create: { name: company } } },
+    },
+  });
+}
+
 interface TicketOverrides {
   status?: TicketStatus;
   priority?: TicketPriority;
@@ -32,6 +55,7 @@ interface TicketOverrides {
   createdAt?: Date;
   dueAt?: Date;
   resolvedAt?: Date | null;
+  requester?: Customer;
 }
 
 /** Fills the columns the CHECK constraints tie together: a finished ticket gets a resolvedAt. */
@@ -43,8 +67,10 @@ export async function createTicket({
   createdAt = new Date(),
   dueAt = computeDueAt(createdAt, SLA_HOURS[priority]),
   resolvedAt = status === 'resolved' || status === 'closed' ? new Date() : null,
+  requester,
 }: TicketOverrides = {}) {
   const creator = createdBy ?? (await createUser({ role: 'admin' }));
+  const customer = requester ?? (await createCustomer());
   return prisma.ticket.create({
     data: {
       title: `Ticket ${sequence}`,
@@ -52,6 +78,7 @@ export async function createTicket({
       status,
       priority,
       createdById: creator.id,
+      requesterId: customer.id,
       assignedToId: assignedTo?.id ?? null,
       createdAt,
       dueAt,

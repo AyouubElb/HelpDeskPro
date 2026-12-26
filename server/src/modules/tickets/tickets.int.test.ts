@@ -2,7 +2,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { app } from '../../app.js';
 import type { TicketPriority, TicketStatus } from '../../generated/prisma/client.js';
-import { SLA_HOURS, createTicket, createUser } from '../../test/factories.js';
+import { SLA_HOURS, createCustomer, createTicket, createUser } from '../../test/factories.js';
 import { loginAs } from '../../test/http.js';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -78,13 +78,14 @@ describe('POST /api/tickets', () => {
   it.each(Object.entries(SLA_HOURS) as [TicketPriority, number][])(
     'sets the deadline of a %s priority ticket %i hours after its creation',
     async (priority, hours) => {
-      const agent = await createUser({ role: 'agent' });
+      const [agent, customer] = await Promise.all([createUser({ role: 'agent' }), createCustomer()]);
 
-      const res = await (
-        await loginAs(agent)
-      )
-        .post('/api/tickets')
-        .send({ title: 'Imprimante en panne', description: 'Le client ne peut plus imprimer ses factures.', priority });
+      const res = await (await loginAs(agent)).post('/api/tickets').send({
+        title: 'Imprimante en panne',
+        description: 'Le client ne peut plus imprimer ses factures.',
+        priority,
+        requesterId: customer.id,
+      });
 
       expect(res.status).toBe(201);
       const { dueAt, createdAt } = res.body as { dueAt: string; createdAt: string };
@@ -153,7 +154,11 @@ describe('ticket permissions', () => {
     const [agent, other] = await Promise.all([createUser({ role: 'agent' }), createUser({ role: 'agent' })]);
     const ticket = await createTicket({ status: 'in_progress', assignedTo: other });
 
-    const res = await (await loginAs(agent)).put(`/api/tickets/${ticket.id}`).send(edit);
+    const res = await (
+      await loginAs(agent)
+    )
+      .put(`/api/tickets/${ticket.id}`)
+      .send({ ...edit, requesterId: ticket.requesterId });
 
     expect(res.status).toBe(403);
     expect(res.body).toMatchObject({ error: { code: 'FORBIDDEN' } });
@@ -182,7 +187,11 @@ describe('ticket permissions', () => {
     const [admin, agent] = await Promise.all([createUser({ role: 'admin' }), createUser({ role: 'agent' })]);
     const ticket = await createTicket({ status: 'in_progress', createdBy: agent, assignedTo: agent });
 
-    const res = await (await loginAs(admin)).put(`/api/tickets/${ticket.id}`).send(edit);
+    const res = await (
+      await loginAs(admin)
+    )
+      .put(`/api/tickets/${ticket.id}`)
+      .send({ ...edit, requesterId: ticket.requesterId });
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ title: 'Titre corrigé' });

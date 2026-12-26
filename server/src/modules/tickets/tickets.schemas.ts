@@ -19,9 +19,11 @@ const description = z
 
 const priority = z.enum(TicketPriority);
 
-export const createTicketSchema = z.object({ title, description, priority: priority.default('medium') });
+const requesterId = z.uuid({ error: 'Choisissez un demandeur.' });
 
-export const updateTicketSchema = z.object({ title, description, priority });
+export const createTicketSchema = z.object({ title, description, priority: priority.default('medium'), requesterId });
+
+export const updateTicketSchema = z.object({ title, description, priority, requesterId });
 
 export const changeStatusSchema = z.object({ status: z.enum(TicketStatus) });
 

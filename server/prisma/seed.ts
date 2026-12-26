@@ -12,11 +12,49 @@ const hoursAgo = (hours: number) => new Date(seededAt - hours * HOUR_MS);
 
 type Staff = 'admin' | 'youssef' | 'sara';
 
+const COMPANIES = ['Atlas Logistique', 'Riad Immobilier', 'Pharmacie Al Amal'] as const;
+type CompanyName = (typeof COMPANIES)[number];
+
+type CustomerKey = 'karim' | 'leila' | 'omar' | 'salma' | 'mehdi' | 'nawal' | 'hamza';
+
+interface SeedCustomer {
+  name: string;
+  email?: string;
+  phone?: string;
+  company?: CompanyName;
+}
+
+const customers: Record<CustomerKey, SeedCustomer> = {
+  karim: {
+    name: 'Karim Tazi',
+    email: 'karim.tazi@atlas-logistique.example',
+    phone: '+212 6 61 23 45 67',
+    company: 'Atlas Logistique',
+  },
+  leila: { name: 'Leila Berrada', email: 'leila.berrada@atlas-logistique.example', company: 'Atlas Logistique' },
+  omar: {
+    name: 'Omar Chraibi',
+    email: 'omar.chraibi@riad-immobilier.example',
+    phone: '0522-48-31-90',
+    company: 'Riad Immobilier',
+  },
+  salma: { name: 'Salma Ouazzani', phone: '06.12.34.56.78', company: 'Pharmacie Al Amal' },
+  mehdi: {
+    name: 'Mehdi Alaoui',
+    email: 'mehdi.alaoui@pharmacie-alamal.example',
+    phone: '+212 5 37 70 11 22',
+    company: 'Pharmacie Al Amal',
+  },
+  nawal: { name: 'Nawal Fassi', email: 'nawal.fassi@pharmacie-alamal.example', company: 'Pharmacie Al Amal' },
+  hamza: { name: 'Hamza Idrissi', email: 'hamza.idrissi@mail.example', phone: '0661 98 76 54' },
+};
+
 interface SeedTicket {
   title: string;
   description: string;
   priority: TicketPriority;
   status: TicketStatus;
+  requester: CustomerKey;
   createdBy: Staff;
   assignedTo?: Exclude<Staff, 'admin'>;
   createdHoursAgo: number;
@@ -32,6 +70,7 @@ const tickets: SeedTicket[] = [
       'Le client Atlas Logistique signale que la page de paiement renvoie « ERR504 Gateway Timeout » depuis ce matin. Plusieurs commandes sont bloquées.',
     priority: 'high',
     status: 'open',
+    requester: 'karim',
     createdBy: 'admin',
     createdHoursAgo: 2,
     comments: [['admin', 1.5, 'Le client confirme que tous ses utilisateurs sont touchés.']],
@@ -42,6 +81,7 @@ const tickets: SeedTicket[] = [
       "Le client Riad Immobilier ne voit plus ses factures de septembre dans l'onglet Facturation. Les factures d'août s'affichent correctement.",
     priority: 'medium',
     status: 'open',
+    requester: 'omar',
     createdBy: 'sara',
     createdHoursAgo: 30,
     comments: [
@@ -52,9 +92,10 @@ const tickets: SeedTicket[] = [
   {
     title: "Changement d'adresse de livraison",
     description:
-      'Le client Café Zitoun souhaite modifier l’adresse de livraison par défaut de son compte : nouveau local à Rabat, quartier Agdal.',
+      'Le client souhaite modifier l’adresse de livraison par défaut de son compte : nouveau local à Rabat, quartier Agdal.',
     priority: 'low',
     status: 'open',
+    requester: 'hamza',
     createdBy: 'admin',
     assignedTo: 'youssef',
     createdHoursAgo: 10,
@@ -63,9 +104,10 @@ const tickets: SeedTicket[] = [
   {
     title: 'Impossible de se connecter au portail client',
     description:
-      'Depuis la mise à jour d’hier soir, les utilisateurs de Maroc Textiles reçoivent « Identifiants invalides » alors que leurs mots de passe sont corrects.',
+      'Depuis la mise à jour d’hier soir, les utilisateurs de Pharmacie Al Amal reçoivent « Identifiants invalides » alors que leurs mots de passe sont corrects.',
     priority: 'high',
     status: 'in_progress',
+    requester: 'mehdi',
     createdBy: 'youssef',
     assignedTo: 'youssef',
     createdHoursAgo: 6,
@@ -81,6 +123,7 @@ const tickets: SeedTicket[] = [
       "L'imprimante réseau du service comptabilité d'Atlas Logistique n'apparaît plus sur le réseau depuis une coupure de courant.",
     priority: 'medium',
     status: 'in_progress',
+    requester: 'leila',
     createdBy: 'admin',
     assignedTo: 'sara',
     createdHoursAgo: 5,
@@ -95,6 +138,7 @@ const tickets: SeedTicket[] = [
       "L'application mobile se ferme dès son lancement sur Android 15 pour les utilisateurs de Pharmacie Al Amal.",
     priority: 'high',
     status: 'resolved',
+    requester: 'salma',
     createdBy: 'sara',
     assignedTo: 'youssef',
     createdHoursAgo: 50,
@@ -107,9 +151,10 @@ const tickets: SeedTicket[] = [
   {
     title: 'Export CSV des commandes vide',
     description:
-      "L'export CSV des commandes du mois génère un fichier vide pour le client Souk Digital, alors que 230 commandes s'affichent à l'écran.",
+      "L'export CSV des commandes du mois génère un fichier vide pour la Pharmacie Al Amal, alors que 230 commandes s'affichent à l'écran.",
     priority: 'medium',
     status: 'resolved',
+    requester: 'mehdi',
     createdBy: 'admin',
     assignedTo: 'sara',
     createdHoursAgo: 80,
@@ -124,6 +169,7 @@ const tickets: SeedTicket[] = [
     description: 'Le client Atlas Logistique demande un accès pour sa nouvelle assistante de direction.',
     priority: 'low',
     status: 'closed',
+    requester: 'karim',
     createdBy: 'youssef',
     assignedTo: 'youssef',
     createdHoursAgo: 200,
@@ -140,6 +186,7 @@ const tickets: SeedTicket[] = [
       'Le site vitrine de Riad Immobilier affiche une erreur de certificat SSL : les visiteurs ne peuvent plus y accéder.',
     priority: 'high',
     status: 'closed',
+    requester: 'omar',
     createdBy: 'admin',
     assignedTo: 'sara',
     createdHoursAgo: 100,
@@ -156,6 +203,7 @@ const tickets: SeedTicket[] = [
     description: 'Les clients de Pharmacie Al Amal ne reçoivent plus les SMS de confirmation de commande.',
     priority: 'medium',
     status: 'closed',
+    requester: 'salma',
     createdBy: 'sara',
     assignedTo: 'youssef',
     createdHoursAgo: 150,
@@ -173,6 +221,8 @@ async function main() {
   await prisma.$transaction([
     prisma.ticketComment.deleteMany(),
     prisma.ticket.deleteMany(),
+    prisma.customer.deleteMany(),
+    prisma.company.deleteMany(),
     prisma.user.deleteMany(),
     prisma.slaPolicy.deleteMany(),
   ]);
@@ -198,6 +248,24 @@ async function main() {
   ]);
   const staff: Record<Staff, string> = { admin: admin.id, youssef: youssef.id, sara: sara.id };
 
+  const companyIds = {} as Record<CompanyName, string>;
+  for (const name of COMPANIES) {
+    companyIds[name] = (await prisma.company.create({ data: { name } })).id;
+  }
+
+  const customerIds = {} as Record<CustomerKey, string>;
+  for (const [key, customer] of Object.entries(customers) as [CustomerKey, SeedCustomer][]) {
+    const created = await prisma.customer.create({
+      data: {
+        name: customer.name,
+        email: customer.email ?? null,
+        phone: customer.phone ?? null,
+        companyId: customer.company ? companyIds[customer.company] : null,
+      },
+    });
+    customerIds[key] = created.id;
+  }
+
   for (const ticket of tickets) {
     const createdAt = hoursAgo(ticket.createdHoursAgo);
     // A closed ticket never changes again: its last update is its closing date.
@@ -214,6 +282,7 @@ async function main() {
         description: ticket.description,
         priority: ticket.priority,
         status: ticket.status,
+        requesterId: customerIds[ticket.requester],
         createdById: staff[ticket.createdBy],
         assignedToId: ticket.assignedTo ? staff[ticket.assignedTo] : null,
         createdAt,
@@ -232,7 +301,9 @@ async function main() {
   }
 
   const commentCount = tickets.reduce((sum, ticket) => sum + ticket.comments.length, 0);
-  console.log(`Seed done: 3 SLA policies, 3 users, ${tickets.length} tickets, ${commentCount} comments.`);
+  console.log(
+    `Seed done: 3 SLA policies, 3 users, ${COMPANIES.length} companies, ${Object.keys(customers).length} customers, ${tickets.length} tickets, ${commentCount} comments.`,
+  );
 }
 
 main()

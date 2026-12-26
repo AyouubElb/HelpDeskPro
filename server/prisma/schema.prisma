@@ -1,4 +1,4 @@
-// The pg_trgm extension and the CHECK constraints are added by hand in the migration SQL.
+// The pg_trgm and citext extensions and the CHECK constraints are added by hand in the migration SQL.
 
 generator client {
   provider            = "prisma-client"
@@ -53,6 +53,32 @@ model SlaPolicy {
   @@map("sla_policies")
 }
 
+model Company {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String   @unique @db.Citext
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customers Customer[]
+
+  @@map("companies")
+}
+
+model Customer {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  email     String?  @unique
+  phone     String?
+  companyId String?  @map("company_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  tickets Ticket[]
+
+  @@index([companyId])
+  @@map("customers")
+}
+
 model Ticket {
   id           String         @id @default(uuid(7)) @db.Uuid
   title        String
@@ -61,6 +87,7 @@ model Ticket {
   status       TicketStatus   @default(open)
   createdById  String         @map("created_by") @db.Uuid
   assignedToId String?        @map("assigned_to") @db.Uuid
+  requesterId  String         @map("requester_id") @db.Uuid
   dueAt        DateTime       @map("due_at") @db.Timestamptz(3)
   resolvedAt   DateTime?      @map("resolved_at") @db.Timestamptz(3)
   createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -68,6 +95,7 @@ model Ticket {
 
   createdBy  User            @relation("TicketCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   assignedTo User?           @relation("TicketAssignedTo", fields: [assignedToId], references: [id], onDelete: Restrict)
+  requester  Customer        @relation(fields: [requesterId], references: [id], onDelete: Restrict)
   slaPolicy  SlaPolicy       @relation(fields: [priority], references: [priority], onDelete: Restrict)
   comments   TicketComment[]
 
@@ -76,6 +104,7 @@ model Ticket {
   @@index([assignedToId])
   @@index([createdAt])
   @@index([createdById])
+  @@index([requesterId])
   @@index([dueAt])
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "tickets_title_trgm_idx")
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "tickets_description_trgm_idx")

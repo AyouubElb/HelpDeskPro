@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+export const customerIdParams = z.object({
+  id: z.uuid({ error: 'Identifiant de client invalide.' }),
+});
+
 const name = z
   .string()
   .trim()

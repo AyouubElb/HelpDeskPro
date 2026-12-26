@@ -1,5 +1,5 @@
 import { Prisma } from '../../generated/prisma/client.js';
-import { AppError } from '../../lib/errors.js';
+import { AppError, conflict, notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import type { CustomerInput, ListCompaniesQuery, ListCustomersQuery } from './customers.schemas.js';
 
@@ -47,6 +47,12 @@ export async function listCustomers({ search, page, pageSize }: ListCustomersQue
   };
 }
 
+export async function getCustomer(id: string) {
+  const customer = await prisma.customer.findUnique({ where: { id }, select: customerSelect });
+  if (!customer) throw notFound('Client introuvable.');
+  return toCustomerDto(customer);
+}
+
 async function refuseTakenEmail<T>(write: Promise<T>): Promise<T> {
   try {
     return await write;
@@ -76,6 +82,50 @@ export async function createCustomer({ company, ...input }: CustomerInput) {
     ),
   );
   return toCustomerDto(customer);
+}
+
+async function deleteCompanyIfEmpty(tx: Prisma.TransactionClient, id: string | null) {
+  if (id) await tx.company.deleteMany({ where: { id, customers: { none: {} } } });
+}
+
+export async function updateCustomer(id: string, { company, ...input }: CustomerInput) {
+  const customer = await refuseTakenEmail(
+    prisma.$transaction(async (tx) => {
+      const previous = await tx.customer.findUnique({ where: { id }, select: { companyId: true } });
+      if (!previous) throw notFound('Client introuvable.');
+
+      const companyId = company && (await findOrCreateCompany(tx, company));
+      const updated = await tx.customer.update({
+        where: { id },
+        data: { ...input, companyId },
+        select: customerSelect,
+      });
+      if (previous.companyId !== companyId) await deleteCompanyIfEmpty(tx, previous.companyId);
+      return updated;
+    }),
+  );
+  return toCustomerDto(customer);
+}
+
+async function deleteCustomerRow(tx: Prisma.TransactionClient, id: string) {
+  try {
+    return await tx.customer.delete({ where: { id }, select: { companyId: true } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') throw notFound('Client introuvable.');
+      if (error.code === 'P2003') {
+        throw conflict('CUSTOMER_HAS_TICKETS', 'Ce client a des tickets, il ne peut pas être supprimé.');
+      }
+    }
+    throw error;
+  }
+}
+
+export async function deleteCustomer(id: string) {
+  await prisma.$transaction(async (tx) => {
+    const { companyId } = await deleteCustomerRow(tx, id);
+    await deleteCompanyIfEmpty(tx, companyId);
+  });
 }
 
 export function listCompanies({ search }: ListCompaniesQuery) {

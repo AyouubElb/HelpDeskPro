@@ -80,11 +80,13 @@ async function getResolutionHours(priority: TicketPriority) {
   return policy.resolutionHours;
 }
 
-export async function listTickets({ status, priority, assignedTo, search, page, pageSize }: ListTicketsQuery) {
+export async function listTickets(query: ListTicketsQuery) {
+  const { status, priority, assignedTo, requester, search, page, pageSize } = query;
   const where: Prisma.TicketWhereInput = {
     status,
     priority,
     assignedToId: assignedTo,
+    requesterId: requester,
     // Served by the trigram GIN indexes on title and description.
     ...(search && {
       OR: [

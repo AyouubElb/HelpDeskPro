@@ -33,6 +33,7 @@ export const listTicketsQuery = z.object({
   status: z.enum(TicketStatus).optional(),
   priority: z.enum(TicketPriority).optional(),
   assignedTo: z.uuid().optional(),
+  requester: z.uuid().optional(),
   search: z
     .string()
     .trim()

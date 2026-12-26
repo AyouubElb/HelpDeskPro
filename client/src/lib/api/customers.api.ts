@@ -8,8 +8,22 @@ export const customersApi = {
     return data;
   },
 
+  get: async (id: string): Promise<Customer> => {
+    const { data } = await api.get<Customer>(`/customers/${id}`);
+    return data;
+  },
+
   create: async (body: CustomerInput): Promise<Customer> => {
     const { data } = await api.post<Customer>('/customers', body);
     return data;
+  },
+
+  update: async (id: string, body: CustomerInput): Promise<Customer> => {
+    const { data } = await api.put<Customer>(`/customers/${id}`, body);
+    return data;
+  },
+
+  remove: async (id: string): Promise<void> => {
+    await api.delete(`/customers/${id}`);
   },
 };

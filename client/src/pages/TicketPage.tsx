@@ -9,7 +9,7 @@ import TicketSheet from '../components/TicketSheet';
 import { isNotFound } from '../lib/api/client';
 import { formatDateAt } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
-import { useComments, useTicket } from '../lib/hooks/useTickets';
+import { useComments, useDeleteTicket, useTicket } from '../lib/hooks/useTickets';
 import { canDelete, canEdit } from '../lib/ticketRules';
 
 export default function TicketPage() {
@@ -18,6 +18,7 @@ export default function TicketPage() {
   const navigate = useNavigate();
   const ticketQuery = useTicket(id);
   const comments = useComments(id);
+  const remove = useDeleteTicket();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -42,6 +43,13 @@ export default function TicketPage() {
   const ticket = ticketQuery.data;
   const editable = canEdit(user, ticket);
   const deletable = canDelete(user, ticket);
+  const commentCount = comments.data?.length ?? 0;
+  const consequence =
+    commentCount === 0
+      ? ''
+      : commentCount === 1
+        ? 'Son commentaire sera supprimé avec lui. '
+        : `Ses ${commentCount} commentaires seront supprimés avec lui. `;
 
   return (
     <div className="flex flex-col gap-4">
@@ -96,10 +104,17 @@ export default function TicketPage() {
       {editing && <TicketSheet ticket={ticket} onClose={() => setEditing(false)} />}
       {deleting && (
         <ConfirmDelete
-          ticket={ticket}
-          commentCount={comments.data?.length ?? 0}
-          onClose={() => setDeleting(false)}
-          onDeleted={() => navigate('/tickets', { replace: true })}
+          title={`Supprimer le ticket « ${ticket.title} » ?`}
+          text={`${consequence}Cette action est définitive.`}
+          keepLabel="Garder le ticket"
+          confirmLabel="Oui, supprimer le ticket"
+          pending={remove.isPending}
+          error={remove.error}
+          onConfirm={() => remove.mutate(ticket, { onSuccess: () => void navigate('/tickets', { replace: true }) })}
+          onClose={() => {
+            setDeleting(false);
+            remove.reset();
+          }}
         />
       )}
     </div>

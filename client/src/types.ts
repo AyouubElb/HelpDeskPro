@@ -60,6 +60,7 @@ export interface TicketParams {
   status?: TicketStatus;
   priority?: TicketPriority;
   assignedTo?: string;
+  requester?: string;
   search?: string;
   page?: number;
   pageSize?: number;

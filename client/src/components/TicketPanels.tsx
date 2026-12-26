@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { PriorityLabel, SlaState, StatusStamp } from './TicketBadges';
 import { getErrorMessage } from '../lib/api/client';
-import { formatDateTime } from '../lib/format';
+import { formatDateTime, phoneHref } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
 import { useAgents } from '../lib/hooks/useStaff';
 import { useAssignTicket, useChangeStatus } from '../lib/hooks/useTickets';
@@ -82,7 +82,7 @@ export function RequesterPanel({ requester }: { requester: Requester }) {
       )}
       {requester.phone && (
         <Row label="Téléphone">
-          <a href={`tel:${requester.phone.replace(/[^\d+]/g, '')}`}>{requester.phone}</a>
+          <a href={phoneHref(requester.phone)}>{requester.phone}</a>
         </Row>
       )}
     </section>

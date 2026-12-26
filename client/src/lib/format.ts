@@ -44,4 +44,6 @@ export function formatToday(): string {
   return today.charAt(0).toUpperCase() + today.slice(1);
 }
 
+export const phoneHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
+
 export const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;

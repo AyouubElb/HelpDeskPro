@@ -1,4 +1,4 @@
-import type { Ticket, TicketStatus, User } from '../types';
+import type { Customer, Ticket, TicketStatus, User } from '../types';
 
 // The API's rules, mirrored so the screen only offers what will be accepted. The API stays the authority.
 
@@ -22,6 +22,10 @@ export function canEdit(user: User, ticket: Ticket): boolean {
 
 export function canDelete(user: User, ticket: Ticket): boolean {
   return user.role === 'admin' && ticket.status === 'open';
+}
+
+export function canDeleteCustomer(user: User, customer: Customer): boolean {
+  return user.role === 'admin' && customer.ticketCount === 0;
 }
 
 /** Why the status buttons are disabled, or null when they can be used. */

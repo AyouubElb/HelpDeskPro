@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ticketsApi } from '../api/tickets.api';
+import { customerKeys } from './customerKeys';
 import { dashboardKeys } from './useStaff';
 import type { Ticket, TicketParams, TicketStatus } from '../../types';
 import type { TicketInput } from '../schemas/ticket.schema';
@@ -37,6 +38,7 @@ function useTicketChanged() {
     queryClient.setQueryData(ticketKeys.detail(ticket.id), ticket);
     void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
     void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
+    void queryClient.invalidateQueries({ queryKey: customerKeys.all });
   };
 }
 
@@ -108,6 +110,7 @@ export function useDeleteTicket() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
+      void queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success('Ticket supprimé.');
     },
   });

@@ -2,19 +2,22 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { companiesApi } from '../api/companies.api';
 import { customersApi } from '../api/customers.api';
+import { companyKeys, customerKeys } from './customerKeys';
+import { ticketKeys } from './useTickets';
 import type { CustomerParams } from '../../types';
+import type { CustomerInput } from '../schemas/customer.schema';
 
-export const customerKeys = {
-  all: ['customers'] as const,
-  lists: () => [...customerKeys.all, 'list'] as const,
-  list: (params: CustomerParams) => [...customerKeys.lists(), params] as const,
-  detail: (id: string) => [...customerKeys.all, 'detail', id] as const,
-};
+export function useCustomer(id: string) {
+  return useQuery({ queryKey: customerKeys.detail(id), queryFn: () => customersApi.get(id) });
+}
 
-export const companyKeys = {
-  all: ['companies'] as const,
-  search: (search: string) => [...companyKeys.all, search] as const,
-};
+export function useCustomers(params: CustomerParams) {
+  return useQuery({
+    queryKey: customerKeys.list(params),
+    queryFn: () => customersApi.list(params),
+    placeholderData: keepPreviousData,
+  });
+}
 
 export function useCustomerSearch(search: string) {
   const params: CustomerParams = { search, pageSize: 8 };
@@ -46,5 +49,34 @@ export function useCreateCustomer() {
       void queryClient.invalidateQueries({ queryKey: companyKeys.all });
       toast.success('Client créé.');
     },
+  });
+}
+
+export function useUpdateCustomer(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CustomerInput) => customersApi.update(id, body),
+    meta: { inlineError: true },
+    onSuccess: (customer) => {
+      queryClient.setQueryData(customerKeys.detail(customer.id), customer);
+      void queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: companyKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ticketKeys.all });
+      toast.success('Client modifié.');
+    },
+  });
+}
+
+export function useDeleteCustomer(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => customersApi.remove(id),
+    meta: { inlineError: true },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: companyKeys.all });
+      toast.success('Client supprimé.');
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: customerKeys.detail(id) }),
   });
 }

@@ -25,6 +25,9 @@ export default function AppLayout() {
           <NavLink to="/tickets" className={navLinkClass}>
             Tickets
           </NavLink>
+          <NavLink to="/customers" className={navLinkClass}>
+            Clients
+          </NavLink>
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-x-3 md:mt-auto md:ml-0 md:flex-col md:items-start md:gap-0.5 md:border-t md:border-line md:px-2 md:pt-2.5">
           <b className="text-[13px]">{user.name}</b>

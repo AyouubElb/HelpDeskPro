@@ -5,11 +5,12 @@ interface PaginationProps {
   meta: PageMeta;
   shown: number;
   page: number;
+  unit: 'ticket' | 'client';
   onPageChange: (page: number) => void;
 }
 
 // `page` is the one asked for, so the button changes at once; the range shows what's on screen.
-export default function Pagination({ meta, shown, page, onPageChange }: PaginationProps) {
+export default function Pagination({ meta, shown, page, unit, onPageChange }: PaginationProps) {
   if (meta.total === 0) return null;
   const from = (meta.page - 1) * meta.pageSize + 1;
   const to = from + shown - 1;
@@ -17,7 +18,7 @@ export default function Pagination({ meta, shown, page, onPageChange }: Paginati
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 text-[12.5px] text-pencil tabular-nums">
       <span>
-        {from} à {to} sur {plural(meta.total, 'ticket')}
+        {from} à {to} sur {plural(meta.total, unit)}
       </span>
       {meta.totalPages > 1 && (
         <nav aria-label="Pages" className="flex flex-wrap gap-1">

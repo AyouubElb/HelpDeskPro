@@ -1,12 +1,12 @@
-import { useEffect, useEffectEvent, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { PlusIcon, SearchIcon } from '../components/Icons';
+import { useState } from 'react';
+import { PlusIcon } from '../components/Icons';
 import { BrokenState, EmptyState, PageHead, SkeletonRows } from '../components/PageStates';
 import Pagination from '../components/Pagination';
-import { PriorityLabel, SlaDue, StatusStamp } from '../components/TicketBadges';
+import SearchBox from '../components/SearchBox';
 import TicketSheet from '../components/TicketSheet';
-import { PRIORITY_LABELS, formatDate } from '../lib/format';
-import { useDebounce } from '../lib/hooks/useDebounce';
+import TicketsTable from '../components/TicketsTable';
+import { PRIORITY_LABELS } from '../lib/format';
+import { useListParams } from '../lib/hooks/useListParams';
 import { useAgents } from '../lib/hooks/useStaff';
 import { useTickets } from '../lib/hooks/useTickets';
 import type { TicketParams, TicketPriority, TicketStatus } from '../types';
@@ -28,44 +28,11 @@ function pick<T extends string>(value: string | null, allowed: T[]): T | undefin
 }
 
 export default function TicketsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { searchParams, urlSearch, page, search, setSearch, updateParams, clearParams } = useListParams();
   const status = pick(searchParams.get('status'), STATUSES);
   const priority = pick(searchParams.get('priority'), PRIORITIES);
   const assignedTo = searchParams.get('assignedTo') || undefined;
-  const urlSearch = searchParams.get('search') ?? '';
-  const page = Math.max(1, Math.trunc(Number(searchParams.get('page'))) || 1);
-
-  // The box updates at each key; the URL (and the request) only once typing pauses.
-  const [search, setSearch] = useState(urlSearch);
-  const [shownSearch, setShownSearch] = useState(urlSearch);
-  if (urlSearch !== shownSearch) {
-    // The URL changed from outside the box (back button, "Effacer les filtres").
-    setShownSearch(urlSearch);
-    setSearch(urlSearch);
-  }
-  const debouncedSearch = useDebounce(search, 300);
   const [creating, setCreating] = useState(false);
-
-  // Empty values leave the URL; any filter change goes back to page 1.
-  const updateParams = (changes: Record<string, string | undefined>) => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      for (const [key, value] of Object.entries(changes)) {
-        if (value) next.set(key, value);
-        else next.delete(key);
-      }
-      if (!('page' in changes)) next.delete('page');
-      return next;
-    });
-  };
-
-  // Only a new debounced value writes to the URL; other URL changes must not trigger it.
-  const writeSearch = useEffectEvent((value: string) => {
-    if (value !== urlSearch) updateParams({ search: value || undefined });
-  });
-  useEffect(() => {
-    writeSearch(debouncedSearch.trim());
-  }, [debouncedSearch]);
 
   const params: TicketParams = {
     status,
@@ -109,24 +76,7 @@ export default function TicketsPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-[1_1_300px]">
-          <SearchIcon
-            size={14}
-            className="pointer-events-none absolute top-1/2 left-[11px] -translate-y-1/2 text-pencil"
-          />
-          <label htmlFor="search" className="sr-only">
-            Rechercher
-          </label>
-          <input
-            id="search"
-            type="search"
-            maxLength={100}
-            className="input pl-[33px]"
-            placeholder="Rechercher dans le titre ou la description"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
+        <SearchBox value={search} onChange={setSearch} placeholder="Rechercher dans le titre ou la description" />
         <select
           aria-label="Priorité"
           className="input select w-auto flex-[0_1_210px]"
@@ -164,7 +114,7 @@ export default function TicketsPage() {
             title="Aucun ticket ne correspond"
             text="Changez les filtres ou la recherche."
             action={
-              <button type="button" className="btn" onClick={() => setSearchParams({})}>
+              <button type="button" className="btn" onClick={clearParams}>
                 Effacer les filtres
               </button>
             }
@@ -174,48 +124,12 @@ export default function TicketsPage() {
         ))}
       {data && data.data.length > 0 && (
         <>
-          <div className={`card overflow-x-auto transition-opacity ${tickets.isPlaceholderData ? 'opacity-60' : ''}`}>
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Statut</th>
-                  <th>Priorité</th>
-                  <th>Assigné à</th>
-                  <th>Échéance SLA</th>
-                  <th>Créé le</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.data.map((ticket) => (
-                  <tr key={ticket.id}>
-                    <td className="min-w-[260px] whitespace-normal">
-                      <Link to={`/tickets/${ticket.id}`} className="ticket-link">
-                        {ticket.title}
-                      </Link>
-                    </td>
-                    <td>
-                      <StatusStamp status={ticket.status} />
-                    </td>
-                    <td>
-                      <PriorityLabel priority={ticket.priority} />
-                    </td>
-                    <td className={ticket.assignedTo ? '' : 'text-pencil'}>
-                      {ticket.assignedTo?.name ?? 'Non assigné'}
-                    </td>
-                    <td>
-                      <SlaDue ticket={ticket} />
-                    </td>
-                    <td>{formatDate(ticket.createdAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TicketsTable tickets={data.data} refreshing={tickets.isPlaceholderData} />
           <Pagination
             meta={data.meta}
             shown={data.data.length}
             page={page}
+            unit="ticket"
             onPageChange={(n) => updateParams({ page: n > 1 ? String(n) : undefined })}
           />
         </>

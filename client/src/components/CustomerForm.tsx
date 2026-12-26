@@ -3,20 +3,23 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Field from './Field';
 import { getErrorMessage, getFieldErrors } from '../lib/api/client';
-import { useCompanySuggestions, useCreateCustomer } from '../lib/hooks/useCustomers';
+import { useCompanySuggestions, useCreateCustomer, useUpdateCustomer } from '../lib/hooks/useCustomers';
 import { useDebounce } from '../lib/hooks/useDebounce';
 import { customerSchema, type CustomerInput } from '../lib/schemas/customer.schema';
 import type { Customer } from '../types';
 
 interface CustomerFormProps {
+  customer?: Customer;
   initialName?: string;
   onClose: () => void;
-  onSaved: (customer: Customer) => void;
+  onSaved?: (customer: Customer) => void;
 }
 
-export default function CustomerForm({ initialName = '', onClose, onSaved }: CustomerFormProps) {
+export default function CustomerForm({ customer, initialName = '', onClose, onSaved }: CustomerFormProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const create = useCreateCustomer();
+  const update = useUpdateCustomer(customer?.id ?? '');
+  const mutation = customer ? update : create;
   const {
     register,
     handleSubmit,
@@ -25,7 +28,12 @@ export default function CustomerForm({ initialName = '', onClose, onSaved }: Cus
     formState: { errors },
   } = useForm<CustomerInput>({
     resolver: zodResolver(customerSchema),
-    defaultValues: { name: initialName, company: '', email: '', phone: '' },
+    defaultValues: {
+      name: customer?.name ?? initialName,
+      company: customer?.company?.name ?? '',
+      email: customer?.email ?? '',
+      phone: customer?.phone ?? '',
+    },
   });
   const company = useWatch({ control, name: 'company' });
   const suggestions = useCompanySuggestions(useDebounce(company.trim()));
@@ -38,9 +46,9 @@ export default function CustomerForm({ initialName = '', onClose, onSaved }: Cus
   const close = () => dialogRef.current?.close();
 
   const onSubmit = (values: CustomerInput) => {
-    create.mutate(values, {
-      onSuccess: (customer) => {
-        onSaved(customer);
+    mutation.mutate(values, {
+      onSuccess: (saved) => {
+        onSaved?.(saved);
         close();
       },
       onError: (error) => {
@@ -53,13 +61,16 @@ export default function CustomerForm({ initialName = '', onClose, onSaved }: Cus
 
   const describedBy = (field: keyof CustomerInput) => (errors[field] ? `customer-${field}-error` : undefined);
   const formError =
-    create.isError && Object.keys(getFieldErrors(create.error)).length === 0 ? getErrorMessage(create.error) : null;
+    mutation.isError && Object.keys(getFieldErrors(mutation.error)).length === 0
+      ? getErrorMessage(mutation.error)
+      : null;
+  const saving = mutation.isPending;
 
   return (
     <dialog ref={dialogRef} onClose={onClose} aria-labelledby="customer-form-title" className="dialog">
       <form noValidate onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
         <h2 id="customer-form-title" className="px-5 pt-[18px] font-mono text-base font-semibold">
-          Nouveau client
+          {customer ? 'Modifier le client' : 'Nouveau client'}
         </h2>
 
         <div className="flex flex-col gap-4 px-5 pt-4">
@@ -137,9 +148,15 @@ export default function CustomerForm({ initialName = '', onClose, onSaved }: Cus
           <button type="button" className="btn" onClick={close}>
             Annuler
           </button>
-          <button type="submit" className="btn btn-primary" disabled={create.isPending}>
-            {create.isPending && <span aria-hidden="true" className="spin" />}
-            {create.isPending ? 'Création en cours' : 'Créer le client'}
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving && <span aria-hidden="true" className="spin" />}
+            {customer
+              ? saving
+                ? 'Enregistrement en cours'
+                : 'Enregistrer'
+              : saving
+                ? 'Création en cours'
+                : 'Créer le client'}
           </button>
         </div>
       </form>

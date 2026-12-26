@@ -54,6 +54,7 @@ Code covered: server/src/lib/search.ts, server/src/docs/openapi.ts, client/src/p
 - **Company creation**: `createMany` with `skipDuplicates`, then a read, instead of an upsert. Prisma runs this upsert as a read then an insert, which failed when requests raced (133 of 160 calls); the replacement passed 160 of 160.
 - **Customer delete**: no ticket count before the delete. The foreign key decides, and its error becomes 409 `CUSTOMER_HAS_TICKETS`. A count could be outdated by the time the delete runs.
 - **Customer create**: does not invalidate `ticketKeys.all`, since a new customer is on no ticket yet. Edit does. Delete does not, since only a customer without tickets can be deleted.
+- **Customer writes**: create, edit and delete first lock the `companies` table. Without it, two at once could leave an empty company or answer 500.
 - **Search**: wildcard characters are escaped, which also fixes the existing ticket search.
 
 ## Known limits

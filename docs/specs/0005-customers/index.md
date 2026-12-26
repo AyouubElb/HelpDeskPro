@@ -182,7 +182,7 @@ Tracer Bullet: the first slice runs the requester end to end (database, API, tic
 - Last save wins on customer edits: a concurrent edit is silently overwritten.
 - Searches scan the customers table (no trigram index): fine for hundreds of customers, to revisit past tens of thousands. The ticket search now joins customers and companies.
 - The `<datalist>` popup is drawn by the browser and cannot follow the design system.
-- Rare race: if a company is being deleted as empty at the moment another staff member links a customer to it, that save fails and must be retried.
+- Customer writes run one at a time (a lock on `companies`): simple and safe at this team's size, to revisit if many people edit customers at once.
 - The ticket form grows a required field: existing tests and e2e journeys that create tickets must change.
 
 **Neutral**:

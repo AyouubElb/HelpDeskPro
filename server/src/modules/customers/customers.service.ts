@@ -1,6 +1,7 @@
 import { Prisma } from '../../generated/prisma/client.js';
 import { AppError, conflict, notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
+import { containsText } from '../../lib/search.js';
 import type { CustomerInput, ListCompaniesQuery, ListCustomersQuery } from './customers.schemas.js';
 
 const customerSelect = {
@@ -22,10 +23,10 @@ export async function listCustomers({ search, page, pageSize }: ListCustomersQue
   const where: Prisma.CustomerWhereInput = {
     ...(search && {
       OR: [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-        { phone: { contains: search, mode: 'insensitive' } },
-        { company: { name: { contains: search, mode: 'insensitive' } } },
+        { name: containsText(search) },
+        { email: containsText(search) },
+        { phone: containsText(search) },
+        { company: { name: containsText(search) } },
       ],
     }),
   };
@@ -130,7 +131,7 @@ export async function deleteCustomer(id: string) {
 
 export function listCompanies({ search }: ListCompaniesQuery) {
   return prisma.company.findMany({
-    where: { name: { contains: search, mode: 'insensitive' } },
+    where: { ...(search && { name: containsText(search) }) },
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
     take: 10,

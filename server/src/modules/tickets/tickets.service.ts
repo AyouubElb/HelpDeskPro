@@ -1,6 +1,7 @@
 import { Prisma, type TicketPriority, type TicketStatus } from '../../generated/prisma/client.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
+import { containsText } from '../../lib/search.js';
 import type { AuthUser } from '../auth/auth.tokens.js';
 import { computeDueAt, getSlaStatus } from './sla.js';
 import type { CreateTicketInput, ListTicketsQuery, UpdateTicketInput } from './tickets.schemas.js';
@@ -87,11 +88,12 @@ export async function listTickets(query: ListTicketsQuery) {
     priority,
     assignedToId: assignedTo,
     requesterId: requester,
-    // Served by the trigram GIN indexes on title and description.
     ...(search && {
       OR: [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { title: containsText(search) },
+        { description: containsText(search) },
+        { requester: { name: containsText(search) } },
+        { requester: { company: { name: containsText(search) } } },
       ],
     }),
   };

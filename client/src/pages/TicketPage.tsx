@@ -4,7 +4,7 @@ import CommentsPanel from '../components/CommentsPanel';
 import ConfirmDelete from '../components/ConfirmDelete';
 import { BrokenState, EmptyState, SkeletonRows } from '../components/PageStates';
 import { LateStamp, StatusStamp } from '../components/TicketBadges';
-import { AssignPanel, SlaPanel, StatusPanel } from '../components/TicketPanels';
+import { AssignPanel, RequesterPanel, SlaPanel, StatusPanel } from '../components/TicketPanels';
 import TicketSheet from '../components/TicketSheet';
 import { isNotFound } from '../lib/api/client';
 import { formatDateAt } from '../lib/format';
@@ -87,6 +87,7 @@ export default function TicketPage() {
         </div>
         <div className="grid min-w-0 gap-3">
           <StatusPanel ticket={ticket} />
+          <RequesterPanel requester={ticket.requester} />
           <AssignPanel ticket={ticket} />
           <SlaPanel ticket={ticket} />
         </div>

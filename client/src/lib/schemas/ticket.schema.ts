@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 // Same limits as the API, so most mistakes show before the request.
 export const ticketSchema = z.object({
+  requesterId: z.string().min(1, 'Choisissez un demandeur.'),
   title: z
     .string()
     .trim()

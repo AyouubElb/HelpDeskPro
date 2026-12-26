@@ -15,6 +15,19 @@ export interface UserRef {
   name: string;
 }
 
+export interface CompanyRef {
+  id: string;
+  name: string;
+}
+
+export interface Requester {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  company: CompanyRef | null;
+}
+
 export interface Ticket {
   id: string;
   title: string;
@@ -25,6 +38,7 @@ export interface Ticket {
   resolvedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  requester: Requester;
   createdBy: UserRef;
   assignedTo: UserRef | null;
   slaStatus: SlaStatus;
@@ -46,6 +60,23 @@ export interface TicketParams {
   status?: TicketStatus;
   priority?: TicketPriority;
   assignedTo?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface Customer extends Requester {
+  ticketCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerPage {
+  data: Customer[];
+  meta: PageMeta;
+}
+
+export interface CustomerParams {
   search?: string;
   page?: number;
   pageSize?: number;

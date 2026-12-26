@@ -12,7 +12,7 @@ interface FieldProps {
 export default function Field({ id, label, error, help, children }: FieldProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="label">
+      <label id={`${id}-label`} htmlFor={id} className="label">
         {label}
       </label>
       {children}

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { PriorityLabel, SlaState, StatusStamp } from './TicketBadges';
 import { getErrorMessage } from '../lib/api/client';
 import { formatDateTime } from '../lib/format';
@@ -6,7 +7,7 @@ import { useCurrentUser } from '../lib/hooks/useAuth';
 import { useAgents } from '../lib/hooks/useStaff';
 import { useAssignTicket, useChangeStatus } from '../lib/hooks/useTickets';
 import { isActive, nextStatuses, statusBlockedReason } from '../lib/ticketRules';
-import type { Ticket, TicketStatus } from '../types';
+import type { Requester, Ticket, TicketStatus } from '../types';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -53,6 +54,36 @@ export function StatusPanel({ ticket }: { ticket: Ticket }) {
         <p role="alert" className="inline-err">
           {getErrorMessage(change.error)}
         </p>
+      )}
+    </section>
+  );
+}
+
+export function RequesterPanel({ requester }: { requester: Requester }) {
+  return (
+    <section className="card panel">
+      <h2 className="cap">Demandeur</h2>
+      <Row label="Nom">
+        <Link to={`/customers/${requester.id}`} className="font-semibold">
+          {requester.name}
+        </Link>
+      </Row>
+      {requester.company && (
+        <Row label="Entreprise">
+          <b>{requester.company.name}</b>
+        </Row>
+      )}
+      {requester.email && (
+        <Row label="Email">
+          <a href={`mailto:${requester.email}`} className="break-all">
+            {requester.email}
+          </a>
+        </Row>
+      )}
+      {requester.phone && (
+        <Row label="Téléphone">
+          <a href={`tel:${requester.phone.replace(/[^\d+]/g, '')}`}>{requester.phone}</a>
+        </Row>
       )}
     </section>
   );

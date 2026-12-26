@@ -25,6 +25,13 @@ export function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
     resolvedAt: null,
     createdAt: '2026-12-01T09:00:00.000Z',
     updatedAt: '2026-12-01T09:00:00.000Z',
+    requester: {
+      id: 'customer-1',
+      name: 'Client Test',
+      email: 'client@test.example',
+      phone: null,
+      company: null,
+    },
     createdBy: { id: 'admin-1', name: 'Admin' },
     assignedTo: null,
     slaStatus: 'on_track',

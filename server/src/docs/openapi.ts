@@ -3,6 +3,7 @@ import { Role, TicketPriority, TicketStatus } from '../generated/prisma/client.j
 import { loginSchema } from '../modules/auth/auth.schemas.js';
 import { ACCESS_TOKEN_COOKIE } from '../modules/auth/auth.tokens.js';
 import { createCommentSchema } from '../modules/comments/comments.schemas.js';
+import { customerSchema } from '../modules/customers/customers.schemas.js';
 import {
   assignTicketSchema,
   changeStatusSchema,
@@ -43,7 +44,23 @@ const dateTime = { type: 'string', format: 'date-time' };
 const integer = { type: 'integer' };
 const text = { type: 'string' };
 const userRef = { type: 'object', properties: { id: uuid, name: text }, required: ['id', 'name'] };
+const contact = {
+  email: { type: ['string', 'null'], format: 'email' },
+  phone: { type: ['string', 'null'] },
+  company: { oneOf: [schemaRef('Company'), { type: 'null' }] },
+};
+const pageMeta = {
+  type: 'object',
+  properties: { page: integer, pageSize: integer, total: integer, totalPages: integer },
+  required: ['page', 'pageSize', 'total', 'totalPages'],
+};
+const searchParam = { name: 'search', in: 'query', schema: { type: 'string', maxLength: 100 } };
+const pageParams = [
+  { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
+  { name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 10 } },
+];
 const ticketIdParam = { name: 'id', in: 'path', required: true, schema: uuid, description: 'Identifiant du ticket' };
+const customerIdParam = { name: 'id', in: 'path', required: true, schema: uuid, description: 'Identifiant du client' };
 
 export const openApiDocument = {
   openapi: '3.1.0',
@@ -66,6 +83,7 @@ export const openApiDocument = {
     { name: 'Dashboard', description: 'Indicateurs' },
     { name: 'Tickets', description: 'Cycle de vie des tickets' },
     { name: 'Comments', description: 'Historique des échanges' },
+    { name: 'Customers', description: 'Clients et entreprises' },
   ],
   security: [{ cookieAuth: [] }],
   components: {
@@ -84,6 +102,7 @@ export const openApiDocument = {
       ChangeStatusInput: fromZod(changeStatusSchema),
       AssignTicketInput: fromZod(assignTicketSchema),
       CreateCommentInput: fromZod(createCommentSchema),
+      CustomerInput: fromZod(customerSchema),
       User: {
         type: 'object',
         properties: {
@@ -108,6 +127,12 @@ export const openApiDocument = {
           updatedAt: dateTime,
           createdBy: userRef,
           assignedTo: { oneOf: [userRef, { type: 'null' }] },
+          requester: {
+            type: 'object',
+            description: 'Client demandeur',
+            properties: { id: uuid, name: text, ...contact },
+            required: ['id', 'name', 'email', 'phone', 'company'],
+          },
           slaStatus: {
             type: 'string',
             enum: ['on_track', 'overdue', 'met', 'breached'],
@@ -126,6 +151,7 @@ export const openApiDocument = {
           'updatedAt',
           'createdBy',
           'assignedTo',
+          'requester',
           'slaStatus',
         ],
       },
@@ -133,11 +159,7 @@ export const openApiDocument = {
         type: 'object',
         properties: {
           data: { type: 'array', items: schemaRef('Ticket') },
-          meta: {
-            type: 'object',
-            properties: { page: integer, pageSize: integer, total: integer, totalPages: integer },
-            required: ['page', 'pageSize', 'total', 'totalPages'],
-          },
+          meta: pageMeta,
         },
         required: ['data', 'meta'],
       },
@@ -154,6 +176,28 @@ export const openApiDocument = {
           },
         },
         required: ['id', 'message', 'createdAt', 'author'],
+      },
+      Company: {
+        type: 'object',
+        properties: { id: uuid, name: text },
+        required: ['id', 'name'],
+      },
+      Customer: {
+        type: 'object',
+        properties: {
+          id: uuid,
+          name: text,
+          ...contact,
+          ticketCount: integer,
+          createdAt: dateTime,
+          updatedAt: dateTime,
+        },
+        required: ['id', 'name', 'email', 'phone', 'company', 'ticketCount', 'createdAt', 'updatedAt'],
+      },
+      CustomerPage: {
+        type: 'object',
+        properties: { data: { type: 'array', items: schemaRef('Customer') }, meta: pageMeta },
+        required: ['data', 'meta'],
       },
       DashboardStats: {
         type: 'object',
@@ -200,15 +244,15 @@ export const openApiDocument = {
     },
     responses: {
       Error400: errorResponse(
-        'Données invalides (`VALIDATION_ERROR`) ou assignation à un non-agent (`INVALID_ASSIGNEE`)',
+        'Données invalides (`VALIDATION_ERROR`), assignation à un non-agent (`INVALID_ASSIGNEE`) ou demandeur inexistant (`INVALID_REQUESTER`)',
       ),
       Error401: errorResponse(
         'Session absente ou expirée (`UNAUTHORIZED`), identifiants incorrects (`INVALID_CREDENTIALS`)',
       ),
       Error403: errorResponse('Action non autorisée pour ce rôle, ou origine refusée (`FORBIDDEN`)'),
-      Error404: errorResponse('Ticket ou utilisateur introuvable (`NOT_FOUND`)'),
+      Error404: errorResponse('Ticket, client ou utilisateur introuvable (`NOT_FOUND`)'),
       Error409: errorResponse(
-        "L'état du ticket interdit l'action (`INVALID_STATUS_TRANSITION`, `TICKET_CLOSED`, `TICKET_NOT_ASSIGNED`, `TICKET_FINISHED`, `TICKET_NOT_DELETABLE`, `TICKET_MODIFIED`)",
+        "L'état du ticket interdit l'action (`INVALID_STATUS_TRANSITION`, `TICKET_CLOSED`, `TICKET_NOT_ASSIGNED`, `TICKET_FINISHED`, `TICKET_NOT_DELETABLE`, `TICKET_MODIFIED`), email déjà utilisé par un autre client (`CUSTOMER_EMAIL_TAKEN`) ou client qui a des tickets (`CUSTOMER_HAS_TICKETS`)",
       ),
       Error429: errorResponse('Trop de tentatives de connexion (`TOO_MANY_REQUESTS`)'),
     },
@@ -266,14 +310,15 @@ export const openApiDocument = {
       get: {
         tags: ['Tickets'],
         summary: 'Lister les tickets',
-        description: 'Filtres combinables et recherche dans le titre ou la description. Tri : plus récents d’abord.',
+        description:
+          'Filtres combinables et recherche dans le titre, la description, le nom du demandeur ou son entreprise. Tri : plus récents d’abord.',
         parameters: [
           { name: 'status', in: 'query', schema: { type: 'string', enum: Object.values(TicketStatus) } },
           { name: 'priority', in: 'query', schema: { type: 'string', enum: Object.values(TicketPriority) } },
           { name: 'assignedTo', in: 'query', schema: uuid, description: "Identifiant de l'agent assigné" },
-          { name: 'search', in: 'query', schema: { type: 'string', maxLength: 100 } },
-          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
-          { name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 10 } },
+          { name: 'requester', in: 'query', schema: uuid, description: 'Identifiant du client demandeur' },
+          searchParam,
+          ...pageParams,
         ],
         responses: { 200: response('Page de tickets', 'TicketPage'), ...errors(400, 401) },
       },
@@ -342,6 +387,54 @@ export const openApiDocument = {
         description: 'Refusé si le ticket est fermé.',
         requestBody: requestBody('CreateCommentInput'),
         responses: { 201: response('Commentaire ajouté', 'Comment'), ...errors(400, 401, 404, 409) },
+      },
+    },
+    '/customers': {
+      get: {
+        tags: ['Customers'],
+        summary: 'Lister les clients',
+        description: 'Recherche dans le nom, l’email, le téléphone ou l’entreprise. Tri : par nom.',
+        parameters: [searchParam, ...pageParams],
+        responses: { 200: response('Page de clients', 'CustomerPage'), ...errors(400, 401) },
+      },
+      post: {
+        tags: ['Customers'],
+        summary: 'Créer un client',
+        description:
+          'Un email ou un téléphone est obligatoire. L’entreprise (2 à 100 caractères) est créée si elle n’existe pas. Téléphone : 6 à 20 caractères.',
+        requestBody: requestBody('CustomerInput'),
+        responses: { 201: response('Client créé', 'Customer'), ...errors(400, 401, 409) },
+      },
+    },
+    '/customers/{id}': {
+      parameters: [customerIdParam],
+      get: {
+        tags: ['Customers'],
+        summary: 'Détail d’un client',
+        responses: { 200: response('Client', 'Customer'), ...errors(400, 401, 404) },
+      },
+      put: {
+        tags: ['Customers'],
+        summary: 'Modifier un client',
+        description:
+          'Remplace toute la fiche : un champ absent est vidé. Mêmes règles qu’à la création. Une entreprise sans client est supprimée.',
+        requestBody: requestBody('CustomerInput'),
+        responses: { 200: response('Client modifié', 'Customer'), ...errors(400, 401, 404, 409) },
+      },
+      delete: {
+        tags: ['Customers'],
+        summary: 'Supprimer un client',
+        description: 'Admin uniquement, client sans ticket uniquement.',
+        responses: { 204: response('Client supprimé'), ...errors(400, 401, 403, 404, 409) },
+      },
+    },
+    '/companies': {
+      get: {
+        tags: ['Customers'],
+        summary: 'Suggérer des entreprises',
+        description: '10 résultats au plus, triés par nom.',
+        parameters: [searchParam],
+        responses: { 200: listResponse('Entreprises', 'Company'), ...errors(400, 401) },
       },
     },
   },

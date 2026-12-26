@@ -66,6 +66,14 @@ async function refuseTakenEmail<T>(write: Promise<T>): Promise<T> {
   }
 }
 
+// One customer write at a time: two at once can each miss the other's change and leave an empty company.
+function customerTransaction<T>(write: (tx: Prisma.TransactionClient) => Promise<T>) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`LOCK TABLE companies IN SHARE ROW EXCLUSIVE MODE`;
+    return write(tx);
+  });
+}
+
 async function findOrCreateCompany(tx: Prisma.TransactionClient, name: string) {
   // Not an upsert: Prisma runs it as a read then an insert, which fails when two requests race.
   await tx.company.createMany({ data: { name }, skipDuplicates: true });
@@ -75,7 +83,7 @@ async function findOrCreateCompany(tx: Prisma.TransactionClient, name: string) {
 
 export async function createCustomer({ company, ...input }: CustomerInput) {
   const customer = await refuseTakenEmail(
-    prisma.$transaction(async (tx) =>
+    customerTransaction(async (tx) =>
       tx.customer.create({
         data: { ...input, companyId: company && (await findOrCreateCompany(tx, company)) },
         select: customerSelect,
@@ -91,7 +99,7 @@ async function deleteCompanyIfEmpty(tx: Prisma.TransactionClient, id: string | n
 
 export async function updateCustomer(id: string, { company, ...input }: CustomerInput) {
   const customer = await refuseTakenEmail(
-    prisma.$transaction(async (tx) => {
+    customerTransaction(async (tx) => {
       const previous = await tx.customer.findUnique({ where: { id }, select: { companyId: true } });
       if (!previous) throw notFound('Client introuvable.');
 
@@ -123,7 +131,7 @@ async function deleteCustomerRow(tx: Prisma.TransactionClient, id: string) {
 }
 
 export async function deleteCustomer(id: string) {
-  await prisma.$transaction(async (tx) => {
+  await customerTransaction(async (tx) => {
     const { companyId } = await deleteCustomerRow(tx, id);
     await deleteCompanyIfEmpty(tx, companyId);
   });

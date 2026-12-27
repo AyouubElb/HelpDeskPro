@@ -2,6 +2,7 @@ import { Prisma, type TicketPriority, type TicketStatus } from '../../generated/
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import { containsText } from '../../lib/search.js';
+import { logActivity } from '../activity/activity.service.js';
 import type { AuthUser } from '../auth/auth.tokens.js';
 import { computeDueAt, getSlaStatus } from './sla.js';
 import type { CreateTicketInput, ListTicketsQuery, UpdateTicketInput } from './tickets.schemas.js';
@@ -39,8 +40,8 @@ const ticketStateSelect = {
 
 type TicketState = Prisma.TicketGetPayload<{ select: typeof ticketStateSelect }>;
 
-async function findTicketState(id: string): Promise<TicketState> {
-  const ticket = await prisma.ticket.findUnique({ where: { id }, select: ticketStateSelect });
+async function findTicketState(tx: Prisma.TransactionClient, id: string): Promise<TicketState> {
+  const ticket = await tx.ticket.findUnique({ where: { id }, select: ticketStateSelect });
   if (!ticket) throw notFound('Ticket introuvable.');
   return ticket;
 }
@@ -54,14 +55,16 @@ async function findTicketState(id: string): Promise<TicketState> {
 async function guardedWrite(
   id: string,
   check: (ticket: TicketState) => void,
-  write: (ticket: TicketState) => Promise<{ count: number }>,
+  write: (tx: Prisma.TransactionClient, ticket: TicketState) => Promise<{ count: number }>,
 ) {
-  const ticket = await findTicketState(id);
-  check(ticket);
-  if ((await write(ticket)).count > 0) return;
+  await prisma.$transaction(async (tx) => {
+    const ticket = await findTicketState(tx, id);
+    check(ticket);
+    if ((await write(tx, ticket)).count > 0) return;
 
-  check(await findTicketState(id));
-  throw conflict('TICKET_MODIFIED', 'Le ticket a été modifié entre-temps. Rechargez la page et réessayez.');
+    check(await findTicketState(tx, id));
+    throw conflict('TICKET_MODIFIED', 'Le ticket a été modifié entre-temps. Rechargez la page et réessayez.');
+  });
 }
 
 /** The foreign key refuses a requester that does not exist, even one deleted a moment ago. */
@@ -76,8 +79,8 @@ async function refuseUnknownRequester<T>(write: Promise<T>): Promise<T> {
   }
 }
 
-async function getResolutionHours(priority: TicketPriority) {
-  const policy = await prisma.slaPolicy.findUniqueOrThrow({ where: { priority } });
+async function getResolutionHours(client: Prisma.TransactionClient, priority: TicketPriority) {
+  const policy = await client.slaPolicy.findUniqueOrThrow({ where: { priority } });
   return policy.resolutionHours;
 }
 
@@ -130,7 +133,8 @@ export async function createTicket(input: CreateTicketInput, user: AuthUser) {
         ...input,
         createdById: user.id,
         createdAt,
-        dueAt: computeDueAt(createdAt, await getResolutionHours(input.priority)),
+        dueAt: computeDueAt(createdAt, await getResolutionHours(prisma, input.priority)),
+        activities: { create: { authorId: user.id, type: 'created', changes: [], createdAt } },
       },
       select: ticketSelect,
     }),
@@ -148,14 +152,14 @@ export async function updateTicket(id: string, input: UpdateTicketInput, user: A
       }
       if (ticket.status === 'closed') throw conflict('TICKET_CLOSED', 'Un ticket fermé ne peut plus être modifié.');
     },
-    async (ticket) => {
+    async (tx, ticket) => {
       // A new priority moves the deadline only while the ticket is still being worked on.
       const dueAt =
         isActive(ticket.status) && input.priority !== ticket.priority
-          ? computeDueAt(ticket.createdAt, await getResolutionHours(input.priority))
+          ? computeDueAt(ticket.createdAt, await getResolutionHours(tx, input.priority))
           : undefined;
       return refuseUnknownRequester(
-        prisma.ticket.updateMany({
+        tx.ticket.updateMany({
           where: { id, status: ticket.status, assignedToId: ticket.assignedToId },
           data: { ...input, dueAt },
         }),
@@ -187,11 +191,11 @@ export async function changeStatus(id: string, target: TicketStatus, user: AuthU
   await guardedWrite(
     id,
     (ticket) => checkStatusChange(ticket, target, user),
-    () =>
-      prisma.ticket.updateMany({
+    async (tx, ticket) => {
+      const result = await tx.ticket.updateMany({
         where: {
           id,
-          status: { in: ALLOWED_FROM[target] },
+          status: ticket.status,
           assignedToId: user.role === 'agent' ? user.id : { not: null },
         },
         data: {
@@ -199,7 +203,17 @@ export async function changeStatus(id: string, target: TicketStatus, user: AuthU
           ...(target === 'resolved' && { resolvedAt: new Date() }),
           ...(target === 'in_progress' && { resolvedAt: null }),
         },
-      }),
+      });
+      if (result.count > 0) {
+        await logActivity(tx, {
+          ticketId: id,
+          authorId: user.id,
+          type: 'status_changed',
+          changes: [{ field: 'status', from: ticket.status, to: target }],
+        });
+      }
+      return result;
+    },
   );
   return getTicket(id);
 }
@@ -220,8 +234,8 @@ export async function assignTicket(id: string, assigneeId: string | null) {
         throw conflict('TICKET_FINISHED', "Un ticket résolu ou fermé ne peut pas être réassigné : rouvrez-le d'abord.");
       }
     },
-    (ticket) =>
-      prisma.ticket.updateMany({
+    (tx, ticket) =>
+      tx.ticket.updateMany({
         where: { id, status: ticket.status },
         // Nobody works on an unassigned ticket anymore, so it goes back to open.
         data: assigneeId ? { assignedToId: assigneeId } : { assignedToId: null, status: 'open' },
@@ -241,6 +255,6 @@ export async function deleteTicket(id: string) {
         );
       }
     },
-    () => prisma.ticket.deleteMany({ where: { id, status: 'open' } }),
+    (tx) => tx.ticket.deleteMany({ where: { id, status: 'open' } }),
   );
 }

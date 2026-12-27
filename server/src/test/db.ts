@@ -27,5 +27,5 @@ export function testDatabaseUrl(name: string): string {
 export async function truncate(prisma: PrismaClient) {
   const [{ name }] = await prisma.$queryRaw<[{ name: string }]>`SELECT current_database() AS name`;
   assertTestDatabase(name);
-  await prisma.$executeRaw`TRUNCATE ticket_comments, tickets, customers, companies, users RESTART IDENTITY CASCADE`;
+  await prisma.$executeRaw`TRUNCATE ticket_activities, ticket_comments, tickets, customers, companies, users RESTART IDENTITY CASCADE`;
 }

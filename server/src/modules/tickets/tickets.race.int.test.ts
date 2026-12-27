@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { createTicket, createUser } from '../../test/factories.js';
 import { loginAs } from '../../test/http.js';
@@ -7,12 +8,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function onNextTicketUpdate(fake: (realUpdate: () => Promise<{ count: number }>) => Promise<{ count: number }>) {
+  const realTransaction = prisma.$transaction.bind(prisma);
+  vi.spyOn(prisma, '$transaction').mockImplementationOnce((run: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
+    realTransaction((tx) => {
+      const realUpdateMany = tx.ticket.updateMany.bind(tx.ticket);
+      vi.spyOn(tx.ticket, 'updateMany').mockImplementationOnce(((args) =>
+        fake(() => realUpdateMany(args))) as typeof tx.ticket.updateMany);
+      return run(tx);
+    }),
+  );
+}
+
 describe('guardedWrite under a concurrent change', () => {
   it('returns 409 when the write misses but the ticket still passes the rules', async () => {
     const agent = await createUser({ role: 'agent' });
     const ticket = await createTicket({ status: 'in_progress', assignedTo: agent });
     const client = await loginAs(agent);
-    vi.spyOn(prisma.ticket, 'updateMany').mockResolvedValueOnce({ count: 0 });
+    onNextTicketUpdate(() => Promise.resolve({ count: 0 }));
 
     const res = await client.patch(`/api/tickets/${ticket.id}/status`).send({ status: 'resolved' });
 
@@ -24,12 +37,10 @@ describe('guardedWrite under a concurrent change', () => {
     const [agent, other] = await Promise.all([createUser({ role: 'agent' }), createUser({ role: 'agent' })]);
     const ticket = await createTicket({ status: 'in_progress', assignedTo: agent });
     const client = await loginAs(agent);
-    const realUpdateMany = prisma.ticket.updateMany.bind(prisma.ticket);
-    // The cast only drops the PrismaPromise type tag; the real updateMany still runs.
-    vi.spyOn(prisma.ticket, 'updateMany').mockImplementationOnce((async (args) => {
+    onNextTicketUpdate(async (realUpdate) => {
       await prisma.ticket.update({ where: { id: ticket.id }, data: { assignedToId: other.id } });
-      return realUpdateMany(args);
-    }) as typeof prisma.ticket.updateMany);
+      return realUpdate();
+    });
 
     const res = await client.patch(`/api/tickets/${ticket.id}/status`).send({ status: 'resolved' });
 

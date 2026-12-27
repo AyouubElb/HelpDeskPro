@@ -20,9 +20,7 @@ export default function CommentsPanel({ ticket }: { ticket: Ticket }) {
   const list = comments.data ?? [];
 
   return (
-    <section className="card panel">
-      <h2 className="cap">Commentaires{comments.data && ` (${list.length})`}</h2>
-
+    <div className="grid gap-2.5">
       {comments.isPending && <p className="text-pencil">Chargement des commentaires…</p>}
       {comments.isError && (
         <div role="alert" className="flex flex-wrap items-center gap-2.5">
@@ -80,6 +78,6 @@ export default function CommentsPanel({ ticket }: { ticket: Ticket }) {
           </button>
         </form>
       )}
-    </section>
+    </div>
   );
 }

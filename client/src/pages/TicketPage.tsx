@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import ActivityPanel from '../components/ActivityPanel';
 import CommentsPanel from '../components/CommentsPanel';
 import ConfirmDelete from '../components/ConfirmDelete';
 import { BrokenState, EmptyState, SkeletonRows } from '../components/PageStates';
@@ -19,6 +20,7 @@ export default function TicketPage() {
   const ticketQuery = useTicket(id);
   const comments = useComments(id);
   const remove = useDeleteTicket();
+  const [tab, setTab] = useState<'comments' | 'activity'>('comments');
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -91,7 +93,42 @@ export default function TicketPage() {
             <h2 className="cap">Description</h2>
             <p className="text-sm leading-relaxed whitespace-pre-line">{ticket.description}</p>
           </section>
-          <CommentsPanel ticket={ticket} />
+          <section className="card panel">
+            <div
+              role="tablist"
+              aria-label="Suivi du ticket"
+              className="flex flex-wrap gap-0.5 border-b-[1.5px] border-line"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="tab-comments"
+                aria-controls="panel-comments"
+                aria-selected={tab === 'comments'}
+                className="tab"
+                onClick={() => setTab('comments')}
+              >
+                Commentaires{comments.data && ` (${commentCount})`}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-activity"
+                aria-controls="panel-activity"
+                aria-selected={tab === 'activity'}
+                className="tab"
+                onClick={() => setTab('activity')}
+              >
+                Activité
+              </button>
+            </div>
+            <div role="tabpanel" id="panel-comments" aria-labelledby="tab-comments" hidden={tab !== 'comments'}>
+              <CommentsPanel ticket={ticket} />
+            </div>
+            <div role="tabpanel" id="panel-activity" aria-labelledby="tab-activity" hidden={tab !== 'activity'}>
+              {tab === 'activity' && <ActivityPanel key={ticket.id} ticketId={ticket.id} />}
+            </div>
+          </section>
         </div>
         <div className="grid min-w-0 gap-3">
           <StatusPanel ticket={ticket} />

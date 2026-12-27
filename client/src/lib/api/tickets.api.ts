@@ -1,5 +1,13 @@
 import { api } from './client';
-import type { Comment, Ticket, TicketPage, TicketParams, TicketStatus } from '../../types';
+import type {
+  ActivityPage,
+  ActivityParams,
+  Comment,
+  Ticket,
+  TicketPage,
+  TicketParams,
+  TicketStatus,
+} from '../../types';
 import type { TicketInput } from '../schemas/ticket.schema';
 
 export const ticketsApi = {
@@ -45,6 +53,11 @@ export const ticketsApi = {
 
   addComment: async (id: string, message: string): Promise<Comment> => {
     const { data } = await api.post<Comment>(`/tickets/${id}/comments`, { message });
+    return data;
+  },
+
+  activity: async (id: string, params: ActivityParams): Promise<ActivityPage> => {
+    const { data } = await api.get<ActivityPage>(`/tickets/${id}/activity`, { params });
     return data;
   },
 };

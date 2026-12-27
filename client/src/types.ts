@@ -90,6 +90,33 @@ export interface Comment {
   author: UserRef & { role: Role };
 }
 
+export type ActivityType = 'created' | 'updated' | 'status_changed' | 'assigned';
+
+export type ActivityChange =
+  | { field: 'title' | 'description' | 'dueAt'; from: string; to: string }
+  | { field: 'priority'; from: TicketPriority; to: TicketPriority }
+  | { field: 'status'; from: TicketStatus; to: TicketStatus }
+  | { field: 'assignedTo'; from: UserRef | null; to: UserRef | null }
+  | { field: 'requester'; from: UserRef; to: UserRef };
+
+export interface Activity {
+  id: string;
+  type: ActivityType;
+  changes: ActivityChange[];
+  createdAt: string;
+  author: UserRef & { role: Role };
+}
+
+export interface ActivityPage {
+  data: Activity[];
+  meta: PageMeta;
+}
+
+export interface ActivityParams {
+  page?: number;
+  pageSize?: number;
+}
+
 export interface DashboardStats {
   total: number;
   open: number;

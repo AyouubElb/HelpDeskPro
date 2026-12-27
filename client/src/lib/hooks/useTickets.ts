@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { ticketsApi } from '../api/tickets.api';
 import { customerKeys } from './customerKeys';
 import { dashboardKeys } from './useStaff';
-import type { Ticket, TicketParams, TicketStatus } from '../../types';
+import type { ActivityParams, Ticket, TicketParams, TicketStatus } from '../../types';
 import type { TicketInput } from '../schemas/ticket.schema';
 
 export const ticketKeys = {
@@ -12,6 +12,8 @@ export const ticketKeys = {
   list: (params: TicketParams) => [...ticketKeys.lists(), params] as const,
   detail: (id: string) => [...ticketKeys.all, 'detail', id] as const,
   comments: (id: string) => [...ticketKeys.all, 'comments', id] as const,
+  activities: (id: string) => [...ticketKeys.all, 'activity', id] as const,
+  activity: (id: string, params: ActivityParams) => [...ticketKeys.activities(id), params] as const,
 };
 
 export function useTickets(params: TicketParams) {
@@ -31,11 +33,20 @@ export function useComments(id: string) {
   return useQuery({ queryKey: ticketKeys.comments(id), queryFn: () => ticketsApi.comments(id) });
 }
 
+export function useTicketActivity(id: string, params: ActivityParams) {
+  return useQuery({
+    queryKey: ticketKeys.activity(id, params),
+    queryFn: () => ticketsApi.activity(id, params),
+    placeholderData: keepPreviousData,
+  });
+}
+
 // A changed ticket is put in the cache as is; lists and indicators are refetched.
 function useTicketChanged() {
   const queryClient = useQueryClient();
   return (ticket: Ticket) => {
     queryClient.setQueryData(ticketKeys.detail(ticket.id), ticket);
+    void queryClient.invalidateQueries({ queryKey: ticketKeys.activities(ticket.id) });
     void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
     void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
     void queryClient.invalidateQueries({ queryKey: customerKeys.all });

@@ -24,7 +24,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | done |
 | 6 | Customers | Slice 1 | done |
-| 7 | Activity history | Slice 1 | planned |
+| 7 | Activity history | Slice 1 | in-progress |
 | 8 | Categories | Slice 1 | planned |
 | 9 | Quick views | Slice 1 | planned |
 | 10 | Waiting status | Slice 2 | planned |
@@ -135,10 +135,17 @@ Spec: [0005](../specs/0005-customers/index.md)
 - [x] Verify it: `/check verify customers`
 - [x] Test it: `/test customers`
 
-### 7. Activity history · needs a decision
+### 7. Activity history · in-progress
 Every change on a ticket (creation, status, assignment, priority, edits) is logged with who and when, and shown in an "Activité" tab to all staff. Built early so the later features log into it from day one.
 **Done when:** each change writes one entry together with the change itself; the ticket page shows the timeline in order; entries keep their author after that user is deactivated.
-- [ ] Design it (spec): `/architect activity history`
+Spec: [0006](../specs/0006-activity-history/index.md)
+- [x] Design it (spec): `/architect activity history`
+- [ ] Build it: `/develop activity history`
+  - [ ] A status change end to end: table and first entry of existing tickets, one transaction, read route, "Activité" tab (AC-1, AC-2, AC-3, AC-4, AC-6, AC-8, AC-9, AC-11, AC-12, AC-14)
+  - [ ] Every other change: assignment and edits, kept names, nothing written when nothing changed, folded description (AC-3, AC-4, AC-5, AC-7, AC-11)
+  - [ ] Pages, demo data and contract: tab and page in the URL, load and failure states, seeded history, OpenAPI, Neon (AC-2, AC-10, AC-12, AC-13, AC-14)
+- [ ] Verify it: `/check verify activity history`
+- [ ] Test it: `/test activity history`
 
 ### 8. Categories · needs a decision
 Classify tickets (Matériel, Logiciel, Réseau, Facturation…) to filter the list and feed future reports. To confirm before designing.

@@ -132,8 +132,8 @@ Spec: [0005](../specs/0005-customers/index.md)
   - [x] Customer rules and companies: email uniqueness, company typed by name with its suggestions (AC-6, AC-7)
   - [x] Clients list and customer page: read, edit, admin delete, the customer's paged tickets (AC-11, AC-12, AC-13, AC-14)
   - [x] Ticket list and contract: "Demandeur" column, requester search, OpenAPI, Neon reset (AC-2, AC-9, AC-15)
-- [ ] Verify it: `/check verify customers`
-- [ ] Test it: `/test customers`
+- [x] Verify it: `/check verify customers`
+- [x] Test it: `/test customers`
 
 ### 7. Activity history · needs a decision
 Every change on a ticket (creation, status, assignment, priority, edits) is logged with who and when, and shown in an "Activité" tab to all staff. Built early so the later features log into it from day one.

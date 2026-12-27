@@ -47,7 +47,7 @@ npm install
 cp .env.example .env      # puis renseigner DATABASE_URL et JWT_SECRET
 npm run db:generate       # génère le client Prisma
 npm run db:migrate        # crée la base helpdeskpro et applique la migration
-npm run db:seed           # 1 admin, 2 agents, 10 tickets, 20 commentaires
+npm run db:seed           # 1 admin, 2 agents, 3 entreprises, 7 clients, 10 tickets, 20 commentaires
 npm run dev               # API sur http://localhost:3000
 ```
 
@@ -161,7 +161,7 @@ PostgreSQL doit tourner avant les tests d'intégration et E2E (par exemple `pg_c
 | `server` | `npm run test:watch` | Vitest en mode surveillance |
 | `client` | `npm test` | Tests unitaires et tests de pages (API simulée par MSW, l'API n'a pas besoin de tourner) |
 | `client` | `npm run test:watch` | Vitest en mode surveillance |
-| `client` | `npm run test:e2e` | 3 parcours dans Chromium ; démarre lui-même l'API (port 3100) et le front (port 5174) |
+| `client` | `npm run test:e2e` | 4 parcours dans Chromium ; démarre lui-même l'API (port 3100) et le front (port 5174) |
 
 Avant le premier `npm run test:e2e`, installez Chromium dans `client/` : `npx playwright install chromium`.
 

@@ -4,8 +4,8 @@ Système de tickets support avec suivi des délais de résolution (SLA). Ce docu
 
 **En bref**
 
-- 4 tables : `users`, `tickets`, `ticket_comments`, plus `sla_policies` (délais SLA par priorité).
-- Clés UUIDv7, enums PostgreSQL, 5 clés étrangères, 9 contraintes CHECK, 11 index hors clés primaires (dont 2 index trigram pour la recherche).
+- 6 tables : `users`, `companies`, `customers`, `tickets`, `ticket_comments`, plus `sla_policies` (délais SLA par priorité).
+- Clés UUIDv7, enums PostgreSQL, 7 clés étrangères, 13 contraintes CHECK, 15 index hors clés primaires (dont 2 index trigram pour la recherche).
 - Les règles métier sont vérifiées par l'API (erreurs claires) ; les invariants sont garantis par la base (contraintes).
 
 ---
@@ -15,7 +15,7 @@ Système de tickets support avec suivi des délais de résolution (SLA). Ce docu
 HelpDeskPro est un outil interne : le personnel support enregistre les demandes des clients sous forme de tickets, les répartit, les traite et suit leurs délais de résolution.
 
 - **Deux rôles** : `admin` (répartit les tickets et supervise, ne traite pas les tickets) et `agent` (traite les tickets qui lui sont assignés).
-- **Pas de compte client** : les tickets sont saisis par le personnel (admin ou agent) pour le compte des clients.
+- **Pas de compte client** : les tickets sont saisis par le personnel (admin ou agent) pour le compte des clients. Un client est une fiche tenue par le personnel, il ne se connecte jamais.
 - **Stack** : PostgreSQL · Prisma 7 · Node.js / Express · React (Vite).
 
 ## 2. Glossaire
@@ -23,10 +23,12 @@ HelpDeskPro est un outil interne : le personnel support enregistre les demandes 
 | Terme | Définition |
 |---|---|
 | **Créateur** (`created_by`) | Le membre du personnel (admin ou agent) qui a saisi le ticket. |
+| **Client** (`customers`) | Une personne qui contacte le support : un nom, un email ou un téléphone, et parfois une entreprise. |
+| **Demandeur** (`requester_id`) | Le client qui a fait la demande. Chaque ticket en a exactement un. |
 | **Agent** | Utilisateur de rôle `agent`. Seuls les agents peuvent être assignés à un ticket et figurer dans le top 5. |
 | **Résolu** (`resolved`) | L'agent déclare le travail terminé. Le ticket reste actif : commentaires et réouverture restent possibles. |
 | **Fermé** (`closed`) | État final et figé : aucune modification, aucun changement de statut, aucun commentaire. |
-| **Modifier un ticket** | Modifier son contenu uniquement : titre, description, priorité. Le statut et l'assignation ont leurs propres routes. |
+| **Modifier un ticket** | Modifier son contenu uniquement : demandeur, titre, description, priorité. Le statut et l'assignation ont leurs propres routes. |
 | **SLA** (*Service Level Agreement*, accord de niveau de service) | Engagement sur le délai de résolution, fixé selon la priorité et compté en heures calendaires. |
 | **Échéance SLA** (`due_at`) | Date limite de résolution d'un ticket. |
 | **En retard** | Ticket encore `open` ou `in_progress` après son échéance. |
@@ -37,6 +39,8 @@ HelpDeskPro est un outil interne : le personnel support enregistre les demandes 
 erDiagram
     USERS ||--o{ TICKETS : "crée (1 → 0..N)"
     USERS |o--o{ TICKETS : "est assigné (0..1 → 0..N)"
+    CUSTOMERS ||--o{ TICKETS : "demande (1 → 0..N)"
+    COMPANIES |o--o{ CUSTOMERS : "emploie (0..1 → 0..N)"
     SLA_POLICIES ||--o{ TICKETS : "fixe le délai (1 → 0..N)"
     TICKETS ||--o{ TICKET_COMMENTS : "contient (1 → 0..N)"
     USERS ||--o{ TICKET_COMMENTS : "écrit (1 → 0..N)"
@@ -46,6 +50,15 @@ erDiagram
         text email UK
         Role role "admin ou agent"
     }
+    COMPANIES {
+        uuid id PK
+        citext name UK
+    }
+    CUSTOMERS {
+        uuid id PK
+        text email UK "nullable"
+        uuid company_id FK "nullable"
+    }
     SLA_POLICIES {
         TicketPriority priority PK
         int resolution_hours
@@ -54,6 +67,7 @@ erDiagram
         uuid id PK
         uuid created_by FK "créateur"
         uuid assigned_to FK "agent, nullable"
+        uuid requester_id FK "demandeur"
         TicketPriority priority FK
         TicketStatus status
         timestamptz due_at "échéance SLA"
@@ -67,7 +81,7 @@ erDiagram
 
 Le schéma ne montre que les clés et les colonnes principales ; toutes les colonnes sont détaillées au §4. Lecture des symboles : `||` exactement un, `|o` zéro ou un, `o{` zéro ou plusieurs.
 
-Les trois tables demandées par le sujet (`users`, `tickets`, `ticket_comments`) sont complétées par `sla_policies`, qui porte les délais SLA par priorité.
+Les trois tables demandées par le sujet (`users`, `tickets`, `ticket_comments`) sont complétées par `sla_policies`, qui porte les délais SLA par priorité, et par `customers` et `companies`, qui disent qui a fait la demande.
 
 ### Relations
 
@@ -75,6 +89,8 @@ Les trois tables demandées par le sujet (`users`, `tickets`, `ticket_comments`)
 |---|---|---|
 | Un utilisateur **crée** des tickets | 1 → 0..N : un ticket a exactement un créateur | `tickets.created_by` (obligatoire) |
 | Un agent **est assigné** à des tickets | 0..1 → 0..N : un ticket a zéro ou un agent | `tickets.assigned_to` (facultative) |
+| Un client **demande** des tickets | 1 → 0..N : un ticket a exactement un demandeur | `tickets.requester_id` (obligatoire) |
+| Une entreprise **emploie** des clients | 0..1 → 0..N : un client a zéro ou une entreprise | `customers.company_id` (facultative) |
 | Une priorité SLA **s'applique** à des tickets | 1 → 0..N : un ticket a exactement une priorité | `tickets.priority` |
 | Un ticket **contient** des commentaires | 1 → 0..N : un commentaire appartient à un seul ticket | `ticket_comments.ticket_id` |
 | Un utilisateur **écrit** des commentaires | 1 → 0..N : un commentaire a un seul auteur | `ticket_comments.author_id` |
@@ -91,7 +107,8 @@ Règle suivie : une colonne n'est ajoutée que si l'application a besoin d'une d
 |---|---|
 | `tickets.due_at` | Échéance SLA, figée à la création : si les délais changent plus tard, les tickets existants gardent l'échéance promise. |
 | `tickets.resolved_at` | Savoir *quand* le ticket a été résolu (SLA respecté ou dépassé). |
-| `updated_at` (`users`, `tickets`) | Date de dernière modification (timestamps cohérents). |
+| `tickets.requester_id` | Savoir *qui* a fait la demande, pour le recontacter et retrouver son historique. |
+| `updated_at` (`users`, `customers`, `tickets`) | Date de dernière modification (timestamps cohérents). |
 
 ## 4. Tables
 
@@ -135,6 +152,7 @@ Pourquoi une table plutôt qu'une constante dans le code : la règle SLA est vis
 | `status` | enum `TicketStatus` | NOT NULL, défaut `open` |
 | `created_by` | `uuid` | NOT NULL, FK → `users.id` |
 | `assigned_to` | `uuid` | nullable, FK → `users.id` |
+| `requester_id` | `uuid` | NOT NULL, FK → `customers.id` |
 | `due_at` | `timestamptz(3)` | NOT NULL, CHECK postérieur à `created_at` |
 | `resolved_at` | `timestamptz(3)` | renseigné si et seulement si le statut est `resolved` ou `closed` |
 | `created_at` | `timestamptz(3)` | NOT NULL, défaut `now()` |
@@ -154,6 +172,30 @@ Correspondance avec le sujet : `createdBy` → `created_by`, `assignedTo` → `a
 
 Les commentaires sont **permanents** (ni modification ni suppression) : l'historique des échanges reste fiable. D'où l'absence de `updated_at`.
 
+### 4.5 `companies`
+
+| Colonne | Type | Contraintes |
+|---|---|---|
+| `id` | `uuid` | PK, UUIDv7 généré par Prisma |
+| `name` | `citext` | NOT NULL, UNIQUE, CHECK non vide |
+| `created_at` | `timestamptz(3)` | NOT NULL, défaut `now()` |
+
+`citext` est un texte comparé sans tenir compte de la casse : « atlas logistique » et « Atlas Logistique » sont la même entreprise.
+
+### 4.6 `customers`
+
+| Colonne | Type | Contraintes |
+|---|---|---|
+| `id` | `uuid` | PK, UUIDv7 généré par Prisma |
+| `name` | `text` | NOT NULL, CHECK non vide |
+| `email` | `text` | nullable, UNIQUE, CHECK minuscules |
+| `phone` | `text` | nullable |
+| `company_id` | `uuid` | nullable, FK → `companies.id` |
+| `created_at` | `timestamptz(3)` | NOT NULL, défaut `now()` |
+| `updated_at` | `timestamptz(3)` | NOT NULL, mis à jour par Prisma |
+
+Un client a toujours un email ou un téléphone, sinon personne ne pourrait le recontacter (CHECK).
+
 ## 5. Contraintes
 
 L'API valide d'abord chaque requête (Zod et règles métier, avec des messages clairs). La base garantit les invariants en dernier recours, même en cas de bug applicatif.
@@ -164,6 +206,8 @@ L'API valide d'abord chaque requête (Zod et règles métier, avec des messages 
 |---|---|---|---|
 | `tickets.created_by` | `users.id` | RESTRICT | Un utilisateur lié à des tickets ne peut pas disparaître (historique). |
 | `tickets.assigned_to` | `users.id` | RESTRICT | Idem ; les utilisateurs ne sont jamais supprimés. |
+| `tickets.requester_id` | `customers.id` | RESTRICT | Un ticket ne perd jamais son demandeur. |
+| `customers.company_id` | `companies.id` | RESTRICT | Impossible de supprimer une entreprise qui a encore des clients. |
 | `tickets.priority` | `sla_policies.priority` | RESTRICT | Impossible de supprimer un délai SLA encore utilisé. |
 | `ticket_comments.ticket_id` | `tickets.id` | **CASCADE** | Supprimer un ticket saisi par erreur supprime ses commentaires. |
 | `ticket_comments.author_id` | `users.id` | RESTRICT | Historique des échanges. |
@@ -183,12 +227,16 @@ L'API valide d'abord chaque requête (Zod et règles métier, avec des messages 
 | `tickets_due_after_created_chk` | `due_at > created_at` | Échéance cohérente. |
 | `tickets_resolved_after_created_chk` | `resolved_at IS NULL OR resolved_at >= created_at` | Date de résolution cohérente. |
 | `ticket_comments_message_not_blank_chk` | `btrim(message) <> ''` | Commentaire non vide. |
+| `companies_name_not_blank_chk` | `btrim(name::text) <> ''` | Nom d'entreprise non vide. |
+| `customers_name_not_blank_chk` | `btrim(name) <> ''` | Nom de client non vide. |
+| `customers_email_lowercase_chk` | `email = lower(email)` | Unicité réelle des emails des clients. |
+| `customers_contact_required_chk` | `email IS NOT NULL OR phone IS NOT NULL` | Un client peut toujours être recontacté. |
 
 Les valeurs de `status`, `priority` et `role` sont contraintes par des **enums PostgreSQL** : une valeur inconnue (par exemple `pending`) est refusée par la base.
 
 ### 5.3 Où vit chaque contrainte
 
-Prisma génère la migration à partir de `schema.prisma` (tables, enums, clés, `UNIQUE`, `NOT NULL`, valeurs par défaut, index), mais ne sait exprimer ni les contraintes `CHECK` ni l'extension `pg_trgm` : elles sont ajoutées à la main dans [la migration SQL](../server/prisma/migrations/20261013214935_init/migration.sql).
+Prisma génère la migration à partir de `schema.prisma` (tables, enums, clés, `UNIQUE`, `NOT NULL`, valeurs par défaut, index), mais ne sait exprimer ni les contraintes `CHECK` ni les extensions `pg_trgm` et `citext` : elles sont ajoutées à la main dans [la migration initiale](../server/prisma/migrations/20261013214935_init/migration.sql) et [celle des clients](../server/prisma/migrations/20261225124604_customers/migration.sql).
 
 ## 6. Index
 
@@ -207,14 +255,19 @@ PostgreSQL n'indexe pas automatiquement les clés étrangères : chaque clé ét
 | `tickets_description_trgm_idx` | `description` | GIN trigram | Recherche « contient » sur la description |
 | `ticket_comments_ticket_id_created_at_idx` | `ticket_id, created_at` | B-tree composite | Historique d'un ticket dans l'ordre chronologique, clé étrangère, suppression en cascade |
 | `ticket_comments_author_id_idx` | `author_id` | B-tree | Clé étrangère |
+| `tickets_requester_id_idx` | `requester_id` | B-tree | Filtre `requester` (tickets d'un client), clé étrangère |
+| `companies_name_key` | `name` | B-tree UNIQUE | Retrouver une entreprise par son nom, et unicité |
+| `customers_email_key` | `email` | B-tree UNIQUE | Unicité (plusieurs clients sans email sont permis) |
+| `customers_company_id_idx` | `company_id` | B-tree | Clients d'une entreprise, clé étrangère |
 
 ### Recherche : pourquoi un index trigram
 
-La recherche porte sur des fragments (« imprim », « 504 ») dans le titre **ou** la description : un `ILIKE '%…%'` ne peut pas utiliser un index B-tree. L'extension `pg_trgm` découpe chaque texte en groupes de 3 caractères et l'index GIN retrouve directement les tickets qui les contiennent. La recherche plein texte (`tsvector`) a été écartée : elle travaille sur des mots entiers (« 504 » ne trouve pas « ERR504 »).
+La recherche porte sur des fragments (« imprim », « 504 ») dans le titre **ou** la description, et aussi dans le nom du demandeur ou de son entreprise. Un `ILIKE '%…%'` ne peut pas utiliser un index B-tree. L'extension `pg_trgm` découpe chaque texte en groupes de 3 caractères et l'index GIN retrouve directement les tickets qui les contiennent. La recherche plein texte (`tsvector`) a été écartée : elle travaille sur des mots entiers (« 504 » ne trouve pas « ERR504 »).
 
 ### Index volontairement absents
 
 - `users.role` : la table compte quelques lignes, un index n'apporterait rien.
+- Pas d'index trigram sur `customers` et `companies` : pour quelques centaines de clients, parcourir la table suffit. À revoir au-delà de dizaines de milliers.
 - Pas d'index composite « filtre + tri » sur `tickets` : à ce volume, les index simples demandés par le sujet suffisent. Un index comme `(status, created_at)` serait l'évolution naturelle si le volume grandit.
 
 ## 7. Règles métier
@@ -253,11 +306,13 @@ stateDiagram-v2
 |---|---|---|
 | Voir les tickets, les commentaires, le tableau de bord | ✅ tous | ✅ tous |
 | Créer un ticket | ✅ | ✅ |
-| Modifier le contenu (titre, description, priorité) | ✅ tout ticket | ✅ tickets qu'il a créés ou qui lui sont assignés |
+| Modifier le contenu (demandeur, titre, description, priorité) | ✅ tout ticket | ✅ tickets qu'il a créés ou qui lui sont assignés |
 | Assigner, réassigner, désassigner | ✅ | ❌ 403 |
 | Changer le statut | ✅ tout ticket | ✅ uniquement ses tickets assignés |
 | Commenter | ✅ | ✅ |
 | Supprimer un ticket | ✅ si `open` | ❌ 403 |
+| Voir, créer et modifier un client | ✅ | ✅ |
+| Supprimer un client | ✅ s'il n'a aucun ticket | ❌ 403 |
 
 ### 7.3 Assignation
 
@@ -303,6 +358,14 @@ stateDiagram-v2
 
 Le top 5 compte aussi les tickets fermés depuis leur résolution : fermer un ticket ne fait jamais baisser le score d'un agent. Si l'admin résout ou ferme un ticket à la place de l'agent, le mérite reste à l'agent assigné.
 
+### 7.8 Clients et entreprises
+
+- Un ticket ne peut pas être créé sans demandeur, et le demandeur doit exister (sinon **400**). Il se change comme le reste du contenu : mêmes permissions, jamais sur un ticket `closed` (**409**).
+- L'email d'un client est normalisé en minuscules et unique (sinon **409**).
+- L'entreprise est saisie par son nom : l'API la retrouve sans tenir compte de la casse, ou la crée. Une entreprise sans client est supprimée dans la même transaction que la modification ou la suppression de son dernier client.
+- Un client qui a des tickets ne peut pas être supprimé (**409**). C'est la clé étrangère qui tranche, même si un ticket est créé au même instant.
+- Les écritures sur les clients passent l'une après l'autre (verrou sur `companies`) : deux requêtes simultanées ne peuvent pas laisser une entreprise vide.
+
 ## 8. API REST
 
 Toutes les routes, sauf la connexion et la déconnexion, exigent une session : à la connexion, l'API pose le JWT dans un cookie httpOnly que le navigateur renvoie automatiquement (§10).
@@ -314,17 +377,23 @@ Toutes les routes, sauf la connexion et la déconnexion, exigent une session : �
 | GET | `/api/auth/me` | connecté | Utilisateur courant (restaure la session au chargement du front) |
 | GET | `/api/users` | connecté | `id`, `name`, `email`, `role` (assignation et filtre) ; filtre optionnel `role` |
 | GET | `/api/dashboard/stats` | connecté | Indicateurs du §7.7 |
-| POST | `/api/tickets` | connecté | Créé `open`, non assigné, `due_at` calculé |
-| GET | `/api/tickets` | connecté | Filtres `status`, `priority`, `assignedTo`, `search` ; pagination `page`, `pageSize` |
+| GET | `/api/customers` | connecté | Filtre `search` (nom, email, téléphone, entreprise) ; tri par nom ; pagination `page`, `pageSize` |
+| POST | `/api/customers` | connecté | `name`, `email`, `phone`, `company` (le nom de l'entreprise) |
+| GET | `/api/customers/:id` | connecté | Détail et nombre de tickets |
+| PUT | `/api/customers/:id` | connecté | Remplace tous les champs ; la dernière modification l'emporte |
+| DELETE | `/api/customers/:id` | admin | Seulement sans ticket |
+| GET | `/api/companies` | connecté | Filtre `search` ; 10 noms au plus, pour les suggestions du formulaire |
+| POST | `/api/tickets` | connecté | `requesterId` obligatoire ; créé `open`, non assigné, `due_at` calculé |
+| GET | `/api/tickets` | connecté | Filtres `status`, `priority`, `assignedTo`, `requester`, `search` ; pagination `page`, `pageSize` |
 | GET | `/api/tickets/:id` | connecté | Détail et état SLA |
-| PUT | `/api/tickets/:id` | admin, ou agent créateur ou assigné | Titre, description, priorité |
+| PUT | `/api/tickets/:id` | admin, ou agent créateur ou assigné | Demandeur, titre, description, priorité |
 | PATCH | `/api/tickets/:id/status` | admin, ou agent assigné | Transitions du §7.1 |
 | PATCH | `/api/tickets/:id/assign` | admin | `assignedTo` : identifiant d'un agent, ou `null` pour désassigner |
 | DELETE | `/api/tickets/:id` | admin | Seulement si `open` |
 | POST | `/api/tickets/:id/comments` | connecté | Refusé si `closed` |
 | GET | `/api/tickets/:id/comments` | connecté | Ordre chronologique |
 
-La liste est triée du plus récent au plus ancien et renvoyée avec ses informations de pagination :
+La liste des tickets est triée du plus récent au plus ancien et renvoyée avec ses informations de pagination :
 
 ```json
 {
@@ -347,11 +416,11 @@ Chaque réponse porte un en-tête `X-Request-Id` : un UUID généré par le serv
 
 | HTTP | Quand | Codes |
 |---|---|---|
-| 400 | Entrée invalide (validation Zod), assignation à un utilisateur qui n'est pas agent | `VALIDATION_ERROR`, `INVALID_ASSIGNEE` |
+| 400 | Entrée invalide (validation Zod), assignation à un utilisateur qui n'est pas agent, demandeur inexistant | `VALIDATION_ERROR`, `INVALID_ASSIGNEE`, `INVALID_REQUESTER` |
 | 401 | Identifiants incorrects ; jeton absent, invalide ou expiré | `INVALID_CREDENTIALS`, `UNAUTHORIZED` |
 | 403 | Le rôle ne permet pas l'action ; requête venant d'une autre origine (CSRF) | `FORBIDDEN` |
-| 404 | Ticket ou utilisateur introuvable | `NOT_FOUND` |
-| 409 | Requête valide, mais l'état du ticket l'interdit | `INVALID_STATUS_TRANSITION`, `TICKET_CLOSED`, `TICKET_NOT_ASSIGNED`, `TICKET_FINISHED`, `TICKET_NOT_DELETABLE`, `TICKET_MODIFIED` |
+| 404 | Ticket, client ou utilisateur introuvable | `NOT_FOUND` |
+| 409 | Requête valide, mais l'état actuel des données l'interdit | `INVALID_STATUS_TRANSITION`, `TICKET_CLOSED`, `TICKET_NOT_ASSIGNED`, `TICKET_FINISHED`, `TICKET_NOT_DELETABLE`, `TICKET_MODIFIED`, `CUSTOMER_EMAIL_TAKEN`, `CUSTOMER_HAS_TICKETS` |
 | 429 | Trop de tentatives de connexion échouées | `TOO_MANY_REQUESTS` |
 | 500 | Erreur inattendue, sans trace technique renvoyée | `INTERNAL_ERROR` |
 
@@ -374,6 +443,7 @@ Chaque réponse porte un en-tête `X-Request-Id` : un UUID généré par le serv
 ## 11. Données de test (seed)
 
 - 1 admin et 2 agents (identifiants dans le README), plus les 3 délais SLA.
+- 3 entreprises et 7 clients fictifs (emails en `.example`), dont deux sans téléphone, un sans email, un sans entreprise et un sans ticket.
 - 10 tickets couvrant les 4 statuts, dont des tickets en retard et des tickets résolus dans et hors délai, pour rendre le SLA et le top 5 visibles.
 - 20 commentaires, tous antérieurs à la fermeture de leur ticket.
 - Dates générées dans le passé ; toutes les données respectent les contraintes du §5.

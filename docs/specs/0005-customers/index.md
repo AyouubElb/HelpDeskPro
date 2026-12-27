@@ -191,6 +191,6 @@ Tracer Bullet: the first slice runs the requester end to end (database, API, tic
 
 ## Follow-up
 
-- [ ] `/sync`: server `AGENTS.md` (the `customers` module, seed counts "3 companies, 7 customers", Gotchas: `citext` company names, the NOT NULL `requester_id` and the reset it required, the Prisma error code mapping in the customers service); client `AGENTS.md` (`customerKeys`, `RequesterPicker` on Downshift, `CustomerForm` rendered outside the ticket `<form>`); root `AGENTS.md` `Declined:` line gains "an Agent Skill for Downshift (one small hook)".
+- [x] `/sync`: server `AGENTS.md` (the `customers` module, seed counts "3 companies, 7 customers", Gotchas: `citext` company names, the NOT NULL `requester_id` and the reset it required, the Prisma error code mapping in the customers service); client `AGENTS.md` (`customerKeys`, `RequesterPicker` on Downshift, `CustomerForm` rendered outside the ticket `<form>`); root `AGENTS.md` `Declined:` line gains "an Agent Skill for Downshift (one small hook)".
 - [ ] Feature 7 (Activity history): include the requester change in the logged ticket edits.
 - [ ] If feature 4 (Live demo) ships before this one, run step 16 against the deployed database at release time.

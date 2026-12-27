@@ -1,7 +1,7 @@
 # 0005. Customers: a requester on every ticket, companies typed by name
 
 **Date**: 2026-12-25
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

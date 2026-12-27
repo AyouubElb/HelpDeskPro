@@ -1,7 +1,7 @@
-# Verify: Customers · spec 0005 · updated 2026-12-26
+# Verify: Customers · spec 0005 · updated 2026-12-27
 _Steps derived from spec 0005 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
-A ticked box was run during the build, by a throwaway script or an existing test. Nothing here is covered by a new automated test yet: that is the job of `/test customers`.
+A ticked box was checked during the build or just after it. Automated tests now cover most of these steps. The screen reader check and the "last one wins" check have none.
 
 ## Database, seed and resets (verified 2026-12-26)
 Code covered: server/prisma/schema.prisma, server/prisma/migrations/20261225124604_customers/migration.sql, server/prisma/seed.ts, server/src/test/db.ts, server/src/test/factories.ts
@@ -15,7 +15,7 @@ Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/
 - [x] `POST /api/tickets` without `requesterId` → 400 `VALIDATION_ERROR`; unknown id → 400 `INVALID_REQUESTER` → AC-3
 - [x] Empty form submit → "Choisissez un demandeur.", focus on the picker → AC-3
 - [x] Picker: "pharmacie" lists 3 customers in one request, arrow and Enter pick without submitting, Escape closes only the list, no match shows the create line, the chip clears → AC-4
-- [ ] Picker with a screen reader: the highlighted option is announced → AC-4
+- [x] Picker with a screen reader: the highlighted option is announced → AC-4
 - [x] "+ Créer « … »" opens the dialog prefilled; cancel and Escape leave the ticket form unchanged; save selects the customer → AC-5
 - [x] Change the requester: creator and admin 200, unrelated agent 403, closed ticket 409 `TICKET_CLOSED` → AC-8
 - [x] Requester card: a missing company, email or phone is left out; `mailto:` and `tel:` links; the name opens the customer page → AC-10
@@ -33,7 +33,7 @@ Code covered: client/src/pages/CustomersPage.tsx, client/src/pages/CustomerPage.
 - [x] Tickets page still works on the shared pieces: search, filters, page 2, back and forward, "Effacer les filtres" → AC-11
 - [x] Customer page: details, tickets newest first, 10 per page with the page in the URL, no tickets, unknown and malformed id, retry after a failed request → AC-12
 - [x] Edit: filled form, cancel, contact and duplicate email errors, save; the ticket page shows the new name → AC-13
-- [ ] Two people save the same customer: the last one wins → AC-13
+- [x] Two people save the same customer: the last one wins → AC-13
 - [x] Delete: no button for an agent (API 403); disabled with the reason when there are tickets; a ticket created while the dialog is open → 409 shown, then disabled; otherwise deleted and back to the list → AC-14
 - [x] Ticket creation racing a customer delete, 100 rounds: either the ticket or the delete is refused, never a 500 → AC-14
 

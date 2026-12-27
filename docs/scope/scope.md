@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Hosted database | Foundation | done |
 | 4 | Live demo | Foundation | planned |
 | 5 | Error handling polish | Foundation | done |
-| 6 | Customers | Slice 1 | in-progress |
+| 6 | Customers | Slice 1 | done |
 | 7 | Activity history | Slice 1 | planned |
 | 8 | Categories | Slice 1 | planned |
 | 9 | Quick views | Slice 1 | planned |
@@ -122,7 +122,7 @@ Spec: [0004](../specs/0004-error-handling-polish/index.md)
 
 ## Slice 1: Core helpdesk
 
-### 6. Customers · in-progress
+### 6. Customers · done
 Record who asked: customers and their companies, a requester on every ticket, and a customer page with their ticket history. Agents still handle all contact; customers never sign in.
 **Done when:** a ticket cannot be created without a requester; staff find or create the customer from the ticket form; a customer page lists all their tickets; the seed and the existing tickets have customers.
 Spec: [0005](../specs/0005-customers/index.md)

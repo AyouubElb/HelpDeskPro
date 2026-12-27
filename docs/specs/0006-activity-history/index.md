@@ -1,7 +1,7 @@
 # 0006. Activity history: one entry per change, saved with the change
 
 **Date**: 2026-12-27
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -169,10 +169,10 @@ Field labels: Titre, Description, Demandeur, Priorité, Échéance, Agent, Statu
 Tracer Bullet: the first slice carries one kind of change (status) from the database to the screen. The next ones add the other changes, then the finished screen.
 
 **Slice 1: a status change, end to end**
-1. Prisma schema and migration (`npm run db:migrate -- --create-only`, then add the CHECK and the entry of existing tickets by hand); `truncate` also lists the new table, satisfies **AC-1**, **AC-2**.
-2. `activity` module: change types, the function that writes an entry, and the paged read route, satisfies **AC-8**.
-3. `guardedWrite` in a transaction; `changeStatus` writes its entry with the stricter WHERE; `createTicket` writes its `created` entry. The two tests in `tickets.race.int.test.ts` spy on `prisma.ticket`, which a transaction does not use: move them to the transaction client, satisfies **AC-3**, **AC-4**, **AC-6**.
-4. Client: types, API call, hook and keys; the two tabs on the ticket page; a first `ActivityPanel` with the sentence and the "old → new" line, refreshed after a change, satisfies **AC-9**, **AC-11**, **AC-12**, **AC-14**.
+1. [x] Prisma schema and migration (`npm run db:migrate -- --create-only`, then add the CHECK and the entry of existing tickets by hand); `truncate` also lists the new table, satisfies **AC-1**, **AC-2**.
+2. [x] `activity` module: change types, the function that writes an entry, and the paged read route, satisfies **AC-8**.
+3. [x] `guardedWrite` in a transaction; `changeStatus` writes its entry with the stricter WHERE; `createTicket` writes its `created` entry. The two tests in `tickets.race.int.test.ts` spy on `prisma.ticket`, which a transaction does not use: move them to the transaction client, satisfies **AC-3**, **AC-4**, **AC-6**.
+4. [x] Client: types, API call, hook and keys; the two tabs on the ticket page; a first `ActivityPanel` with the sentence and the "old → new" line, refreshed after a change, satisfies **AC-9**, **AC-11**, **AC-12**, **AC-14**.
 
 **Slice 2: every other change**
 5. `assignTicket`: current user, old and new agent, status side effect, stricter WHERE, no entry when the agent is the same, satisfies **AC-3**, **AC-4**, **AC-5**, **AC-7**.

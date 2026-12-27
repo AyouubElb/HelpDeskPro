@@ -1,11 +1,11 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
-import { makeUser } from '../test/fixtures';
+import { makeCustomer, makeTicket, makeUser } from '../test/fixtures';
 import { renderPage } from '../test/render';
 import { server } from '../test/server';
-import type { ApiErrorBody } from '../types';
+import type { ApiErrorBody, Comment, Customer, CustomerPage, Ticket, TicketPage } from '../types';
 
 const internalError: ApiErrorBody = {
   error: {
@@ -34,5 +34,144 @@ describe('TicketsPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Aucun ticket pour l’instant' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows the requester of each ticket with their company', async () => {
+    const requester = makeCustomer({ name: 'Karim Alami', company: { id: 'company-1', name: 'Atlas Logistique' } });
+    server.use(
+      http.get('*/api/tickets', () =>
+        HttpResponse.json<TicketPage>({
+          data: [makeTicket({ title: 'Imprimante en panne', requester })],
+          meta: { page: 1, pageSize: 8, total: 1, totalPages: 1 },
+        }),
+      ),
+    );
+    renderPage('/tickets', { user: makeUser() });
+
+    const row = await screen.findByRole('row', { name: /Imprimante en panne/ });
+    expect(screen.getByRole('columnheader', { name: 'Demandeur' })).toBeInTheDocument();
+    expect(within(row).getByText('Karim Alami')).toBeInTheDocument();
+    expect(within(row).getByText('Atlas Logistique')).toBeInTheDocument();
+  });
+});
+
+describe('choosing the requester of a new ticket', () => {
+  const karim = makeCustomer({ name: 'Karim Alami', email: 'karim@atlas.example' });
+
+  /** Opens the form; the customer search finds Karim only, and its queries are returned. */
+  async function openForm() {
+    const user = userEvent.setup();
+    const queries: Record<string, string>[] = [];
+    server.use(
+      http.get('*/api/customers', ({ request }) => {
+        const query = Object.fromEntries(new URL(request.url).searchParams);
+        queries.push(query);
+        const data = karim.name.toLowerCase().includes(query.search) ? [karim] : [];
+        return HttpResponse.json<CustomerPage>({
+          data,
+          meta: { page: 1, pageSize: 8, total: data.length, totalPages: data.length },
+        });
+      }),
+    );
+    renderPage('/tickets', { user: makeUser() });
+    await user.click(await screen.findByRole('button', { name: 'Nouveau ticket' }));
+    const form = within(screen.getByRole('dialog', { name: 'Nouveau ticket' }));
+    return { user, queries, form, picker: form.getByRole('combobox', { name: 'Demandeur' }) };
+  }
+
+  it('refuses an empty form and moves to the requester', async () => {
+    const { user, form, picker } = await openForm();
+
+    await user.click(form.getByRole('button', { name: 'Créer le ticket' }));
+
+    // A request would fail the test: there is no handler for POST.
+    expect(await form.findByText('Choisissez un demandeur.')).toBeInTheDocument();
+    expect(picker).toHaveAccessibleDescription('Choisissez un demandeur.');
+    expect(picker).toHaveFocus();
+  });
+
+  it('picks a customer with the keyboard without sending the form', async () => {
+    const sent: unknown[] = [];
+    const created = makeTicket({ title: 'Imprimante en panne', requester: karim });
+    server.use(
+      http.post('*/api/tickets', async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json<Ticket>(created, { status: 201 });
+      }),
+      http.get(`*/api/tickets/${created.id}`, () => HttpResponse.json<Ticket>(created)),
+      http.get(`*/api/tickets/${created.id}/comments`, () => HttpResponse.json<{ data: Comment[] }>({ data: [] })),
+    );
+    const { user, queries, form, picker } = await openForm();
+    await user.type(form.getByLabelText('Titre'), 'Imprimante en panne');
+    await user.type(form.getByLabelText('Description'), 'Plus aucune impression.');
+
+    await user.type(picker, 'karim');
+    const option = await form.findByRole('option', { name: /Karim Alami/ });
+    await user.keyboard('{ArrowDown}');
+    expect(picker).toHaveAttribute('aria-activedescendant', option.id);
+    await user.keyboard('{Enter}');
+
+    expect(form.getByRole('group', { name: 'Demandeur' })).toHaveTextContent('Karim Alami');
+    expect(queries).toEqual([{ search: 'karim', pageSize: '8' }]);
+    expect(sent).toEqual([]);
+
+    await user.click(form.getByRole('button', { name: 'Créer le ticket' }));
+
+    expect(await screen.findByRole('heading', { name: 'Imprimante en panne', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByText('Aucun commentaire pour l’instant.')).toBeInTheDocument();
+    expect(sent).toEqual([
+      {
+        requesterId: karim.id,
+        title: 'Imprimante en panne',
+        description: 'Plus aucune impression.',
+        priority: 'medium',
+      },
+    ]);
+  });
+
+  it('closes the list with Escape and keeps the text', async () => {
+    const { user, form, picker } = await openForm();
+    await user.type(picker, 'karim');
+    await form.findByRole('option', { name: /Karim Alami/ });
+
+    await user.keyboard('{Escape}');
+
+    expect(picker).toHaveAttribute('aria-expanded', 'false');
+    expect(form.queryByRole('option')).not.toBeInTheDocument();
+    expect(picker).toHaveValue('karim');
+  });
+
+  it('creates the customer who was not found and keeps the ticket already typed', async () => {
+    const omar = makeCustomer({ name: 'Omar', email: null, phone: '0612345678' });
+    server.use(http.post('*/api/customers', () => HttpResponse.json<Customer>(omar, { status: 201 })));
+    const { user, form, picker } = await openForm();
+    await user.type(form.getByLabelText('Titre'), 'Imprimante en panne');
+
+    await user.type(picker, 'Omar');
+    expect(await form.findByText('Aucun client trouvé')).toBeInTheDocument();
+    await user.click(form.getByRole('option', { name: /Créer «\sOmar\s»/ }));
+    const customerForm = within(screen.getByRole('dialog', { name: 'Nouveau client' }));
+    expect(customerForm.getByLabelText('Nom')).toHaveValue('Omar');
+    await user.type(customerForm.getByLabelText('Téléphone'), '0612345678');
+    await user.click(customerForm.getByRole('button', { name: 'Créer le client' }));
+
+    expect(await form.findByRole('group', { name: 'Demandeur' })).toHaveTextContent('Omar');
+    expect(screen.queryByRole('dialog', { name: 'Nouveau client' })).not.toBeInTheDocument();
+    expect(form.getByLabelText('Titre')).toHaveValue('Imprimante en panne');
+  });
+
+  it('leaves the ticket form unchanged when the new customer is cancelled', async () => {
+    const { user, form, picker } = await openForm();
+    await user.type(form.getByLabelText('Titre'), 'Imprimante en panne');
+    await user.type(picker, 'Omar');
+    await form.findByText('Aucun client trouvé');
+    await user.click(form.getByRole('option', { name: /Créer «\sOmar\s»/ }));
+
+    const customerForm = within(screen.getByRole('dialog', { name: 'Nouveau client' }));
+    await user.click(customerForm.getByRole('button', { name: 'Annuler' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Nouveau client' })).not.toBeInTheDocument();
+    expect(form.getByLabelText('Titre')).toHaveValue('Imprimante en panne');
+    expect(form.getByRole('combobox', { name: 'Demandeur' })).toHaveValue('Omar');
   });
 });

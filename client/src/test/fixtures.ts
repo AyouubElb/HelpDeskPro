@@ -1,4 +1,4 @@
-import type { Ticket, User } from '../types';
+import type { Customer, Ticket, User } from '../types';
 
 let sequence = 0;
 
@@ -9,6 +9,21 @@ export function makeUser(overrides: Partial<User> = {}): User {
     name: `Agent ${sequence}`,
     email: `agent.${sequence}@test.local`,
     role: 'agent',
+    ...overrides,
+  };
+}
+
+export function makeCustomer(overrides: Partial<Customer> = {}): Customer {
+  sequence += 1;
+  return {
+    id: `customer-${sequence}`,
+    name: `Client ${sequence}`,
+    email: `client.${sequence}@test.example`,
+    phone: null,
+    company: null,
+    ticketCount: 0,
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedAt: '2026-12-01T09:00:00.000Z',
     ...overrides,
   };
 }

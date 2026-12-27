@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { makeTicket, makeUser } from '../test/fixtures';
+import { makeCustomer, makeTicket, makeUser } from '../test/fixtures';
 import type { TicketStatus } from '../types';
-import { canDelete, canEdit, nextStatuses, statusBlockedReason } from './ticketRules';
+import { canDelete, canDeleteCustomer, canEdit, nextStatuses, statusBlockedReason } from './ticketRules';
 
 const admin = makeUser({ role: 'admin', name: 'Admin' });
 const agent = makeUser({ role: 'agent' });
@@ -55,6 +55,20 @@ describe('canDelete', () => {
 
   it('refuses an agent, even on their own open ticket', () => {
     expect(canDelete(agent, makeTicket({ status: 'open', createdBy: ref(agent) }))).toBe(false);
+  });
+});
+
+describe('canDeleteCustomer', () => {
+  it('lets the admin delete a customer without tickets', () => {
+    expect(canDeleteCustomer(admin, makeCustomer({ ticketCount: 0 }))).toBe(true);
+  });
+
+  it('refuses the admin a customer who has tickets', () => {
+    expect(canDeleteCustomer(admin, makeCustomer({ ticketCount: 1 }))).toBe(false);
+  });
+
+  it('refuses an agent, even for a customer without tickets', () => {
+    expect(canDeleteCustomer(agent, makeCustomer({ ticketCount: 0 }))).toBe(false);
   });
 });
 

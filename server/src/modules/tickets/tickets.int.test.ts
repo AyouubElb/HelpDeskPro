@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { app } from '../../app.js';
 import type { TicketPriority, TicketStatus } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
 import { SLA_HOURS, createCustomer, createTicket, createUser } from '../../test/factories.js';
 import { loginAs } from '../../test/http.js';
 
@@ -93,6 +95,127 @@ describe('POST /api/tickets', () => {
       expect(res.body).toMatchObject({ slaStatus: 'on_track' });
     },
   );
+
+  const ticket = { title: 'Imprimante en panne', description: 'Le client ne peut plus imprimer ses factures.' };
+
+  it('returns the requester with their company', async () => {
+    const customer = await createCustomer({ name: 'Karim', phone: '0612345678', company: 'Atlas' });
+    const client = await loginAs(await createUser());
+
+    const res = await client.post('/api/tickets').send({ ...ticket, requesterId: customer.id });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      requester: {
+        id: customer.id,
+        name: 'Karim',
+        email: customer.email,
+        phone: '0612345678',
+        company: { name: 'Atlas' },
+      },
+    });
+  });
+
+  it('refuses a ticket without a requester', async () => {
+    const client = await loginAs(await createUser());
+
+    const res = await client.post('/api/tickets').send(ticket);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: { code: 'VALIDATION_ERROR', details: [{ field: 'requesterId' }] } });
+  });
+
+  it('refuses a requester who does not exist', async () => {
+    const client = await loginAs(await createUser());
+
+    const res = await client.post('/api/tickets').send({ ...ticket, requesterId: randomUUID() });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: { code: 'INVALID_REQUESTER' } });
+  });
+});
+
+describe('changing the requester with PUT /api/tickets/:id', () => {
+  const edit = { title: 'Titre corrigé', description: 'Description corrigée par le test.', priority: 'medium' };
+
+  it('lets the agent who created the ticket pick another requester', async () => {
+    const agent = await createUser({ role: 'agent' });
+    const ticket = await createTicket({ createdBy: agent });
+    const karim = await createCustomer({ name: 'Karim' });
+
+    const res = await (await loginAs(agent)).put(`/api/tickets/${ticket.id}`).send({ ...edit, requesterId: karim.id });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ requester: { id: karim.id, name: 'Karim' } });
+  });
+
+  it('refuses a requester who does not exist and keeps the current one', async () => {
+    const agent = await createUser({ role: 'agent' });
+    const ticket = await createTicket({ createdBy: agent });
+
+    const res = await (
+      await loginAs(agent)
+    )
+      .put(`/api/tickets/${ticket.id}`)
+      .send({ ...edit, requesterId: randomUUID() });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: { code: 'INVALID_REQUESTER' } });
+    const stored = await prisma.ticket.findUniqueOrThrow({ where: { id: ticket.id } });
+    expect(stored).toMatchObject({ requesterId: ticket.requesterId, title: ticket.title });
+  });
+
+  it('refuses the change on a closed ticket', async () => {
+    const [admin, agent] = await Promise.all([createUser({ role: 'admin' }), createUser({ role: 'agent' })]);
+    const ticket = await createTicket({ status: 'closed', assignedTo: agent });
+    const karim = await createCustomer();
+
+    const res = await (await loginAs(admin)).put(`/api/tickets/${ticket.id}`).send({ ...edit, requesterId: karim.id });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ error: { code: 'TICKET_CLOSED' } });
+  });
+});
+
+describe('finding tickets by requester with GET /api/tickets', () => {
+  const ids = (body: unknown) => (body as { data: { id: string }[] }).data.map((ticket) => ticket.id);
+
+  it.each([
+    ['name', 'KARIM'],
+    ['company', 'logistique'],
+  ])('searches the requester %s', async (_field, search) => {
+    const ticket = await createTicket({
+      requester: await createCustomer({ name: 'Karim', company: 'Atlas Logistique' }),
+    });
+    await createTicket({ requester: await createCustomer({ name: 'Omar', company: 'Riad' }) });
+    const client = await loginAs(await createUser());
+
+    const res = await client.get('/api/tickets').query({ search });
+
+    expect(ids(res.body)).toEqual([ticket.id]);
+  });
+
+  it.each(['%', '_', '\\'])('searches %s as plain text', async (character) => {
+    const ticket = await createTicket({ requester: await createCustomer({ name: `Remise 10${character}` }) });
+    await createTicket();
+    const client = await loginAs(await createUser());
+
+    const res = await client.get('/api/tickets').query({ search: character });
+
+    expect(ids(res.body)).toEqual([ticket.id]);
+  });
+
+  it('returns only the tickets of the requester asked for', async () => {
+    const karim = await createCustomer();
+    const ticket = await createTicket({ requester: karim });
+    await createTicket();
+    const client = await loginAs(await createUser());
+
+    const res = await client.get('/api/tickets').query({ requester: karim.id });
+
+    expect(ids(res.body)).toEqual([ticket.id]);
+    expect(res.body).toMatchObject({ meta: { total: 1 } });
+  });
 });
 
 describe('slaStatus on ticket responses', () => {

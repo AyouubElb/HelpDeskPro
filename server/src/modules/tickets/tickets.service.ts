@@ -1,8 +1,9 @@
+import { isDeepStrictEqual } from 'node:util';
 import { Prisma, type TicketPriority, type TicketStatus } from '../../generated/prisma/client.js';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import { containsText } from '../../lib/search.js';
-import { logActivity } from '../activity/activity.service.js';
+import { logActivity, type ActivityChange } from '../activity/activity.service.js';
 import type { AuthUser } from '../auth/auth.tokens.js';
 import { computeDueAt, getSlaStatus } from './sla.js';
 import type { CreateTicketInput, ListTicketsQuery, UpdateTicketInput } from './tickets.schemas.js';
@@ -29,13 +30,17 @@ type TicketRow = Prisma.TicketGetPayload<{ select: typeof ticketSelect }>;
 
 const toTicketDto = (ticket: TicketRow, now = new Date()) => ({ ...ticket, slaStatus: getSlaStatus(ticket, now) });
 
-/** The columns the business rules depend on. */
+/** The columns the business rules depend on, and the old values the history keeps. */
 const ticketStateSelect = {
+  title: true,
+  description: true,
   status: true,
   priority: true,
+  dueAt: true,
   createdById: true,
   assignedToId: true,
   assignedTo: { select: { id: true, name: true } },
+  requester: { select: { id: true, name: true } },
   createdAt: true,
 } satisfies Prisma.TicketSelect;
 
@@ -69,13 +74,21 @@ async function guardedWrite(
   });
 }
 
+const unknownRequester = () => badRequest('INVALID_REQUESTER', 'Le demandeur choisi n’existe pas.');
+
+async function findRequester(tx: Prisma.TransactionClient, id: string) {
+  const requester = await tx.customer.findUnique({ where: { id }, select: { id: true, name: true } });
+  if (!requester) throw unknownRequester();
+  return requester;
+}
+
 /** The foreign key refuses a requester that does not exist, even one deleted a moment ago. */
 async function refuseUnknownRequester<T>(write: Promise<T>): Promise<T> {
   try {
     return await write;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
-      throw badRequest('INVALID_REQUESTER', 'Le demandeur choisi n’existe pas.');
+      throw unknownRequester();
     }
     throw error;
   }
@@ -155,17 +168,34 @@ export async function updateTicket(id: string, input: UpdateTicketInput, user: A
       if (ticket.status === 'closed') throw conflict('TICKET_CLOSED', 'Un ticket fermé ne peut plus être modifié.');
     },
     async (tx, ticket) => {
+      const requester =
+        input.requesterId === ticket.requester.id ? ticket.requester : await findRequester(tx, input.requesterId);
       // A new priority moves the deadline only while the ticket is still being worked on.
       const dueAt =
         isActive(ticket.status) && input.priority !== ticket.priority
           ? computeDueAt(ticket.createdAt, await getResolutionHours(tx, input.priority))
-          : undefined;
-      return refuseUnknownRequester(
+          : ticket.dueAt;
+
+      const fields: ActivityChange[] = [
+        { field: 'title', from: ticket.title, to: input.title },
+        { field: 'description', from: ticket.description, to: input.description },
+        { field: 'requester', from: ticket.requester, to: requester },
+        { field: 'priority', from: ticket.priority, to: input.priority },
+        { field: 'dueAt', from: ticket.dueAt.toISOString(), to: dueAt.toISOString() },
+      ];
+      const changes = fields.filter(({ from, to }) => !isDeepStrictEqual(from, to));
+      if (changes.length === 0) return null;
+
+      const result = await refuseUnknownRequester(
         tx.ticket.updateMany({
           where: { id, status: ticket.status, assignedToId: ticket.assignedToId },
           data: { ...input, dueAt },
         }),
       );
+      if (result.count > 0) {
+        await logActivity(tx, { ticketId: id, authorId: user.id, type: 'updated', changes });
+      }
+      return result;
     },
   );
   return getTicket(id);

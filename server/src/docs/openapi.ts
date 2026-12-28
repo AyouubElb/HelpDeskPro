@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Role, TicketPriority, TicketStatus } from '../generated/prisma/client.js';
+import { ActivityType, Role, TicketPriority, TicketStatus } from '../generated/prisma/client.js';
 import { loginSchema } from '../modules/auth/auth.schemas.js';
 import { ACCESS_TOKEN_COOKIE } from '../modules/auth/auth.tokens.js';
 import { createCommentSchema } from '../modules/comments/comments.schemas.js';
@@ -44,6 +44,16 @@ const dateTime = { type: 'string', format: 'date-time' };
 const integer = { type: 'integer' };
 const text = { type: 'string' };
 const userRef = { type: 'object', properties: { id: uuid, name: text }, required: ['id', 'name'] };
+const author = {
+  type: 'object',
+  properties: { id: uuid, name: text, role: { type: 'string', enum: Object.values(Role) } },
+  required: ['id', 'name', 'role'],
+};
+const change = (fields: string[], value: object) => ({
+  type: 'object',
+  properties: { field: { type: 'string', enum: fields }, from: value, to: value },
+  required: ['field', 'from', 'to'],
+});
 const contact = {
   email: { type: ['string', 'null'], format: 'email' },
   phone: { type: ['string', 'null'] },
@@ -163,17 +173,42 @@ export const openApiDocument = {
         },
         required: ['data', 'meta'],
       },
+      Activity: {
+        type: 'object',
+        properties: {
+          id: uuid,
+          type: { type: 'string', enum: Object.values(ActivityType) },
+          changes: {
+            type: 'array',
+            description: 'Champs modifiés avec leur ancienne et leur nouvelle valeur, vide pour une création',
+            items: {
+              oneOf: [
+                change(['title', 'description'], text),
+                change(['priority'], { type: 'string', enum: Object.values(TicketPriority) }),
+                change(['status'], { type: 'string', enum: Object.values(TicketStatus) }),
+                change(['dueAt'], dateTime),
+                change(['assignedTo'], { oneOf: [userRef, { type: 'null' }] }),
+                change(['requester'], userRef),
+              ],
+            },
+          },
+          createdAt: dateTime,
+          author,
+        },
+        required: ['id', 'type', 'changes', 'createdAt', 'author'],
+      },
+      ActivityPage: {
+        type: 'object',
+        properties: { data: { type: 'array', items: schemaRef('Activity') }, meta: pageMeta },
+        required: ['data', 'meta'],
+      },
       Comment: {
         type: 'object',
         properties: {
           id: uuid,
           message: text,
           createdAt: dateTime,
-          author: {
-            type: 'object',
-            properties: { id: uuid, name: text, role: { type: 'string', enum: Object.values(Role) } },
-            required: ['id', 'name', 'role'],
-          },
+          author,
         },
         required: ['id', 'message', 'createdAt', 'author'],
       },
@@ -387,6 +422,16 @@ export const openApiDocument = {
         description: 'Refusé si le ticket est fermé.',
         requestBody: requestBody('CreateCommentInput'),
         responses: { 201: response('Commentaire ajouté', 'Comment'), ...errors(400, 401, 404, 409) },
+      },
+    },
+    '/tickets/{id}/activity': {
+      parameters: [ticketIdParam],
+      get: {
+        tags: ['Tickets'],
+        summary: 'Historique des modifications',
+        description: 'De la plus récente à la plus ancienne.',
+        parameters: pageParams,
+        responses: { 200: response('Page d’activité', 'ActivityPage'), ...errors(400, 401, 404) },
       },
     },
     '/customers': {

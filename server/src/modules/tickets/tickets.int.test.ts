@@ -141,7 +141,12 @@ describe('POST /api/tickets', () => {
 });
 
 describe('changing the requester with PUT /api/tickets/:id', () => {
-  const edit = { title: 'Titre corrigé', description: 'Description corrigée par le test.', priority: 'medium' };
+  const edit = {
+    title: 'Titre corrigé',
+    description: 'Description corrigée par le test.',
+    category: 'other',
+    priority: 'medium',
+  };
 
   it('lets the agent who created the ticket pick another requester', async () => {
     const agent = await createUser({ role: 'agent' });
@@ -239,7 +244,12 @@ describe('slaStatus on ticket responses', () => {
 });
 
 describe('ticket permissions', () => {
-  const edit = { title: 'Titre corrigé', description: 'Description corrigée par le test.', priority: 'medium' };
+  const edit = {
+    title: 'Titre corrigé',
+    description: 'Description corrigée par le test.',
+    category: 'other',
+    priority: 'medium',
+  };
 
   it('refuses a request without a session', async () => {
     const res = await request(app).get('/api/tickets');

@@ -1,4 +1,10 @@
-import type { ActivityType, Prisma, TicketPriority, TicketStatus } from '../../generated/prisma/client.js';
+import type {
+  ActivityType,
+  Prisma,
+  TicketCategory,
+  TicketPriority,
+  TicketStatus,
+} from '../../generated/prisma/client.js';
 import { notFound } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
 import type { ListActivityQuery } from './activity.schemas.js';
@@ -8,6 +14,7 @@ type NamedRef = { id: string; name: string };
 
 export type ActivityChange =
   | Change<'title' | 'description', string>
+  | Change<'category', TicketCategory>
   | Change<'priority', TicketPriority>
   | Change<'status', TicketStatus>
   | Change<'dueAt', string>

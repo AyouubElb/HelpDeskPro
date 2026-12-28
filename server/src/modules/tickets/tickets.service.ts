@@ -35,6 +35,7 @@ const toTicketDto = (ticket: TicketRow, now = new Date()) => ({ ...ticket, slaSt
 const ticketStateSelect = {
   title: true,
   description: true,
+  category: true,
   status: true,
   priority: true,
   dueAt: true,
@@ -181,6 +182,7 @@ export async function updateTicket(id: string, input: UpdateTicketInput, user: A
         { field: 'title', from: ticket.title, to: input.title },
         { field: 'description', from: ticket.description, to: input.description },
         { field: 'requester', from: ticket.requester, to: requester },
+        { field: 'category', from: ticket.category, to: input.category },
         { field: 'priority', from: ticket.priority, to: input.priority },
         { field: 'dueAt', from: ticket.dueAt.toISOString(), to: dueAt.toISOString() },
       ];

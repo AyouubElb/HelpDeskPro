@@ -19,6 +19,7 @@ const storedEntries = (ticketId: string) =>
 const edit = (ticket: Ticket, changes: object = {}) => ({
   title: ticket.title,
   description: ticket.description,
+  category: ticket.category,
   priority: ticket.priority,
   requesterId: ticket.requesterId,
   ...changes,
@@ -118,11 +119,12 @@ describe('the entry written with each ticket change', () => {
       createCustomer({ name: 'Karim' }),
       createCustomer({ name: 'Omar' }),
     ]);
-    const ticket = await createTicket({ priority: 'medium', requester: before });
+    const ticket = await createTicket({ category: 'software', priority: 'medium', requester: before });
 
     await (await loginAs(admin)).put(`/api/tickets/${ticket.id}`).send({
       title: 'Titre corrigé',
       description: 'Description corrigée.',
+      category: 'network',
       priority: 'high',
       requesterId: after.id,
     });
@@ -136,6 +138,7 @@ describe('the entry written with each ticket change', () => {
           { field: 'title', from: ticket.title, to: 'Titre corrigé' },
           { field: 'description', from: ticket.description, to: 'Description corrigée.' },
           { field: 'requester', from: ref(before), to: ref(after) },
+          { field: 'category', from: 'software', to: 'network' },
           { field: 'priority', from: 'medium', to: 'high' },
           { field: 'dueAt', from: ticket.dueAt.toISOString(), to: dueAt.toISOString() },
         ],

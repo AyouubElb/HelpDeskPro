@@ -31,7 +31,7 @@ export const createTicketSchema = z.object({
   requesterId,
 });
 
-export const updateTicketSchema = z.object({ title, description, priority, requesterId });
+export const updateTicketSchema = z.object({ title, description, category, priority, requesterId });
 
 export const changeStatusSchema = z.object({ status: z.enum(TicketStatus) });
 

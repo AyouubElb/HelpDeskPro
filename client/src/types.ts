@@ -96,6 +96,7 @@ export type ActivityType = 'created' | 'updated' | 'status_changed' | 'assigned'
 
 export type ActivityChange =
   | { field: 'title' | 'description' | 'dueAt'; from: string; to: string }
+  | { field: 'category'; from: TicketCategory; to: TicketCategory }
   | { field: 'priority'; from: TicketPriority; to: TicketPriority }
   | { field: 'status'; from: TicketStatus; to: TicketStatus }
   | { field: 'assignedTo'; from: UserRef | null; to: UserRef | null }

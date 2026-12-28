@@ -163,8 +163,8 @@ Tracer Bullet: the first slice takes the category from the database to the scree
 4. [x] Client: types, labels, the select in `TicketSheet`, the line on the ticket page, the table column. Fixtures and the tests that fill the form follow, including `e2e/customers.spec.ts`, satisfies **AC-3**, **AC-7**, **AC-8**.
 
 **Slice 2: correct it, and remember it**
-5. [ ] API: `category` in the update schema, the ticket state, the compared fields and `ActivityChange`. The tests that edit a ticket now send a category, satisfies **AC-4**, **AC-5**, **AC-6**.
-6. [ ] Client: the current category in the edit form, the label and values in `activity.ts`, satisfies **AC-5**, **AC-6**.
+5. [x] API: `category` in the update schema, the ticket state, the compared fields and `ActivityChange`. The tests that edit a ticket now send a category, satisfies **AC-4**, **AC-5**, **AC-6**.
+6. [x] Client: the current category in the edit form, the label and values in `activity.ts`, satisfies **AC-5**, **AC-6**.
 
 **Slice 3: filter, contract and hosted data**
 7. [ ] The `category` filter in the API and on the Tickets page, kept in the URL, satisfies **AC-9**, **AC-10**.

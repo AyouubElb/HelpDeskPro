@@ -21,7 +21,18 @@ Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/
 - [x] Create with "Matériel" → the ticket page shows "Matériel · Créé par … le …" → AC-3, AC-7
 - [x] "Catégorie" column just before "Statut" on the Tickets page and on the customer page → AC-8
 
+## Correct and remember (verified 2026-12-28)
+Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/tickets/tickets.service.ts, server/src/modules/activity/activity.service.ts, server/prisma/seed.ts, client/src/types.ts, client/src/lib/activity.ts, client/src/components/TicketSheet.tsx
+- [x] `PUT /api/tickets/:id` with a missing, empty, null or unknown category → 400 `VALIDATION_ERROR`, "Choisissez une catégorie." on `category`, no history entry → AC-4
+- [x] The creator, then the assigned agent, change the category → 200 with the new category → AC-5
+- [x] Another agent → 403; the admin on a closed ticket → 409; the category stays the same and nothing is logged → AC-5
+- [x] "Modifier le ticket" shows the current category; back to "Choisir une catégorie" → the message, no request sent → AC-5
+- [x] Change "Logiciel" to "Réseau" → the line under the title follows, and "Activité" shows "Catégorie : Logiciel → Réseau" → AC-5, AC-6
+- [x] Save the same category again → still one history entry → AC-6
+
 ## Automated tests already in the repo
+- server/src/modules/activity/activity.int.test.ts: one edit of every field lists the category between the requester and the priority → AC-6
+- client/src/lib/activity.test.ts: a category change is shown with its French labels → AC-6
 - client/src/pages/TicketsPage.test.tsx: the form sends the chosen category → AC-3
 - client/e2e/customers.spec.ts: a ticket is created with "Matériel" → AC-3
 
@@ -29,6 +40,8 @@ Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/
 - `POST` returns the category, and refuses a missing or unknown one → AC-4
 - The form refuses a missing choice and sends nothing → AC-3
 - The category on the ticket page and in the table → AC-7, AC-8
+- `PUT` refuses a missing or unknown category → AC-4
+- The edit form shows the current category and sends the new one → AC-5
 
 ## Acceptance criteria coverage
-- Done: AC-1, AC-3, AC-7, AC-8, AC-11 · Partly: AC-2 (Neon left), AC-4 (`PUT` left) · Not built yet: AC-5, AC-6, AC-9, AC-10, AC-12
+- Done: AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-11 · Partly: AC-2 (Neon left) · Not built yet: AC-9, AC-10, AC-12

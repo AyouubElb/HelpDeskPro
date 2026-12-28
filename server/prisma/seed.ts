@@ -304,6 +304,7 @@ function replay(ticket: SeedTicket, refs: Refs) {
       { field: 'title', from: before.title, to: state.title },
       { field: 'description', from: before.description, to: state.description },
       { field: 'requester', from: requesterRef(before.requester), to: requesterRef(state.requester) },
+      { field: 'category', from: before.category, to: state.category },
       { field: 'priority', from: before.priority, to: state.priority },
       { field: 'dueAt', from: before.dueAt.toISOString(), to: state.dueAt.toISOString() },
       { field: 'assignedTo', from: agentRef(before.assignedTo), to: agentRef(state.assignedTo) },

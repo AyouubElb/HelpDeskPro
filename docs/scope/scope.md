@@ -154,7 +154,7 @@ Spec: [0007](../specs/0007-categories/index.md)
 - [x] Design it (spec): `/architect categories`
 - [ ] Build it: `/develop categories`
   - [x] A ticket gets its category end to end: migration with the title guess, seed, create form, ticket page, table column (AC-1, AC-2, AC-3, AC-4, AC-7, AC-8, AC-11)
-  - [ ] Correct it and remember it: edit form, history entry (AC-4, AC-5, AC-6)
+  - [x] Correct it and remember it: edit form, history entry (AC-4, AC-5, AC-6)
   - [ ] Filter and contract: category filter in the URL, OpenAPI, Neon (AC-2, AC-9, AC-10, AC-12)
 - [ ] Verify it: `/check verify categories`
 - [ ] Test it: `/test categories`

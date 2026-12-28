@@ -1,10 +1,11 @@
 import type { Activity, ActivityChange } from '../types';
-import { PRIORITY_LABELS, STATUS_LABELS, formatDateTime } from './format';
+import { CATEGORY_LABELS, PRIORITY_LABELS, STATUS_LABELS, formatDateTime } from './format';
 
 export const FIELD_LABELS: Record<ActivityChange['field'], string> = {
   title: 'Titre',
   description: 'Description',
   requester: 'Demandeur',
+  category: 'Catégorie',
   priority: 'Priorité',
   dueAt: 'Échéance',
   assignedTo: 'Agent',
@@ -17,6 +18,8 @@ export function changeTexts(change: ActivityChange): [string, string] {
     case 'title':
     case 'description':
       return [change.from, change.to];
+    case 'category':
+      return [CATEGORY_LABELS[change.from], CATEGORY_LABELS[change.to]];
     case 'priority':
       return [PRIORITY_LABELS[change.from], PRIORITY_LABELS[change.to]];
     case 'status':

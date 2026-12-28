@@ -51,6 +51,7 @@ describe('changeTexts', () => {
   // Local ISO strings (no Z) so the expected text holds in any time zone.
   it.each<[ActivityChange, [string, string]]>([
     [{ field: 'title', from: 'Avant', to: 'Après' }, ['Avant', 'Après']],
+    [{ field: 'category', from: 'software', to: 'network' }, ['Logiciel', 'Réseau']],
     [{ field: 'priority', from: 'low', to: 'high' }, ['Basse', 'Haute']],
     [{ field: 'status', from: 'open', to: 'in_progress' }, ['Ouvert', 'En cours']],
     [

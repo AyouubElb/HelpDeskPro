@@ -1,4 +1,4 @@
-import type { Customer, Ticket, User } from '../types';
+import type { Activity, Customer, Ticket, User } from '../types';
 
 let sequence = 0;
 
@@ -50,6 +50,18 @@ export function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
     createdBy: { id: 'admin-1', name: 'Admin' },
     assignedTo: null,
     slaStatus: 'on_track',
+    ...overrides,
+  };
+}
+
+export function makeActivity(overrides: Partial<Activity> = {}): Activity {
+  sequence += 1;
+  return {
+    id: `activity-${sequence}`,
+    type: 'created',
+    changes: [],
+    createdAt: '2026-12-01T09:00:00.000Z',
+    author: { id: 'admin-1', name: 'Admin', role: 'admin' },
     ...overrides,
   };
 }

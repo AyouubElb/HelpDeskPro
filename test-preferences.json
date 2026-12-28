@@ -1,0 +1,9 @@
+{
+  "tool": "vitest",
+  "gate": null,
+  "additionalTools": ["@testing-library/react", "@testing-library/user-event", "msw", "supertest"],
+  "e2eTool": "playwright",
+  "testDir": "beside the source (client e2e journeys in client/e2e/)",
+  "filePattern": "*.test.ts / *.test.tsx (server database tests: *.int.test.ts)",
+  "packageManager": "npm"
+}

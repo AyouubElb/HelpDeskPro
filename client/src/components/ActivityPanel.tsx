@@ -1,6 +1,32 @@
-import { activitySentence } from '../lib/activity';
-import { ROLE_LABELS, STATUS_LABELS, formatDateTime } from '../lib/format';
+import { FIELD_LABELS, activitySentence, changeTexts } from '../lib/activity';
+import { ROLE_LABELS, formatDateTime } from '../lib/format';
 import { useTicketActivity } from '../lib/hooks/useTickets';
+import type { ActivityChange } from '../types';
+
+function ChangeLine({ change }: { change: ActivityChange }) {
+  const [before, after] = changeTexts(change);
+
+  if (change.field === 'description') {
+    return (
+      <details className="text-pencil">
+        <summary className="cursor-pointer">
+          Description modifiée · <span className="underline">Voir</span>
+        </summary>
+        <dl className="grid gap-1 pt-1.5">
+          <dt className="text-xs">Avant</dt>
+          <dd className="whitespace-pre-line text-ink">{before}</dd>
+          <dt className="text-xs">Après</dt>
+          <dd className="whitespace-pre-line text-ink">{after}</dd>
+        </dl>
+      </details>
+    );
+  }
+  return (
+    <p className="text-pencil">
+      {FIELD_LABELS[change.field]} : {before} → {after}
+    </p>
+  );
+}
 
 export default function ActivityPanel({ ticketId }: { ticketId: string }) {
   const activity = useTicketActivity(ticketId, {});
@@ -29,14 +55,9 @@ export default function ActivityPanel({ ticketId }: { ticketId: string }) {
             </time>
           </div>
           <p className="text-[13.5px]">{activitySentence(entry)}</p>
-          {entry.changes.map(
-            (change) =>
-              change.field === 'status' && (
-                <p key={change.field} className="text-pencil">
-                  Statut : {STATUS_LABELS[change.from]} → {STATUS_LABELS[change.to]}
-                </p>
-              ),
-          )}
+          {entry.changes.map((change) => (
+            <ChangeLine key={change.field} change={change} />
+          ))}
         </li>
       ))}
     </ol>

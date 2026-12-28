@@ -1,4 +1,33 @@
-import type { Activity } from '../types';
+import type { Activity, ActivityChange } from '../types';
+import { PRIORITY_LABELS, STATUS_LABELS, formatDateTime } from './format';
+
+export const FIELD_LABELS: Record<ActivityChange['field'], string> = {
+  title: 'Titre',
+  description: 'Description',
+  requester: 'Demandeur',
+  priority: 'Priorité',
+  dueAt: 'Échéance',
+  assignedTo: 'Agent',
+  status: 'Statut',
+};
+
+/** The old and new values as shown on screen. */
+export function changeTexts(change: ActivityChange): [string, string] {
+  switch (change.field) {
+    case 'title':
+    case 'description':
+      return [change.from, change.to];
+    case 'priority':
+      return [PRIORITY_LABELS[change.from], PRIORITY_LABELS[change.to]];
+    case 'status':
+      return [STATUS_LABELS[change.from], STATUS_LABELS[change.to]];
+    case 'dueAt':
+      return [formatDateTime(change.from), formatDateTime(change.to)];
+    case 'requester':
+    case 'assignedTo':
+      return [change.from?.name ?? 'Non assigné', change.to?.name ?? 'Non assigné'];
+  }
+}
 
 export function activitySentence({ type, changes }: Activity): string {
   if (type === 'created') return 'a créé le ticket';

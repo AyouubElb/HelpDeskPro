@@ -38,7 +38,7 @@ export async function changeStatus(req: Request, res: Response) {
 export async function assign(req: Request, res: Response) {
   const { id } = ticketIdParams.parse(req.params);
   const { assignedTo } = assignTicketSchema.parse(req.body);
-  res.json(await ticketsService.assignTicket(id, assignedTo));
+  res.json(await ticketsService.assignTicket(id, assignedTo, currentUser(req)));
 }
 
 export async function remove(req: Request, res: Response) {

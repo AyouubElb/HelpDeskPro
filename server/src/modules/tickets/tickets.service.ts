@@ -35,6 +35,7 @@ const ticketStateSelect = {
   priority: true,
   createdById: true,
   assignedToId: true,
+  assignedTo: { select: { id: true, name: true } },
   createdAt: true,
 } satisfies Prisma.TicketSelect;
 
@@ -50,17 +51,18 @@ async function findTicketState(tx: Prisma.TransactionClient, id: string): Promis
  * Check-then-write without a race: `write` runs an updateMany/deleteMany whose WHERE clause
  * repeats the rules enforced by `check`, so it only applies to the state that was checked.
  * If no row matches, the ticket changed in between: the rules run again on fresh data to
- * report the precise reason.
+ * report the precise reason. `write` returns null when there is nothing to change.
  */
 async function guardedWrite(
   id: string,
   check: (ticket: TicketState) => void,
-  write: (tx: Prisma.TransactionClient, ticket: TicketState) => Promise<{ count: number }>,
+  write: (tx: Prisma.TransactionClient, ticket: TicketState) => Promise<{ count: number } | null>,
 ) {
   await prisma.$transaction(async (tx) => {
     const ticket = await findTicketState(tx, id);
     check(ticket);
-    if ((await write(tx, ticket)).count > 0) return;
+    const result = await write(tx, ticket);
+    if (result === null || result.count > 0) return;
 
     check(await findTicketState(tx, id));
     throw conflict('TICKET_MODIFIED', 'Le ticket a été modifié entre-temps. Rechargez la page et réessayez.');
@@ -219,13 +221,14 @@ export async function changeStatus(id: string, target: TicketStatus, user: AuthU
 }
 
 async function checkAssignee(userId: string) {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, role: true } });
   if (!user) throw notFound('Utilisateur introuvable.');
   if (user.role !== 'agent') throw badRequest('INVALID_ASSIGNEE', 'Seul un agent peut être assigné à un ticket.');
+  return { id: user.id, name: user.name };
 }
 
-export async function assignTicket(id: string, assigneeId: string | null) {
-  if (assigneeId) await checkAssignee(assigneeId);
+export async function assignTicket(id: string, assigneeId: string | null, user: AuthUser) {
+  const assignee = assigneeId ? await checkAssignee(assigneeId) : null;
 
   await guardedWrite(
     id,
@@ -234,12 +237,28 @@ export async function assignTicket(id: string, assigneeId: string | null) {
         throw conflict('TICKET_FINISHED', "Un ticket résolu ou fermé ne peut pas être réassigné : rouvrez-le d'abord.");
       }
     },
-    (tx, ticket) =>
-      tx.ticket.updateMany({
-        where: { id, status: ticket.status },
-        // Nobody works on an unassigned ticket anymore, so it goes back to open.
-        data: assigneeId ? { assignedToId: assigneeId } : { assignedToId: null, status: 'open' },
-      }),
+    async (tx, ticket) => {
+      if (ticket.assignedTo?.id === assignee?.id) return null;
+
+      // Nobody works on an unassigned ticket anymore, so it goes back to open.
+      const status = assignee ? ticket.status : 'open';
+      const result = await tx.ticket.updateMany({
+        where: { id, status: ticket.status, assignedToId: ticket.assignedToId },
+        data: { assignedToId: assigneeId, status },
+      });
+      if (result.count > 0) {
+        await logActivity(tx, {
+          ticketId: id,
+          authorId: user.id,
+          type: 'assigned',
+          changes: [
+            { field: 'assignedTo', from: ticket.assignedTo, to: assignee },
+            ...(status !== ticket.status ? [{ field: 'status' as const, from: ticket.status, to: status }] : []),
+          ],
+        });
+      }
+      return result;
+    },
   );
   return getTicket(id);
 }

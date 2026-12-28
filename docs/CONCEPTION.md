@@ -25,10 +25,11 @@ HelpDeskPro est un outil interne : le personnel support enregistre les demandes 
 | **Créateur** (`created_by`) | Le membre du personnel (admin ou agent) qui a saisi le ticket. |
 | **Client** (`customers`) | Une personne qui contacte le support : un nom, un email ou un téléphone, et parfois une entreprise. |
 | **Demandeur** (`requester_id`) | Le client qui a fait la demande. Chaque ticket en a exactement un. |
+| **Catégorie** (`category`) | Le type de problème, dans une liste fixe : matériel, logiciel, réseau, compte et accès, facturation ou autre. Chaque ticket en a exactement une. |
 | **Agent** | Utilisateur de rôle `agent`. Seuls les agents peuvent être assignés à un ticket et figurer dans le top 5. |
 | **Résolu** (`resolved`) | L'agent déclare le travail terminé. Le ticket reste actif : commentaires et réouverture restent possibles. |
 | **Fermé** (`closed`) | État final et figé : aucune modification, aucun changement de statut, aucun commentaire. |
-| **Modifier un ticket** | Modifier son contenu uniquement : demandeur, titre, description, priorité. Le statut et l'assignation ont leurs propres routes. |
+| **Modifier un ticket** | Modifier son contenu uniquement : demandeur, titre, catégorie, description, priorité. Le statut et l'assignation ont leurs propres routes. |
 | **SLA** (*Service Level Agreement*, accord de niveau de service) | Engagement sur le délai de résolution, fixé selon la priorité et compté en heures calendaires. |
 | **Échéance SLA** (`due_at`) | Date limite de résolution d'un ticket. |
 | **En retard** | Ticket encore `open` ou `in_progress` après son échéance. |
@@ -70,6 +71,7 @@ erDiagram
         uuid created_by FK "créateur"
         uuid assigned_to FK "agent, nullable"
         uuid requester_id FK "demandeur"
+        TicketCategory category
         TicketPriority priority FK
         TicketStatus status
         timestamptz due_at "échéance SLA"
@@ -119,6 +121,7 @@ Règle suivie : une colonne n'est ajoutée que si l'application a besoin d'une d
 | `tickets.due_at` | Échéance SLA, figée à la création : si les délais changent plus tard, les tickets existants gardent l'échéance promise. |
 | `tickets.resolved_at` | Savoir *quand* le ticket a été résolu (SLA respecté ou dépassé). |
 | `tickets.requester_id` | Savoir *qui* a fait la demande, pour le recontacter et retrouver son historique. |
+| `tickets.category` | Savoir *quel type* de problème, pour filtrer la liste et préparer de futurs rapports. |
 | `updated_at` (`users`, `customers`, `tickets`) | Date de dernière modification (timestamps cohérents). |
 
 ## 4. Tables
@@ -159,6 +162,7 @@ Pourquoi une table plutôt qu'une constante dans le code : la règle SLA est vis
 | `id` | `uuid` | PK, UUIDv7 généré par Prisma |
 | `title` | `text` | NOT NULL, CHECK non vide |
 | `description` | `text` | NOT NULL, CHECK non vide |
+| `category` | enum `TicketCategory` | NOT NULL, sans défaut : `hardware`, `software`, `network`, `account`, `billing`, `other` |
 | `priority` | enum `TicketPriority` | NOT NULL, défaut `medium`, FK → `sla_policies.priority` |
 | `status` | enum `TicketStatus` | NOT NULL, défaut `open` |
 | `created_by` | `uuid` | NOT NULL, FK → `users.id` |
@@ -170,6 +174,8 @@ Pourquoi une table plutôt qu'une constante dans le code : la règle SLA est vis
 | `updated_at` | `timestamptz(3)` | NOT NULL, mis à jour par Prisma |
 
 Correspondance avec le sujet : `createdBy` → `created_by`, `assignedTo` → `assigned_to`, `createdAt` → `created_at`. L'API expose les noms du sujet (camelCase).
+
+La catégorie n'a pas de valeur par défaut, ni dans la base, ni dans l'API, ni dans le formulaire : elle est toujours choisie par une personne. Les tickets antérieurs ont reçu une catégorie déduite de leur titre, dans [la migration](../server/prisma/migrations/20261228155306_categories/migration.sql).
 
 ### 4.4 `ticket_comments`
 
@@ -259,7 +265,7 @@ L'API valide d'abord chaque requête (Zod et règles métier, avec des messages 
 | `customers_contact_required_chk` | `email IS NOT NULL OR phone IS NOT NULL` | Un client peut toujours être recontacté. |
 | `ticket_activities_changes_chk` | `jsonb_typeof(changes) = 'array' AND (type = 'created') = (changes = '[]'::jsonb)` | Seule une création n'a aucun changement. |
 
-Les valeurs de `status`, `priority` et `role` sont contraintes par des **enums PostgreSQL** : une valeur inconnue (par exemple `pending`) est refusée par la base.
+Les valeurs de `status`, `priority`, `category` et `role` sont contraintes par des **enums PostgreSQL** : une valeur inconnue (par exemple `pending`) est refusée par la base.
 
 ### 5.3 Où vit chaque contrainte
 
@@ -274,6 +280,7 @@ PostgreSQL n'indexe pas automatiquement les clés étrangères : chaque clé ét
 | `users_email_key` | `email` | B-tree UNIQUE | Connexion (recherche par email) et unicité |
 | `tickets_status_idx` | `status` | B-tree | Filtre `status`, compteurs du tableau de bord |
 | `tickets_priority_idx` | `priority` | B-tree | Filtre `priority`, clé étrangère vers `sla_policies` |
+| `tickets_category_idx` | `category` | B-tree | Filtre `category` |
 | `tickets_assigned_to_idx` | `assigned_to` | B-tree | Filtre `assignedTo`, top 5 des agents, clé étrangère |
 | `tickets_created_at_idx` | `created_at` | B-tree | Tri par date (plus récents d'abord) et pagination |
 | `tickets_created_by_idx` | `created_by` | B-tree | Clé étrangère (jointure vers le créateur) |
@@ -335,7 +342,7 @@ stateDiagram-v2
 |---|---|---|
 | Voir les tickets, les commentaires, l'historique, le tableau de bord | ✅ tous | ✅ tous |
 | Créer un ticket | ✅ | ✅ |
-| Modifier le contenu (demandeur, titre, description, priorité) | ✅ tout ticket | ✅ tickets qu'il a créés ou qui lui sont assignés |
+| Modifier le contenu (demandeur, titre, catégorie, description, priorité) | ✅ tout ticket | ✅ tickets qu'il a créés ou qui lui sont assignés |
 | Assigner, réassigner, désassigner | ✅ | ❌ 403 |
 | Changer le statut | ✅ tout ticket | ✅ uniquement ses tickets assignés |
 | Commenter | ✅ | ✅ |
@@ -419,10 +426,10 @@ Toutes les routes, sauf la connexion et la déconnexion, exigent une session : �
 | PUT | `/api/customers/:id` | connecté | Remplace tous les champs ; la dernière modification l'emporte |
 | DELETE | `/api/customers/:id` | admin | Seulement sans ticket |
 | GET | `/api/companies` | connecté | Filtre `search` ; 10 noms au plus, pour les suggestions du formulaire |
-| POST | `/api/tickets` | connecté | `requesterId` obligatoire ; créé `open`, non assigné, `due_at` calculé |
-| GET | `/api/tickets` | connecté | Filtres `status`, `priority`, `assignedTo`, `requester`, `search` ; pagination `page`, `pageSize` |
+| POST | `/api/tickets` | connecté | `requesterId` et `category` obligatoires ; créé `open`, non assigné, `due_at` calculé |
+| GET | `/api/tickets` | connecté | Filtres `status`, `category`, `priority`, `assignedTo`, `requester`, `search` ; pagination `page`, `pageSize` |
 | GET | `/api/tickets/:id` | connecté | Détail et état SLA |
-| PUT | `/api/tickets/:id` | admin, ou agent créateur ou assigné | Demandeur, titre, description, priorité |
+| PUT | `/api/tickets/:id` | admin, ou agent créateur ou assigné | Demandeur, titre, catégorie, description, priorité |
 | PATCH | `/api/tickets/:id/status` | admin, ou agent assigné | Transitions du §7.1 |
 | PATCH | `/api/tickets/:id/assign` | admin | `assignedTo` : identifiant d'un agent, ou `null` pour désassigner |
 | DELETE | `/api/tickets/:id` | admin | Seulement si `open` |

@@ -85,7 +85,8 @@ Icônes : Phosphor, graisse regular.
 | Champs | Libellé au-dessus ; aide ou erreur en dessous. Les messages d'erreur de l'API sont déjà en français et s'affichent tels quels |
 | Tampons | Statut du ticket et retard SLA, colorés selon les familles du §1 |
 | Priorité | Trois barres de signal et le libellé, sans couleur |
-| Tableau des tickets | Le titre ouvre la fiche ; le filtre de statut est en onglets ; la recherche, la priorité et l'agent sont au-dessus ; la pagination est en bas, 8 tickets par page |
+| Catégorie | Le libellé en texte simple, sans tampon ni couleur |
+| Tableau des tickets | Le titre ouvre la fiche ; le filtre de statut est en onglets ; la recherche, la catégorie, la priorité et l'agent sont au-dessus ; la pagination est en bas, 8 tickets par page |
 | Activité | Du plus récent au plus ancien : l'auteur, son rôle, la date, une phrase (« a rouvert le ticket »), puis une ligne « ancien → nouveau » par champ. Une description modifiée se déplie avec « Voir ». 10 entrées par page |
 | Messages | Un succès apparaît en bas à droite pendant 5 secondes ; une erreur reste à côté du champ ou du bouton jusqu'à sa correction |
 | États | Vide : une phrase et une action. Chargement : des blocs gris à la forme du contenu. Échec : « Cette page n'a pas pu s'afficher » et « Réessayer » |
@@ -120,4 +121,5 @@ Icônes : Phosphor, graisse regular.
 | Statut | Ouvert, En cours, Résolu, Fermé |
 | SLA | Dans les délais, En retard, Respecté, Dépassé |
 | Priorité | Basse, Moyenne, Haute |
+| Catégorie | Matériel, Logiciel, Réseau, Compte et accès, Facturation, Autre |
 | Rôle | Admin, Agent |

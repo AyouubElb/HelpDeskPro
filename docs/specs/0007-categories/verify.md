@@ -8,7 +8,7 @@ Code covered: server/prisma/schema.prisma, server/prisma/migrations/202612281553
 - [x] SQL: a ticket without a category, or with `printer`, is refused by Postgres; the column is NOT NULL with no default and `tickets_category_idx` exists → AC-1
 - [x] Migration on a copy of the local database, then on the local database: the 10 tickets get the categories of *Guess rules*, `updated_at` is identical, still 10 history entries → AC-2
 - [x] `npm run db:seed` → 10 tickets, the six categories used, 43 history entries → AC-11
-- [ ] Neon, after `npm run db:deploy:hosted`: the tickets have their category and the data is kept → AC-2
+- [x] Neon, after `npm run db:deploy:hosted`: the 10 tickets have the categories of *Guess rules*, `updated_at` is identical, still 43 history entries → AC-2
 
 The migration writes `[éÉe]` where the spec shows `[ée]`: a database with the `C` locale does not ignore the case of accented letters, so "Écran noir" would have become `other`.
 
@@ -45,16 +45,10 @@ Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/
 - server/src/modules/activity/activity.int.test.ts: one edit of every field lists the category between the requester and the priority → AC-6
 - client/src/lib/activity.test.ts: a category change is shown with its French labels → AC-6
 - client/src/pages/TicketsPage.test.tsx: the form sends the chosen category → AC-3
+- server/src/modules/tickets/tickets.int.test.ts: `POST` returns the category, `POST` and `PUT` refuse a missing or unknown one, the list filters by it together with the priority and refuses an unknown value → AC-4, AC-9, AC-10
+- client/src/pages/TicketsPage.test.tsx: the form refuses a missing choice, the table shows the category, the filter asks the API for it and reads it from the link → AC-3, AC-8, AC-9, AC-10
+- client/src/pages/TicketPage.test.tsx: the page shows the category, and the edit form starts on it and sends the new one → AC-5, AC-7
 - client/e2e/customers.spec.ts: a ticket is created with "Matériel" → AC-3
 
-## Still for /test to lock
-- `POST` returns the category, and refuses a missing or unknown one → AC-4
-- The form refuses a missing choice and sends nothing → AC-3
-- The category on the ticket page and in the table → AC-7, AC-8
-- `PUT` refuses a missing or unknown category → AC-4
-- The edit form shows the current category and sends the new one → AC-5
-- `GET` filters by category together with the priority, and refuses an unknown value → AC-9, AC-10
-- The dropdown filters the list and keeps the choice in the URL; an unknown value means no filter → AC-9, AC-10
-
 ## Acceptance criteria coverage
-- Done: AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12 · Partly: AC-2 (Neon left)
+- Done: AC-1 to AC-12

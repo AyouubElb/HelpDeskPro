@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | Error handling polish | Foundation | done |
 | 6 | Customers | Slice 1 | done |
 | 7 | Activity history | Slice 1 | done |
-| 8 | Categories | Slice 1 | in-progress |
+| 8 | Categories | Slice 1 | done |
 | 9 | Quick views | Slice 1 | planned |
 | 10 | Waiting status | Slice 2 | planned |
 | 11 | Prise en charge target | Slice 2 | planned |
@@ -147,17 +147,17 @@ Spec: [0006](../specs/0006-activity-history/index.md) · code in `server/src/mod
 - [x] Verify it: `/check verify activity history`
 - [x] Test it: `/test activity history`
 
-### 8. Categories · in-progress
+### 8. Categories · done
 Classify tickets (Matériel, Logiciel, Réseau, Compte et accès, Facturation, Autre) to filter the list and feed future reports.
 **Done when:** every ticket has a category; the list filters by it and the URL keeps the filter.
-Spec: [0007](../specs/0007-categories/index.md)
+Spec: [0007](../specs/0007-categories/index.md) · code in `server/src/modules/tickets/`, `client/src/lib/format.ts`, `client/src/components/TicketSheet.tsx`, `client/src/pages/TicketsPage.tsx`
 - [x] Design it (spec): `/architect categories`
-- [ ] Build it: `/develop categories`
+- [x] Build it: `/develop categories`
   - [x] A ticket gets its category end to end: migration with the title guess, seed, create form, ticket page, table column (AC-1, AC-2, AC-3, AC-4, AC-7, AC-8, AC-11)
   - [x] Correct it and remember it: edit form, history entry (AC-4, AC-5, AC-6)
-  - [ ] Filter and contract: category filter in the URL, OpenAPI, Neon (AC-2, AC-9, AC-10, AC-12)
-- [ ] Verify it: `/check verify categories`
-- [ ] Test it: `/test categories`
+  - [x] Filter and contract: category filter in the URL, OpenAPI, Neon (AC-2, AC-9, AC-10, AC-12)
+- [ ] Verify it: `/check verify categories` (skipped: checked during the build, see `verify.md`)
+- [x] Test it: `/test categories`
 
 ### 9. Quick views · needs a decision
 One click lists for daily work: Mes tickets, Non assignés, En retard, Échéance aujourd'hui. To confirm before designing.

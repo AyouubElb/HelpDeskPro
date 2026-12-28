@@ -1,7 +1,7 @@
 # 0007. Categories: one kind of problem per ticket, from a fixed list
 
 **Date**: 2026-12-28
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -169,7 +169,7 @@ Tracer Bullet: the first slice takes the category from the database to the scree
 **Slice 3: filter, contract and hosted data**
 7. [x] The `category` filter in the API and on the Tickets page, kept in the URL, satisfies **AC-9**, **AC-10**.
 8. [x] OpenAPI: ticket, both inputs, list parameter, history change, satisfies **AC-12**.
-9. [ ] Neon. **You run this yourself**: `npm run db:deploy:hosted` in `server/` applies the migration and keeps the data. No new seed is needed, since the guess gives the demo tickets the same categories as the seed, satisfies **AC-2**.
+9. [x] Neon. **You run this yourself**: `npm run db:deploy:hosted` in `server/` applies the migration and keeps the data. No new seed is needed, since the guess gives the demo tickets the same categories as the seed, satisfies **AC-2**.
 
 Between slices 1 and 2, the edit form already shows the select but the API ignores it. Do not push slice 1 alone.
 
@@ -193,6 +193,6 @@ Between slices 1 and 2, the edit form already shows the select but the API ignor
 
 ## Follow-up
 
-- [ ] `/sync`: server `AGENTS.md` (`category` has no default on purpose; how to add a category) and client `AGENTS.md` (`CATEGORY_LABELS` and `CATEGORIES`).
-- [ ] `docs/CONCEPTION.md` (column, enum, index, filter) and `docs/DESIGN-SYSTEM.md` (the category filter above the ticket table).
+- [x] `/sync`: server `AGENTS.md` (`category` has no default on purpose; how to add a category) and client `AGENTS.md` (`CATEGORY_LABELS` and `CATEGORIES`).
+- [x] `docs/CONCEPTION.md` (column, enum, index, filter) and `docs/DESIGN-SYSTEM.md` (the category filter above the ticket table).
 - [ ] Reports (deferred in the scope): the figures by category belong there.

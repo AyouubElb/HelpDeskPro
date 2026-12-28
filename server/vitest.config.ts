@@ -28,6 +28,8 @@ export default defineConfig({
           setupFiles: ['src/test/setup-integration.ts'],
           // Every file truncates the same database.
           fileParallelism: false,
+          // Each login runs bcrypt, which is slow on a busy machine.
+          testTimeout: 20_000,
         },
       },
     ],

@@ -5,7 +5,7 @@ interface PaginationProps {
   meta: PageMeta;
   shown: number;
   page: number;
-  unit: 'ticket' | 'client';
+  unit: 'ticket' | 'client' | 'activité';
   onPageChange: (page: number) => void;
 }
 

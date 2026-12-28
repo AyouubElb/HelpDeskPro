@@ -10,6 +10,7 @@ import TicketSheet from '../components/TicketSheet';
 import { isNotFound } from '../lib/api/client';
 import { formatDateAt } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
+import { useListParams } from '../lib/hooks/useListParams';
 import { useComments, useDeleteTicket, useTicket } from '../lib/hooks/useTickets';
 import { canDelete, canEdit } from '../lib/ticketRules';
 
@@ -20,7 +21,8 @@ export default function TicketPage() {
   const ticketQuery = useTicket(id);
   const comments = useComments(id);
   const remove = useDeleteTicket();
-  const [tab, setTab] = useState<'comments' | 'activity'>('comments');
+  const { searchParams, page, updateParams } = useListParams();
+  const tab = searchParams.get('tab') === 'activity' ? 'activity' : 'comments';
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -106,7 +108,7 @@ export default function TicketPage() {
                 aria-controls="panel-comments"
                 aria-selected={tab === 'comments'}
                 className="tab"
-                onClick={() => setTab('comments')}
+                onClick={() => updateParams({ tab: undefined })}
               >
                 Commentaires{comments.data && ` (${commentCount})`}
               </button>
@@ -117,7 +119,7 @@ export default function TicketPage() {
                 aria-controls="panel-activity"
                 aria-selected={tab === 'activity'}
                 className="tab"
-                onClick={() => setTab('activity')}
+                onClick={() => updateParams({ tab: 'activity' })}
               >
                 Activité
               </button>
@@ -126,7 +128,14 @@ export default function TicketPage() {
               <CommentsPanel ticket={ticket} />
             </div>
             <div role="tabpanel" id="panel-activity" aria-labelledby="tab-activity" hidden={tab !== 'activity'}>
-              {tab === 'activity' && <ActivityPanel key={ticket.id} ticketId={ticket.id} />}
+              {tab === 'activity' && (
+                <ActivityPanel
+                  key={ticket.id}
+                  ticketId={ticket.id}
+                  page={page}
+                  onPageChange={(n) => updateParams({ page: n > 1 ? String(n) : undefined })}
+                />
+              )}
             </div>
           </section>
         </div>

@@ -132,7 +132,7 @@ Tracer Bullet: the first two tasks carry one 500 from the server log to the scre
 
 ## Follow-up
 
-- [ ] `/sync`: root AGENTS.md error shape rule becomes `{ error: { code, message, details?, requestId? } }` (`requestId` on 500 only); server AGENTS.md key files gain the request id middleware and the morgan id; client AGENTS.md notes `PageBoundary` and `AppBoundary` and that `BrokenState` takes the error.
-- [ ] `/sync`: add to the root `## Agent skills` `Declined:` line the error boundary skills found for `react-error-boundary` (`agents-inc/skills@web-error-handling-error-boundaries`, `oakoss/agent-skills@react-error-handling`, `jacob-balslev/skills@error-boundary`, `onewave-ai/claude-skills@error-boundary-creator`): generic, none specific to the library, whose API this spec already pins.
-- [ ] `docs/CONCEPTION.md` error section: mention `requestId` and `X-Request-Id` (that file has uncommitted edits, so update it with them).
+- [x] `/sync`: root AGENTS.md error shape rule becomes `{ error: { code, message, details?, requestId? } }` (`requestId` on 500 only); server AGENTS.md key files gain the request id middleware and the morgan id; client AGENTS.md notes `PageBoundary` and `AppBoundary` and that `BrokenState` takes the error.
+- [x] `/sync`: add to the root `## Agent skills` `Declined:` line the error boundary skills found for `react-error-boundary` (`agents-inc/skills@web-error-handling-error-boundaries`, `oakoss/agent-skills@react-error-handling`, `jacob-balslev/skills@error-boundary`, `onewave-ai/claude-skills@error-boundary-creator`): generic, none specific to the library, whose API this spec already pins.
+- [x] `docs/CONCEPTION.md` error section: mention `requestId` and `X-Request-Id` (that file has uncommitted edits, so update it with them).
 - [ ] Later, with the live demo (feature 4) or after: structured JSON logs (`pino-http`) and browser crash tracking (Sentry), each as its own decision.

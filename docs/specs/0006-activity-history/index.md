@@ -1,7 +1,7 @@
 # 0006. Activity history: one entry per change, saved with the change
 
 **Date**: 2026-12-27
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -183,7 +183,7 @@ Tracer Bullet: the first slice carries one kind of change (status) from the data
 8. [x] Tab and page in the URL, pagination, loading, failure and past the end states, satisfies **AC-10**, **AC-12**.
 9. [x] Seed: a history for each of the 10 tickets, with more than 10 entries on "Export CSV des commandes vide", satisfies **AC-13**.
 10. [x] OpenAPI: the route and the `Activity` schema, satisfies **AC-14**.
-11. Neon. **You run this yourself**: `npm run db:deploy:hosted` in `server/` applies the migration and keeps the data. Then, if you want the richer demo history, `npm run db:seed:hosted`, which **wipes and reloads the live demo**, satisfies **AC-2**, **AC-13**.
+11. [x] Neon. **You run this yourself**: `npm run db:deploy:hosted` in `server/` applies the migration and keeps the data. Then, if you want the richer demo history, `npm run db:seed:hosted`, which **wipes and reloads the live demo**, satisfies **AC-2**, **AC-13**.
 
 ## Consequences
 

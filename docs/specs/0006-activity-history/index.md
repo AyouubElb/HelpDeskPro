@@ -175,9 +175,9 @@ Tracer Bullet: the first slice carries one kind of change (status) from the data
 4. [x] Client: types, API call, hook and keys; the two tabs on the ticket page; a first `ActivityPanel` with the sentence and the "old → new" line, refreshed after a change, satisfies **AC-9**, **AC-11**, **AC-12**, **AC-14**.
 
 **Slice 2: every other change**
-5. `assignTicket`: current user, old and new agent, status side effect, stricter WHERE, no entry when the agent is the same, satisfies **AC-3**, **AC-4**, **AC-5**, **AC-7**.
-6. `updateTicket`: compare the fields, requester names, deadline, no write when nothing changed, satisfies **AC-3**, **AC-4**, **AC-5**, **AC-7**.
-7. `ActivityPanel`: every field label, and the folded description, satisfies **AC-11**.
+5. [x] `assignTicket`: current user, old and new agent, status side effect, stricter WHERE, no entry when the agent is the same, satisfies **AC-3**, **AC-4**, **AC-5**, **AC-7**.
+6. [x] `updateTicket`: compare the fields, requester names, deadline, no write when nothing changed, satisfies **AC-3**, **AC-4**, **AC-5**, **AC-7**.
+7. [x] `ActivityPanel`: every field label, and the folded description, satisfies **AC-11**.
 
 **Slice 3: pages, demo data and contract**
 8. Tab and page in the URL, pagination, loading, failure and past the end states, satisfies **AC-10**, **AC-12**.

@@ -142,7 +142,7 @@ Spec: [0006](../specs/0006-activity-history/index.md)
 - [x] Design it (spec): `/architect activity history`
 - [ ] Build it: `/develop activity history`
   - [x] A status change end to end: table and first entry of existing tickets, one transaction, read route, "Activité" tab (AC-1, AC-2, AC-3, AC-4, AC-6, AC-8, AC-9, AC-11, AC-12, AC-14)
-  - [ ] Every other change: assignment and edits, kept names, nothing written when nothing changed, folded description (AC-3, AC-4, AC-5, AC-7, AC-11)
+  - [x] Every other change: assignment and edits, kept names, nothing written when nothing changed, folded description (AC-3, AC-4, AC-5, AC-7, AC-11)
   - [ ] Pages, demo data and contract: tab and page in the URL, load and failure states, seeded history, OpenAPI, Neon (AC-2, AC-10, AC-12, AC-13, AC-14)
 - [ ] Verify it: `/check verify activity history`
 - [ ] Test it: `/test activity history`

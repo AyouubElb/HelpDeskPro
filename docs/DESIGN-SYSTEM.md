@@ -69,10 +69,10 @@ Les chiffres sont à chasse fixe (`tabular-nums`) dans les tableaux et les indic
 
 ## 4. Mise en page
 
-- **Menu à gauche**, 220 px : Tableau de bord, Tickets. En bas, le nom, le rôle (Admin ou Agent) et « Se déconnecter ». Pas de barre en haut.
+- **Menu à gauche**, 220 px : Tableau de bord, Tickets, Clients. En bas, le nom, le rôle (Admin ou Agent) et « Se déconnecter ». Pas de barre en haut.
 - **Chaque page commence de la même façon** : le contexte en petit, le titre, l'action principale à droite. L'action principale est le seul bouton violet de l'écran.
-- **Quatre pages** : connexion, tableau de bord, liste des tickets, fiche d'un ticket. La fiche montre le contenu à gauche (description, puis commentaires et activité en deux onglets) et le pilotage à droite (statut, assignation, suivi SLA).
-- **La création et la modification d'un ticket** s'ouvrent dans un panneau latéral au-dessus de la page ; **les confirmations** s'ouvrent dans un petit dialogue.
+- **Six pages** : connexion, tableau de bord, liste des tickets, fiche d'un ticket, liste des clients, fiche d'un client. La fiche d'un ticket montre le contenu à gauche (description, puis commentaires et activité en deux onglets) et le pilotage à droite (statut, demandeur, assignation, suivi SLA). La fiche d'un client montre ses coordonnées, puis ses tickets.
+- **La création et la modification d'un ticket** s'ouvrent dans un panneau latéral au-dessus de la page ; **la création et la modification d'un client**, comme **les confirmations**, s'ouvrent dans un petit dialogue.
 - **Sur téléphone** : le menu passe au-dessus du contenu, les barres d'outils passent à la ligne, les tableaux défilent dans leur cadre.
 
 ## 5. Composants
@@ -101,7 +101,8 @@ Icônes : Phosphor, graisse regular.
 | Mot | Usage | Jamais |
 |---|---|---|
 | Créer le ticket | Valider le panneau de création | Soumettre, Ajouter |
-| Enregistrer | Valider la modification d'un ticket | Sauvegarder, Mettre à jour |
+| Créer le client | Valider le dialogue de création | Soumettre, Ajouter |
+| Enregistrer | Valider la modification d'un ticket ou d'un client | Sauvegarder, Mettre à jour |
 | Assigner | Confier le ticket à un agent (admin) | Attribuer, Affecter |
 | Retirer l'agent | Désassigner ; un ticket en cours repasse « Ouvert » | Désassigner |
 | Passer en cours | Ouvert → En cours | Démarrer, Prendre |

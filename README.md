@@ -10,8 +10,9 @@ Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en Type
 
 - **Connexion** par e-mail et mot de passe ; session de 8 heures dans un cookie `httpOnly`.
 - **Tableau de bord** : total des tickets, ouverts, en cours, en retard (SLA), top 5 des agents, tickets récents.
-- **Liste des tickets** : filtres par statut, priorité et agent assigné, recherche dans le titre ou la description, pagination. Les filtres sont dans l'URL (lien partageable, bouton retour).
-- **Fiche d'un ticket** : description, commentaires, changement de statut, assignation, suivi SLA (échéance, état), modification et suppression, historique des changements (qui, quand, ancienne et nouvelle valeur).
+- **Liste des tickets** : filtres par statut, priorité et agent assigné, recherche dans le titre, la description, le demandeur ou son entreprise, pagination. Les filtres sont dans l'URL (lien partageable, bouton retour).
+- **Fiche d'un ticket** : description, demandeur, commentaires, changement de statut, assignation, suivi SLA (échéance, état), modification et suppression, historique des changements (qui, quand, ancienne et nouvelle valeur).
+- **Clients** : liste avec recherche, fiche avec coordonnées, entreprise et tickets, création depuis le formulaire d'un ticket.
 - **Règles métier** : cycle de vie `open → in_progress → resolved → closed` avec réouverture, ticket fermé figé, permissions admin / agent, SLA calculé selon la priorité (haute 4 h, moyenne 24 h, basse 72 h).
 - **Bonus** : documentation Swagger de l'API, pagination côté serveur.
 
@@ -28,7 +29,7 @@ Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en Type
 
 | Partie | Technologies |
 |---|---|
-| Base de données | PostgreSQL (extension `pg_trgm` pour la recherche), Prisma 7 (schéma, migrations, seed) |
+| Base de données | PostgreSQL (extensions `pg_trgm` pour la recherche et `citext` pour les noms d'entreprise), Prisma 7 (schéma, migrations, seed) |
 | API (`server/`) | Node.js, Express 5, TypeScript, Zod (validation), JWT + bcrypt, helmet, CORS, rate limiting, Swagger UI |
 | Front (`client/`) | React 19, Vite, TypeScript, React Router, TanStack Query + axios, react-hook-form + Zod, Tailwind CSS v4, sonner |
 
@@ -174,13 +175,13 @@ docs/                     Conception (ERD, contraintes, règles) et design syste
 server/
   prisma/                 Schéma, migration SQL, seed
   src/
-    modules/              Une fonctionnalité par dossier : auth, users, dashboard, tickets, comments, activity
+    modules/              Une fonctionnalité par dossier : auth, users, dashboard, customers, tickets, comments, activity
                           (routes → controller → service, schémas Zod)
     middlewares/          Authentification, rôles, contrôle d'origine, erreurs
     docs/openapi.ts       Documentation Swagger (OpenAPI 3.1)
 client/
   src/
-    pages/                Connexion, tableau de bord, liste et fiche des tickets
+    pages/                Connexion, tableau de bord, liste et fiche des tickets et des clients
     components/           Mise en page, panneaux du ticket, formulaire, dialogue, badges
     lib/                  Client API, hooks TanStack Query, schémas Zod, règles des tickets
 ```

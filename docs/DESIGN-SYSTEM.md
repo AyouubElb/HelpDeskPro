@@ -71,7 +71,7 @@ Les chiffres sont à chasse fixe (`tabular-nums`) dans les tableaux et les indic
 
 - **Menu à gauche**, 220 px : Tableau de bord, Tickets. En bas, le nom, le rôle (Admin ou Agent) et « Se déconnecter ». Pas de barre en haut.
 - **Chaque page commence de la même façon** : le contexte en petit, le titre, l'action principale à droite. L'action principale est le seul bouton violet de l'écran.
-- **Quatre pages** : connexion, tableau de bord, liste des tickets, fiche d'un ticket. La fiche montre le contenu à gauche (description, commentaires) et le pilotage à droite (statut, assignation, suivi SLA).
+- **Quatre pages** : connexion, tableau de bord, liste des tickets, fiche d'un ticket. La fiche montre le contenu à gauche (description, puis commentaires et activité en deux onglets) et le pilotage à droite (statut, assignation, suivi SLA).
 - **La création et la modification d'un ticket** s'ouvrent dans un panneau latéral au-dessus de la page ; **les confirmations** s'ouvrent dans un petit dialogue.
 - **Sur téléphone** : le menu passe au-dessus du contenu, les barres d'outils passent à la ligne, les tableaux défilent dans leur cadre.
 
@@ -86,6 +86,7 @@ Icônes : Phosphor, graisse regular.
 | Tampons | Statut du ticket et retard SLA, colorés selon les familles du §1 |
 | Priorité | Trois barres de signal et le libellé, sans couleur |
 | Tableau des tickets | Le titre ouvre la fiche ; le filtre de statut est en onglets ; la recherche, la priorité et l'agent sont au-dessus ; la pagination est en bas, 8 tickets par page |
+| Activité | Du plus récent au plus ancien : l'auteur, son rôle, la date, une phrase (« a rouvert le ticket »), puis une ligne « ancien → nouveau » par champ. Une description modifiée se déplie avec « Voir ». 10 entrées par page |
 | Messages | Un succès apparaît en bas à droite pendant 5 secondes ; une erreur reste à côté du champ ou du bouton jusqu'à sa correction |
 | États | Vide : une phrase et une action. Chargement : des blocs gris à la forme du contenu. Échec : « Cette page n'a pas pu s'afficher » et « Réessayer » |
 

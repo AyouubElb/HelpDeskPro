@@ -206,7 +206,7 @@ Tracer Bullet: the first slice carries one kind of change (status) from the data
 
 ## Follow-up
 
-- [ ] `/sync`: server `AGENTS.md` (the `activity` module; every new ticket write must log an entry in the same transaction; `guardedWrite` runs on `tx`; seed counts); client `AGENTS.md` (`ActivityPanel`, `ticketKeys.activities`, tab state in the URL).
-- [ ] `docs/CONCEPTION.md` (table, foreign keys, indexes, and the line that lists the change history as a future idea) and `docs/DESIGN-SYSTEM.md` (the ticket page now has tabs).
+- [x] `/sync`: server `AGENTS.md` (the `activity` module; every new ticket write must log an entry in the same transaction; `guardedWrite` runs on `tx`; seed counts); client `AGENTS.md` (`ActivityPanel`, `ticketKeys.activities`, tab state in the URL).
+- [x] `docs/CONCEPTION.md` (table, foreign keys, indexes, and the line that lists the change history as a future idea) and `docs/DESIGN-SYSTEM.md` (the ticket page now has tabs).
 - [ ] Feature 15 (Auto close): decide how an entry with no person behind it is stored and shown; `author_id` becomes optional then.
 - [ ] Feature 17 (User management): deactivation must stay a soft delete, since a user with entries cannot be deleted; mark deactivated authors "désactivé" in the timeline.

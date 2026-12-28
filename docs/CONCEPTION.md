@@ -4,8 +4,8 @@ Système de tickets support avec suivi des délais de résolution (SLA). Ce docu
 
 **En bref**
 
-- 6 tables : `users`, `companies`, `customers`, `tickets`, `ticket_comments`, plus `sla_policies` (délais SLA par priorité).
-- Clés UUIDv7, enums PostgreSQL, 7 clés étrangères, 13 contraintes CHECK, 15 index hors clés primaires (dont 2 index trigram pour la recherche).
+- 7 tables : `users`, `companies`, `customers`, `tickets`, `ticket_comments`, `ticket_activities`, plus `sla_policies` (délais SLA par priorité).
+- Clés UUIDv7, enums PostgreSQL, 9 clés étrangères, 14 contraintes CHECK, 17 index hors clés primaires (dont 2 index trigram pour la recherche).
 - Les règles métier sont vérifiées par l'API (erreurs claires) ; les invariants sont garantis par la base (contraintes).
 
 ---
@@ -44,6 +44,8 @@ erDiagram
     SLA_POLICIES ||--o{ TICKETS : "fixe le délai (1 → 0..N)"
     TICKETS ||--o{ TICKET_COMMENTS : "contient (1 → 0..N)"
     USERS ||--o{ TICKET_COMMENTS : "écrit (1 → 0..N)"
+    TICKETS ||--o{ TICKET_ACTIVITIES : "a pour historique (1 → 0..N)"
+    USERS ||--o{ TICKET_ACTIVITIES : "est l'auteur (1 → 0..N)"
 
     USERS {
         uuid id PK
@@ -77,11 +79,18 @@ erDiagram
         uuid ticket_id FK
         uuid author_id FK
     }
+    TICKET_ACTIVITIES {
+        uuid id PK
+        uuid ticket_id FK
+        uuid author_id FK
+        ActivityType type
+        jsonb changes "ancienne et nouvelle valeurs"
+    }
 ```
 
 Le schéma ne montre que les clés et les colonnes principales ; toutes les colonnes sont détaillées au §4. Lecture des symboles : `||` exactement un, `|o` zéro ou un, `o{` zéro ou plusieurs.
 
-Les trois tables demandées par le sujet (`users`, `tickets`, `ticket_comments`) sont complétées par `sla_policies`, qui porte les délais SLA par priorité, et par `customers` et `companies`, qui disent qui a fait la demande.
+Les trois tables demandées par le sujet (`users`, `tickets`, `ticket_comments`) sont complétées par `sla_policies`, qui porte les délais SLA par priorité, par `customers` et `companies`, qui disent qui a fait la demande, et par `ticket_activities`, qui garde l'historique des changements.
 
 ### Relations
 
@@ -94,6 +103,8 @@ Les trois tables demandées par le sujet (`users`, `tickets`, `ticket_comments`)
 | Une priorité SLA **s'applique** à des tickets | 1 → 0..N : un ticket a exactement une priorité | `tickets.priority` |
 | Un ticket **contient** des commentaires | 1 → 0..N : un commentaire appartient à un seul ticket | `ticket_comments.ticket_id` |
 | Un utilisateur **écrit** des commentaires | 1 → 0..N : un commentaire a un seul auteur | `ticket_comments.author_id` |
+| Un ticket **a** des entrées d'historique | 1 → 0..N : une entrée appartient à un seul ticket | `ticket_activities.ticket_id` |
+| Un utilisateur **est l'auteur** d'entrées d'historique | 1 → 0..N : une entrée a un seul auteur | `ticket_activities.author_id` |
 
 - Toutes les relations sont de type **un-à-plusieurs (1-N)** ; il n'y a aucune relation un-à-un (1-1).
 - `users` et `tickets` sont reliés **deux fois**, par deux relations distinctes : le créateur et l'agent assigné.
@@ -196,6 +207,19 @@ Les commentaires sont **permanents** (ni modification ni suppression) : l'histor
 
 Un client a toujours un email ou un téléphone, sinon personne ne pourrait le recontacter (CHECK).
 
+### 4.7 `ticket_activities`
+
+| Colonne | Type | Contraintes |
+|---|---|---|
+| `id` | `uuid` | PK, UUIDv7 généré par Prisma |
+| `ticket_id` | `uuid` | NOT NULL, FK → `tickets.id` (ON DELETE CASCADE) |
+| `author_id` | `uuid` | NOT NULL, FK → `users.id` |
+| `type` | enum `ActivityType` | NOT NULL : `created`, `updated`, `status_changed` ou `assigned` |
+| `changes` | `jsonb` | NOT NULL, liste de `{ field, from, to }`, vide seulement pour `created` (CHECK) |
+| `created_at` | `timestamptz(3)` | NOT NULL, défaut `now()` |
+
+L'agent et le demandeur sont enregistrés avec leur nom du moment : l'entrée reste lisible si le client est renommé ou supprimé.
+
 ## 5. Contraintes
 
 L'API valide d'abord chaque requête (Zod et règles métier, avec des messages clairs). La base garantit les invariants en dernier recours, même en cas de bug applicatif.
@@ -211,6 +235,8 @@ L'API valide d'abord chaque requête (Zod et règles métier, avec des messages 
 | `tickets.priority` | `sla_policies.priority` | RESTRICT | Impossible de supprimer un délai SLA encore utilisé. |
 | `ticket_comments.ticket_id` | `tickets.id` | **CASCADE** | Supprimer un ticket saisi par erreur supprime ses commentaires. |
 | `ticket_comments.author_id` | `users.id` | RESTRICT | Historique des échanges. |
+| `ticket_activities.ticket_id` | `tickets.id` | **CASCADE** | L'historique disparaît avec son ticket. |
+| `ticket_activities.author_id` | `users.id` | RESTRICT | Une entrée garde toujours son auteur. |
 
 ### 5.2 Contraintes CHECK
 
@@ -231,12 +257,13 @@ L'API valide d'abord chaque requête (Zod et règles métier, avec des messages 
 | `customers_name_not_blank_chk` | `btrim(name) <> ''` | Nom de client non vide. |
 | `customers_email_lowercase_chk` | `email = lower(email)` | Unicité réelle des emails des clients. |
 | `customers_contact_required_chk` | `email IS NOT NULL OR phone IS NOT NULL` | Un client peut toujours être recontacté. |
+| `ticket_activities_changes_chk` | `jsonb_typeof(changes) = 'array' AND (type = 'created') = (changes = '[]'::jsonb)` | Seule une création n'a aucun changement. |
 
 Les valeurs de `status`, `priority` et `role` sont contraintes par des **enums PostgreSQL** : une valeur inconnue (par exemple `pending`) est refusée par la base.
 
 ### 5.3 Où vit chaque contrainte
 
-Prisma génère la migration à partir de `schema.prisma` (tables, enums, clés, `UNIQUE`, `NOT NULL`, valeurs par défaut, index), mais ne sait exprimer ni les contraintes `CHECK` ni les extensions `pg_trgm` et `citext` : elles sont ajoutées à la main dans [la migration initiale](../server/prisma/migrations/20261013214935_init/migration.sql) et [celle des clients](../server/prisma/migrations/20261225124604_customers/migration.sql).
+Prisma génère la migration à partir de `schema.prisma` (tables, enums, clés, `UNIQUE`, `NOT NULL`, valeurs par défaut, index), mais ne sait exprimer ni les contraintes `CHECK` ni les extensions `pg_trgm` et `citext` : elles sont ajoutées à la main dans [la migration initiale](../server/prisma/migrations/20261013214935_init/migration.sql), [celle des clients](../server/prisma/migrations/20261225124604_customers/migration.sql) et [celle de l'historique](../server/prisma/migrations/20261227151455_activity_history/migration.sql).
 
 ## 6. Index
 
@@ -259,6 +286,8 @@ PostgreSQL n'indexe pas automatiquement les clés étrangères : chaque clé ét
 | `companies_name_key` | `name` | B-tree UNIQUE | Retrouver une entreprise par son nom, et unicité |
 | `customers_email_key` | `email` | B-tree UNIQUE | Unicité (plusieurs clients sans email sont permis) |
 | `customers_company_id_idx` | `company_id` | B-tree | Clients d'une entreprise, clé étrangère |
+| `ticket_activities_ticket_id_created_at_idx` | `ticket_id, created_at` | B-tree composite | Historique des changements d'un ticket, clé étrangère, suppression en cascade |
+| `ticket_activities_author_id_idx` | `author_id` | B-tree | Clé étrangère |
 
 ### Recherche : pourquoi un index trigram
 
@@ -298,13 +327,13 @@ stateDiagram-v2
 - Toute autre transition est refusée (**409**) : passer directement à `closed`, revenir à `open` par la route de statut, sortir de `closed`. Seule la désassignation d'un ticket en cours le renvoie à `open` (§7.3).
 - Quitter `open` exige un agent assigné (sinon **409**).
 - `closed` est définitif : plus de modification, de changement de statut ni de commentaire.
-- La vérification est atomique : la mise à jour ne s'applique que si le statut actuel autorise la transition (`UPDATE … WHERE status IN (statuts de départ autorisés)`). Deux requêtes simultanées ne peuvent pas contourner la règle.
+- La vérification est atomique : la mise à jour ne s'applique que si le statut est encore celui qui a été vérifié (`UPDATE … WHERE status = statut vérifié`). Deux requêtes simultanées ne peuvent pas contourner la règle.
 
 ### 7.2 Permissions
 
 | Action | Admin | Agent |
 |---|---|---|
-| Voir les tickets, les commentaires, le tableau de bord | ✅ tous | ✅ tous |
+| Voir les tickets, les commentaires, l'historique, le tableau de bord | ✅ tous | ✅ tous |
 | Créer un ticket | ✅ | ✅ |
 | Modifier le contenu (demandeur, titre, description, priorité) | ✅ tout ticket | ✅ tickets qu'il a créés ou qui lui sont assignés |
 | Assigner, réassigner, désassigner | ✅ | ❌ 403 |
@@ -330,7 +359,7 @@ stateDiagram-v2
 
 - Réservée à l'admin, et seulement pour un ticket `open` : la suppression sert aux erreurs de saisie et aux doublons, repérés tôt.
 - Un ticket qui a été traité fait partie de l'historique : le supprimer fausserait le top 5 et effacerait son suivi SLA (**409**).
-- Ses commentaires sont supprimés avec lui (`ON DELETE CASCADE`).
+- Ses commentaires et son historique sont supprimés avec lui (`ON DELETE CASCADE`).
 
 ### 7.6 SLA
 
@@ -366,6 +395,13 @@ Le top 5 compte aussi les tickets fermés depuis leur résolution : fermer un ti
 - Un client qui a des tickets ne peut pas être supprimé (**409**). C'est la clé étrangère qui tranche, même si un ticket est créé au même instant.
 - Les écritures sur les clients passent l'une après l'autre (verrou sur `companies`) : deux requêtes simultanées ne peuvent pas laisser une entreprise vide.
 
+### 7.9 Historique des changements
+
+- Chaque création, modification, assignation ou changement de statut écrit **une** entrée : l'auteur, la date, l'ancienne et la nouvelle valeur de chaque champ. Les effets automatiques (échéance recalculée, retour à `open`) sont dans la même entrée.
+- Le changement et son entrée sont enregistrés dans la même transaction : les deux, ou aucun.
+- Une requête qui ne change rien n'écrit rien. Un commentaire n'écrit pas d'entrée.
+- Permanent : aucune route ne crée, modifie ou supprime une entrée.
+
 ## 8. API REST
 
 Toutes les routes, sauf la connexion et la déconnexion, exigent une session : à la connexion, l'API pose le JWT dans un cookie httpOnly que le navigateur renvoie automatiquement (§10).
@@ -392,6 +428,7 @@ Toutes les routes, sauf la connexion et la déconnexion, exigent une session : �
 | DELETE | `/api/tickets/:id` | admin | Seulement si `open` |
 | POST | `/api/tickets/:id/comments` | connecté | Refusé si `closed` |
 | GET | `/api/tickets/:id/comments` | connecté | Ordre chronologique |
+| GET | `/api/tickets/:id/activity` | connecté | Historique des changements, du plus récent au plus ancien ; pagination `page`, `pageSize` |
 
 La liste des tickets est triée du plus récent au plus ancien et renvoyée avec ses informations de pagination :
 
@@ -430,7 +467,7 @@ Chaque réponse porte un en-tête `X-Request-Id` : un UUID généré par le serv
 
 - **Prisma 7.10.0**, version épinglée : la version `latest` publiée sur npm est une release candidate de Prisma 8.
 - **UUIDv7** générés par Prisma : identifiants recommandés par le sujet, ordonnés dans le temps, ce qui évite la fragmentation d'index des UUID aléatoires (v4).
-- **Enums PostgreSQL** (`Role`, `TicketStatus`, `TicketPriority`) : valeurs contrôlées par la base et typées côté TypeScript.
+- **Enums PostgreSQL** (`Role`, `TicketStatus`, `TicketPriority`, `ActivityType`) : valeurs contrôlées par la base et typées côté TypeScript.
 - **`text` + CHECK** plutôt que `varchar(n)` : les longueurs maximales sont validées par l'API (Zod), la base garantit l'essentiel (non vide).
 - **`timestamptz`** : horodatages avec fuseau horaire, sans ambiguïté.
 - **Requêtes paramétrées uniquement** : API Prisma, ou `$queryRaw` en template ; aucun `$queryRawUnsafe`, donc pas d'injection SQL.
@@ -446,13 +483,13 @@ Chaque réponse porte un en-tête `X-Request-Id` : un UUID généré par le serv
 - 3 entreprises et 7 clients fictifs (emails en `.example`), dont deux sans téléphone, un sans email, un sans entreprise et un sans ticket.
 - 10 tickets couvrant les 4 statuts, dont des tickets en retard et des tickets résolus dans et hors délai, pour rendre le SLA et le top 5 visibles.
 - 20 commentaires, tous antérieurs à la fermeture de leur ticket.
+- 43 entrées d'historique : chaque ticket en a une pour sa création, et la dernière mène à son état actuel.
 - Dates générées dans le passé ; toutes les données respectent les contraintes du §5.
 
 ## 12. Évolutions possibles
 
 - Gestion des utilisateurs par l'admin (création d'agents, désactivation).
 - SLA en heures ouvrées et SLA de première réponse.
-- Historique des changements (statut, assignation) dans une table d'audit.
 - Notifications (assignation, échéance proche).
 - Filtre « en retard » dans la liste des tickets.
 - Pagination par curseur et index composites si le volume grandit.

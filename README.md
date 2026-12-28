@@ -11,7 +11,7 @@ Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en Type
 - **Connexion** par e-mail et mot de passe ; session de 8 heures dans un cookie `httpOnly`.
 - **Tableau de bord** : total des tickets, ouverts, en cours, en retard (SLA), top 5 des agents, tickets récents.
 - **Liste des tickets** : filtres par statut, priorité et agent assigné, recherche dans le titre ou la description, pagination. Les filtres sont dans l'URL (lien partageable, bouton retour).
-- **Fiche d'un ticket** : description, commentaires, changement de statut, assignation, suivi SLA (échéance, état), modification et suppression.
+- **Fiche d'un ticket** : description, commentaires, changement de statut, assignation, suivi SLA (échéance, état), modification et suppression, historique des changements (qui, quand, ancienne et nouvelle valeur).
 - **Règles métier** : cycle de vie `open → in_progress → resolved → closed` avec réouverture, ticket fermé figé, permissions admin / agent, SLA calculé selon la priorité (haute 4 h, moyenne 24 h, basse 72 h).
 - **Bonus** : documentation Swagger de l'API, pagination côté serveur.
 
@@ -47,7 +47,7 @@ npm install
 cp .env.example .env      # puis renseigner DATABASE_URL et JWT_SECRET
 npm run db:generate       # génère le client Prisma
 npm run db:migrate        # crée la base helpdeskpro et applique la migration
-npm run db:seed           # 1 admin, 2 agents, 3 entreprises, 7 clients, 10 tickets, 20 commentaires
+npm run db:seed           # 1 admin, 2 agents, 3 entreprises, 7 clients, 10 tickets, 20 commentaires, 43 entrées d'historique
 npm run dev               # API sur http://localhost:3000
 ```
 
@@ -161,7 +161,7 @@ PostgreSQL doit tourner avant les tests d'intégration et E2E (par exemple `pg_c
 | `server` | `npm run test:watch` | Vitest en mode surveillance |
 | `client` | `npm test` | Tests unitaires et tests de pages (API simulée par MSW, l'API n'a pas besoin de tourner) |
 | `client` | `npm run test:watch` | Vitest en mode surveillance |
-| `client` | `npm run test:e2e` | 4 parcours dans Chromium ; démarre lui-même l'API (port 3100) et le front (port 5174) |
+| `client` | `npm run test:e2e` | 5 parcours dans Chromium ; démarre lui-même l'API (port 3100) et le front (port 5174) |
 
 Avant le premier `npm run test:e2e`, installez Chromium dans `client/` : `npx playwright install chromium`.
 
@@ -174,7 +174,7 @@ docs/                     Conception (ERD, contraintes, règles) et design syste
 server/
   prisma/                 Schéma, migration SQL, seed
   src/
-    modules/              Une fonctionnalité par dossier : auth, users, dashboard, tickets, comments
+    modules/              Une fonctionnalité par dossier : auth, users, dashboard, tickets, comments, activity
                           (routes → controller → service, schémas Zod)
     middlewares/          Authentification, rôles, contrôle d'origine, erreurs
     docs/openapi.ts       Documentation Swagger (OpenAPI 3.1)

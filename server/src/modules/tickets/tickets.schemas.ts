@@ -39,6 +39,7 @@ export const assignTicketSchema = z.object({ assignedTo: z.uuid().nullable() });
 
 export const listTicketsQuery = z.object({
   status: z.enum(TicketStatus).optional(),
+  category: z.enum(TicketCategory).optional(),
   priority: z.enum(TicketPriority).optional(),
   assignedTo: z.uuid().optional(),
   requester: z.uuid().optional(),

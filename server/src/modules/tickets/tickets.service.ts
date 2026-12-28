@@ -102,9 +102,10 @@ async function getResolutionHours(client: Prisma.TransactionClient, priority: Ti
 }
 
 export async function listTickets(query: ListTicketsQuery) {
-  const { status, priority, assignedTo, requester, search, page, pageSize } = query;
+  const { status, category, priority, assignedTo, requester, search, page, pageSize } = query;
   const where: Prisma.TicketWhereInput = {
     status,
+    category,
     priority,
     assignedToId: assignedTo,
     requesterId: requester,

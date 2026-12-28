@@ -167,8 +167,8 @@ Tracer Bullet: the first slice takes the category from the database to the scree
 6. [x] Client: the current category in the edit form, the label and values in `activity.ts`, satisfies **AC-5**, **AC-6**.
 
 **Slice 3: filter, contract and hosted data**
-7. [ ] The `category` filter in the API and on the Tickets page, kept in the URL, satisfies **AC-9**, **AC-10**.
-8. [ ] OpenAPI: ticket, both inputs, list parameter, history change, satisfies **AC-12**.
+7. [x] The `category` filter in the API and on the Tickets page, kept in the URL, satisfies **AC-9**, **AC-10**.
+8. [x] OpenAPI: ticket, both inputs, list parameter, history change, satisfies **AC-12**.
 9. [ ] Neon. **You run this yourself**: `npm run db:deploy:hosted` in `server/` applies the migration and keeps the data. No new seed is needed, since the guess gives the demo tickets the same categories as the seed, satisfies **AC-2**.
 
 Between slices 1 and 2, the edit form already shows the select but the API ignores it. Do not push slice 1 alone.

@@ -5,7 +5,7 @@ import Pagination from '../components/Pagination';
 import SearchBox from '../components/SearchBox';
 import TicketSheet from '../components/TicketSheet';
 import TicketsTable from '../components/TicketsTable';
-import { PRIORITY_LABELS } from '../lib/format';
+import { CATEGORIES, CATEGORY_LABELS, PRIORITY_LABELS } from '../lib/format';
 import { useListParams } from '../lib/hooks/useListParams';
 import { useAgents } from '../lib/hooks/useStaff';
 import { useTickets } from '../lib/hooks/useTickets';
@@ -30,12 +30,14 @@ function pick<T extends string>(value: string | null, allowed: T[]): T | undefin
 export default function TicketsPage() {
   const { searchParams, urlSearch, page, search, setSearch, updateParams, clearParams } = useListParams();
   const status = pick(searchParams.get('status'), STATUSES);
+  const category = pick(searchParams.get('category'), CATEGORIES);
   const priority = pick(searchParams.get('priority'), PRIORITIES);
   const assignedTo = searchParams.get('assignedTo') || undefined;
   const [creating, setCreating] = useState(false);
 
   const params: TicketParams = {
     status,
+    category,
     priority,
     assignedTo,
     search: urlSearch || undefined,
@@ -45,7 +47,7 @@ export default function TicketsPage() {
   const tickets = useTickets(params);
   const agents = useAgents();
   const data = tickets.data;
-  const filtered = Boolean(status || priority || assignedTo || urlSearch);
+  const filtered = Boolean(status || category || priority || assignedTo || urlSearch);
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,7 +78,20 @@ export default function TicketsPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <SearchBox value={search} onChange={setSearch} placeholder="Rechercher un ticket, un client, une entreprise…" />
+        <SearchBox value={search} onChange={setSearch} placeholder="Ticket, client, entreprise…" />
+        <select
+          aria-label="Catégorie"
+          className="input select w-auto flex-[0_1_210px]"
+          value={category ?? ''}
+          onChange={(event) => updateParams({ category: event.target.value || undefined })}
+        >
+          <option value="">Toutes les catégories</option>
+          {CATEGORIES.map((value) => (
+            <option key={value} value={value}>
+              {CATEGORY_LABELS[value]}
+            </option>
+          ))}
+        </select>
         <select
           aria-label="Priorité"
           className="input select w-auto flex-[0_1_210px]"

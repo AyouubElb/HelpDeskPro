@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ActivityType, Role, TicketPriority, TicketStatus } from '../generated/prisma/client.js';
+import { ActivityType, Role, TicketCategory, TicketPriority, TicketStatus } from '../generated/prisma/client.js';
 import { loginSchema } from '../modules/auth/auth.schemas.js';
 import { ACCESS_TOKEN_COOKIE } from '../modules/auth/auth.tokens.js';
 import { createCommentSchema } from '../modules/comments/comments.schemas.js';
@@ -129,6 +129,7 @@ export const openApiDocument = {
           id: uuid,
           title: text,
           description: text,
+          category: { type: 'string', enum: Object.values(TicketCategory) },
           status: { type: 'string', enum: Object.values(TicketStatus) },
           priority: { type: 'string', enum: Object.values(TicketPriority) },
           dueAt: { ...dateTime, description: 'Échéance SLA' },
@@ -153,6 +154,7 @@ export const openApiDocument = {
           'id',
           'title',
           'description',
+          'category',
           'status',
           'priority',
           'dueAt',
@@ -184,6 +186,7 @@ export const openApiDocument = {
             items: {
               oneOf: [
                 change(['title', 'description'], text),
+                change(['category'], { type: 'string', enum: Object.values(TicketCategory) }),
                 change(['priority'], { type: 'string', enum: Object.values(TicketPriority) }),
                 change(['status'], { type: 'string', enum: Object.values(TicketStatus) }),
                 change(['dueAt'], dateTime),
@@ -349,6 +352,7 @@ export const openApiDocument = {
           'Filtres combinables et recherche dans le titre, la description, le nom du demandeur ou son entreprise. Tri : plus récents d’abord.',
         parameters: [
           { name: 'status', in: 'query', schema: { type: 'string', enum: Object.values(TicketStatus) } },
+          { name: 'category', in: 'query', schema: { type: 'string', enum: Object.values(TicketCategory) } },
           { name: 'priority', in: 'query', schema: { type: 'string', enum: Object.values(TicketPriority) } },
           { name: 'assignedTo', in: 'query', schema: uuid, description: "Identifiant de l'agent assigné" },
           { name: 'requester', in: 'query', schema: uuid, description: 'Identifiant du client demandeur' },

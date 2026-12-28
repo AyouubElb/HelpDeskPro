@@ -30,6 +30,17 @@ Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/
 - [x] Change "Logiciel" to "Réseau" → the line under the title follows, and "Activité" shows "Catégorie : Logiciel → Réseau" → AC-5, AC-6
 - [x] Save the same category again → still one history entry → AC-6
 
+## Filter and contract (verified 2026-12-28)
+Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/tickets/tickets.service.ts, server/src/docs/openapi.ts, client/src/types.ts, client/src/pages/TicketsPage.tsx
+- [x] `GET /api/tickets?category=network`, alone, then with a priority, a search and a page size → only the matching tickets, and `total` and `totalPages` count only those → AC-9
+- [x] `GET /api/tickets?category=abc` → 400 `VALIDATION_ERROR` on `category` → AC-10
+- [x] The dropdown shows "Toutes les catégories", then the six labels in the order of the spec → AC-9
+- [x] From page 2, choose "Logiciel" → `/tickets?category=software`, first page, 4 tickets; add "Haute" → 2 tickets → AC-9, AC-10
+- [x] Reload → both choices are kept → AC-10
+- [x] No match → "Effacer les filtres" → every filter is cleared, the category too → AC-9
+- [x] `/tickets?category=abc` → the full list, no filter selected → AC-10
+- [x] The OpenAPI document has the category in the ticket, both inputs, the list filter and the history change → AC-12
+
 ## Automated tests already in the repo
 - server/src/modules/activity/activity.int.test.ts: one edit of every field lists the category between the requester and the priority → AC-6
 - client/src/lib/activity.test.ts: a category change is shown with its French labels → AC-6
@@ -42,6 +53,8 @@ Code covered: server/src/modules/tickets/tickets.schemas.ts, server/src/modules/
 - The category on the ticket page and in the table → AC-7, AC-8
 - `PUT` refuses a missing or unknown category → AC-4
 - The edit form shows the current category and sends the new one → AC-5
+- `GET` filters by category together with the priority, and refuses an unknown value → AC-9, AC-10
+- The dropdown filters the list and keeps the choice in the URL; an unknown value means no filter → AC-9, AC-10
 
 ## Acceptance criteria coverage
-- Done: AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-11 · Partly: AC-2 (Neon left) · Not built yet: AC-9, AC-10, AC-12
+- Done: AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12 · Partly: AC-2 (Neon left)

@@ -60,6 +60,7 @@ export interface TicketPage {
 
 export interface TicketParams {
   status?: TicketStatus;
+  category?: TicketCategory;
   priority?: TicketPriority;
   assignedTo?: string;
   requester?: string;

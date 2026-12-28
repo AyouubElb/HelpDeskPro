@@ -1,4 +1,4 @@
-import type { Role, SlaStatus, TicketPriority, TicketStatus } from '../types';
+import type { Role, SlaStatus, TicketCategory, TicketPriority, TicketStatus } from '../types';
 
 export const STATUS_LABELS: Record<TicketStatus, string> = {
   open: 'Ouvert',
@@ -12,6 +12,17 @@ export const PRIORITY_LABELS: Record<TicketPriority, string> = {
   medium: 'Moyenne',
   high: 'Haute',
 };
+
+export const CATEGORY_LABELS: Record<TicketCategory, string> = {
+  hardware: 'Matériel',
+  software: 'Logiciel',
+  network: 'Réseau',
+  account: 'Compte et accès',
+  billing: 'Facturation',
+  other: 'Autre',
+};
+
+export const CATEGORIES = Object.keys(CATEGORY_LABELS) as TicketCategory[];
 
 export const SLA_LABELS: Record<SlaStatus, string> = {
   on_track: 'Dans les délais',

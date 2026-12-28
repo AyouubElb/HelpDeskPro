@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { ActivityType, TicketPriority, TicketStatus } from '../src/generated/prisma/client.js';
+import type { ActivityType, TicketCategory, TicketPriority, TicketStatus } from '../src/generated/prisma/client.js';
 import { prisma } from '../src/lib/prisma.js';
 import type { ActivityChange } from '../src/modules/activity/activity.service.js';
 import { hashPassword } from '../src/modules/auth/password.js';
@@ -61,6 +61,7 @@ const customers: Record<CustomerKey, SeedCustomer> = {
 interface TicketFields {
   title: string;
   description: string;
+  category: TicketCategory;
   priority: TicketPriority;
   requester: CustomerKey;
 }
@@ -80,6 +81,7 @@ const tickets: SeedTicket[] = [
     title: 'Erreur 504 sur la page de paiement',
     description:
       'Le client Atlas Logistique signale que la page de paiement renvoie « ERR504 Gateway Timeout » depuis ce matin. Plusieurs commandes sont bloquées.',
+    category: 'software',
     priority: 'high',
     requester: 'karim',
     createdBy: 'admin',
@@ -91,6 +93,7 @@ const tickets: SeedTicket[] = [
     title: 'Factures introuvables',
     description:
       "Le client Riad Immobilier ne voit plus ses factures de septembre dans l'onglet Facturation. Les factures d'août s'affichent correctement.",
+    category: 'billing',
     priority: 'medium',
     requester: 'omar',
     createdBy: 'sara',
@@ -105,6 +108,7 @@ const tickets: SeedTicket[] = [
     title: "Changement d'adresse de livraison",
     description:
       'Le client souhaite modifier l’adresse de livraison par défaut de son compte : nouveau local à Rabat, quartier Agdal.',
+    category: 'other',
     priority: 'low',
     requester: 'hamza',
     createdBy: 'admin',
@@ -116,6 +120,7 @@ const tickets: SeedTicket[] = [
     title: 'Impossible de se connecter au portail client',
     description:
       'Depuis la mise à jour d’hier soir, les utilisateurs de Pharmacie Al Amal reçoivent « Identifiants invalides » alors que leurs mots de passe sont corrects.',
+    category: 'account',
     priority: 'medium',
     requester: 'mehdi',
     createdBy: 'youssef',
@@ -135,6 +140,7 @@ const tickets: SeedTicket[] = [
     title: 'Imprimante réseau hors ligne chez le client',
     description:
       "L'imprimante réseau du service comptabilité d'Atlas Logistique n'apparaît plus sur le réseau depuis une coupure de courant.",
+    category: 'hardware',
     priority: 'medium',
     requester: 'leila',
     createdBy: 'admin',
@@ -153,6 +159,7 @@ const tickets: SeedTicket[] = [
     title: "L'application mobile se ferme au démarrage",
     description:
       "L'application mobile se ferme dès son lancement sur Android 15 pour les utilisateurs de Pharmacie Al Amal.",
+    category: 'software',
     priority: 'high',
     requester: 'salma',
     createdBy: 'sara',
@@ -170,6 +177,7 @@ const tickets: SeedTicket[] = [
   {
     title: 'Export CSV vide',
     description: "L'export CSV du mois génère un fichier vide.",
+    category: 'software',
     priority: 'low',
     requester: 'nawal',
     createdBy: 'admin',
@@ -201,6 +209,7 @@ const tickets: SeedTicket[] = [
   {
     title: "Ajout d'un utilisateur au compte entreprise",
     description: 'Le client Atlas Logistique demande un accès pour sa nouvelle assistante de direction.',
+    category: 'account',
     priority: 'low',
     requester: 'karim',
     createdBy: 'youssef',
@@ -220,6 +229,7 @@ const tickets: SeedTicket[] = [
     title: 'Site vitrine inaccessible',
     description:
       'Le site vitrine de Riad Immobilier affiche une erreur de certificat SSL : les visiteurs ne peuvent plus y accéder.',
+    category: 'network',
     priority: 'high',
     requester: 'omar',
     createdBy: 'admin',
@@ -239,6 +249,7 @@ const tickets: SeedTicket[] = [
   {
     title: 'Notifications SMS non reçues',
     description: 'Les clients de Pharmacie Al Amal ne reçoivent plus les SMS de confirmation de commande.',
+    category: 'software',
     priority: 'medium',
     requester: 'salma',
     createdBy: 'sara',
@@ -267,6 +278,7 @@ function replay(ticket: SeedTicket, refs: Refs) {
   const state = {
     title: ticket.title,
     description: ticket.description,
+    category: ticket.category,
     requester: ticket.requester,
     priority: ticket.priority,
     assignedTo: null as Agent | null,
@@ -370,6 +382,7 @@ async function main() {
       data: {
         title: state.title,
         description: state.description,
+        category: state.category,
         priority: state.priority,
         status: state.status,
         requesterId: customerIds[state.requester],

@@ -8,7 +8,7 @@ import { LateStamp, StatusStamp } from '../components/TicketBadges';
 import { AssignPanel, RequesterPanel, SlaPanel, StatusPanel } from '../components/TicketPanels';
 import TicketSheet from '../components/TicketSheet';
 import { isNotFound } from '../lib/api/client';
-import { formatDateAt } from '../lib/format';
+import { CATEGORY_LABELS, formatDateAt } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
 import { useListParams } from '../lib/hooks/useListParams';
 import { useComments, useDeleteTicket, useTicket } from '../lib/hooks/useTickets';
@@ -70,7 +70,7 @@ export default function TicketPage() {
             {ticket.slaStatus === 'overdue' && <LateStamp />}
           </div>
           <p className="mt-1 text-[13px] text-pencil">
-            Créé par {ticket.createdBy.name} le {formatDateAt(ticket.createdAt)}
+            {CATEGORY_LABELS[ticket.category]} · Créé par {ticket.createdBy.name} le {formatDateAt(ticket.createdAt)}
           </p>
         </div>
         {(editable || deletable) && (

@@ -85,6 +85,7 @@ describe('POST /api/tickets', () => {
       const res = await (await loginAs(agent)).post('/api/tickets').send({
         title: 'Imprimante en panne',
         description: 'Le client ne peut plus imprimer ses factures.',
+        category: 'hardware',
         priority,
         requesterId: customer.id,
       });
@@ -96,7 +97,11 @@ describe('POST /api/tickets', () => {
     },
   );
 
-  const ticket = { title: 'Imprimante en panne', description: 'Le client ne peut plus imprimer ses factures.' };
+  const ticket = {
+    title: 'Imprimante en panne',
+    description: 'Le client ne peut plus imprimer ses factures.',
+    category: 'hardware',
+  };
 
   it('returns the requester with their company', async () => {
     const customer = await createCustomer({ name: 'Karim', phone: '0612345678', company: 'Atlas' });

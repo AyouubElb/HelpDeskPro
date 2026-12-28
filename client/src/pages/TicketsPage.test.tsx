@@ -103,6 +103,7 @@ describe('choosing the requester of a new ticket', () => {
     );
     const { user, queries, form, picker } = await openForm();
     await user.type(form.getByLabelText('Titre'), 'Imprimante en panne');
+    await user.selectOptions(form.getByLabelText('Catégorie'), 'Matériel');
     await user.type(form.getByLabelText('Description'), 'Plus aucune impression.');
 
     await user.type(picker, 'karim');
@@ -123,6 +124,7 @@ describe('choosing the requester of a new ticket', () => {
       {
         requesterId: karim.id,
         title: 'Imprimante en panne',
+        category: 'hardware',
         description: 'Plus aucune impression.',
         priority: 'medium',
       },
@@ -137,7 +139,7 @@ describe('choosing the requester of a new ticket', () => {
     await user.keyboard('{Escape}');
 
     expect(picker).toHaveAttribute('aria-expanded', 'false');
-    expect(form.queryByRole('option')).not.toBeInTheDocument();
+    expect(form.queryByRole('option', { name: /Karim Alami/ })).not.toBeInTheDocument();
     expect(picker).toHaveValue('karim');
   });
 

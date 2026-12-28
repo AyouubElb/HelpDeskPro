@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TicketPriority, TicketStatus } from '../../generated/prisma/client.js';
+import { TicketCategory, TicketPriority, TicketStatus } from '../../generated/prisma/client.js';
 
 export const ticketIdParams = z.object({
   id: z.uuid({ error: 'Identifiant de ticket invalide.' }),
@@ -17,11 +17,19 @@ const description = z
   .min(10, { error: 'La description doit contenir au moins 10 caractères.' })
   .max(5000, { error: 'La description ne doit pas dépasser 5000 caractères.' });
 
+const category = z.enum(TicketCategory, { error: 'Choisissez une catégorie.' });
+
 const priority = z.enum(TicketPriority);
 
 const requesterId = z.uuid({ error: 'Choisissez un demandeur.' });
 
-export const createTicketSchema = z.object({ title, description, priority: priority.default('medium'), requesterId });
+export const createTicketSchema = z.object({
+  title,
+  description,
+  category,
+  priority: priority.default('medium'),
+  requesterId,
+});
 
 export const updateTicketSchema = z.object({ title, description, priority, requesterId });
 

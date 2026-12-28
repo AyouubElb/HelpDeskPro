@@ -61,6 +61,7 @@ it('refuses either the ticket or the delete when both reach the same customer at
       client.post('/api/tickets').send({
         title: 'Imprimante en panne',
         description: 'Le client ne peut plus imprimer ses factures.',
+        category: 'hardware',
         requesterId: customer.id,
       }),
       client.delete(`/api/customers/${customer.id}`),

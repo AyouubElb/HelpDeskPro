@@ -4,9 +4,9 @@ The decision record behind [index.md](index.md). Read by people and by `/archite
 
 ## Context
 
-The API runs on a PostgreSQL installed on the developer's laptop. The live demo (feature 4) needs a database on the internet that stays up and keeps its data. It will hold only the seed data: three demo accounts and ten tickets that interviewers click through and may change.
+The API runs on a PostgreSQL installed on the developer's laptop. The live demo (feature 4) needs a database on the internet that stays up and keeps its data. It will hold only the seed data: three demo accounts and ten tickets that visitors click through and may change.
 
-The deciding force is how the demo is used. A link goes into an application, and an interviewer may open it weeks later, with no traffic in between. A database that stops after a few idle days, and waits for someone to restart it by hand, turns that visit into a broken login. Cost matters too: this is a portfolio project, so a free plan is strongly preferred.
+The deciding force is how the demo is used. The link is shared, and a visitor may open it weeks later, with no traffic in between. A database that stops after a few idle days, and waits for someone to restart it by hand, turns that visit into a broken login. Cost matters too: this is a portfolio project, so a free plan is strongly preferred.
 
 The existing code sets the remaining constraints. Prisma 7 talks to Postgres through `@prisma/adapter-pg` (the plain `pg` driver over TCP) and reads one `DATABASE_URL`; Prisma 7 dropped the separate `directUrl` for migrations. The first migration needs the `pg_trgm` extension and hand written CHECK constraints. Local Postgres and CI run version 18. Daily development, the test databases and CI must not change, and CI must keep holding no secrets (spec 0002). The users are in Morocco, so an EU region is closest.
 

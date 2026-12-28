@@ -1,6 +1,7 @@
 export type Role = 'admin' | 'agent';
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 export type TicketPriority = 'low' | 'medium' | 'high';
+export type TicketCategory = 'hardware' | 'software' | 'network' | 'account' | 'billing' | 'other';
 export type SlaStatus = 'on_track' | 'overdue' | 'met' | 'breached';
 
 export interface User {
@@ -32,6 +33,7 @@ export interface Ticket {
   id: string;
   title: string;
   description: string;
+  category: TicketCategory;
   status: TicketStatus;
   priority: TicketPriority;
   dueAt: string;

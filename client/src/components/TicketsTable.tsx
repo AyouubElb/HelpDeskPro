@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { PriorityLabel, SlaDue, StatusStamp } from './TicketBadges';
-import { formatDate } from '../lib/format';
+import { CATEGORY_LABELS, formatDate } from '../lib/format';
 import type { Ticket } from '../types';
 
 interface TicketsTableProps {
@@ -17,6 +17,7 @@ export default function TicketsTable({ tickets, refreshing, showRequester = fals
           <tr>
             <th>Ticket</th>
             {showRequester && <th>Demandeur</th>}
+            <th>Catégorie</th>
             <th>Statut</th>
             <th>Priorité</th>
             <th>Assigné à</th>
@@ -40,6 +41,7 @@ export default function TicketsTable({ tickets, refreshing, showRequester = fals
                   )}
                 </td>
               )}
+              <td>{CATEGORY_LABELS[ticket.category]}</td>
               <td>
                 <StatusStamp status={ticket.status} />
               </td>

@@ -1,13 +1,13 @@
 # Improvement backlog
 
-Ideas noted while reviewing the code, to check later. Each item: what is missing today, then the idea.
+Ideas noted while reviewing the code, to check later. Each item: what was missing when it was noted, then the idea. A ticked item is done.
 
 Frontend reviewed so far; backend items will be added during the server review.
 
 ## Code quality
 
-- [ ] **No lint, no tests in the client.** `client/package.json` only runs `tsc`. Add ESLint (with the React Hooks rules) and Vitest + Testing Library for the key flows (login, ticket form, status rules).
-- [ ] **No tests in the server.** Start with the pure helpers (`sla.ts`, `transitions.ts`), then the service rules and `guardedWrite` (409 on concurrent changes) against a test database.
+- [x] **No lint, no tests in the client.** `client/package.json` only runs `tsc`. Add ESLint (with the React Hooks rules) and Vitest + Testing Library for the key flows (login, ticket form, status rules).
+- [x] **No tests in the server.** Start with the pure helpers (`sla.ts`, `transitions.ts`), then the service rules and `guardedWrite` (409 on concurrent changes) against a test database.
 - [ ] **Business rules copied from the API.** `client/src/lib/ticketRules.ts`, `SLA_HOURS` in `client/src/lib/format.ts` and the Zod limits all repeat server logic and can drift from it. Move shared schemas and rules to a shared package (`packages/shared`) imported by both client and server.
 - [ ] **Hand-written API types.** `client/src/types.ts` must be kept in sync with the server by hand. Generate the types from the server's OpenAPI file, or parse responses with Zod so a changed field fails loudly.
 
@@ -33,11 +33,11 @@ Frontend reviewed so far; backend items will be added during the server review.
 
 ## Errors
 
-- [ ] **A 500 cannot be traced.** "Erreur interne du serveur." gives support nothing to look up. Add a request ID to the server log and the error response, and show it to the user ("réf. a1b2c3").
+- [x] **A 500 cannot be traced.** "Erreur interne du serveur." gives support nothing to look up. Add a request ID to the server log and the error response, and show it to the user ("réf. a1b2c3").
 - [ ] **A timeout is reported as a network problem.** After 10 s Axios gets no response, so `getErrorMessage` says "Vérifiez votre réseau" even when the server is just slow. Detect the timeout and say so.
 - [ ] **Messages are tied to French.** The client shows the server's text. Map the error `code` (`TICKET_CLOSED`, `TICKET_MODIFIED`…) to client messages, server text as fallback. Also needed for any i18n.
 - [ ] **One technical message.** "Route introuvable : GET /x" (`server/src/middlewares/error.ts`). Only reachable through a coding mistake, but could be made generic.
-- [ ] **No error boundary.** A render crash blanks the whole app. Add one around the routes.
+- [x] **No error boundary.** A render crash blanks the whole app. Add one around the routes.
 
 ## Forms
 

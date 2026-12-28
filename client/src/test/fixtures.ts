@@ -34,6 +34,7 @@ export function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
     id: `ticket-${sequence}`,
     title: `Ticket ${sequence}`,
     description: 'Créé par un test.',
+    category: 'other',
     status: 'open',
     priority: 'medium',
     dueAt: '2026-12-02T09:00:00.000Z',

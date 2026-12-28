@@ -16,7 +16,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 **User stories**:
 - As the developer, I want the demo to run on a managed database that stays up and keeps its data, so that the live demo (feature 4) has a real database behind it.
 - As the developer, I want to apply migrations and reset the demo data with one command each, so that the hosted database never drifts from the code.
-- As an interviewer, I want the demo to answer even when nobody has used it for weeks, so that the link I was sent simply works.
+- As a visitor, I want the demo to answer even when nobody has used it for weeks, so that the link I was sent simply works.
 
 **Acceptance criteria**:
 - **AC-1**: Neon project. A Neon project on the free plan exists in region `aws-eu-central-1` (Frankfurt), on Postgres 18 if Neon offers it, else 17. It holds a database named `helpdeskpro`, owned by the project's owner role.

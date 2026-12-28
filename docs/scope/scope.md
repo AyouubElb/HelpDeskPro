@@ -1,6 +1,6 @@
 # Scope: HelpDeskPro
 
-Support ticket system with SLA tracking for a support team (admin and agents). This plan takes it from a timed hiring test to a pro helpdesk you can show and explain in interviews: a real customer record, a stronger SLA engine, notifications and automation, user management, all built slowly and tested.
+Support ticket system with SLA tracking for a support team (admin and agents). This plan takes it from a first working version to a complete helpdesk: a real customer record, a stronger SLA engine, notifications and automation, user management, all built slowly and tested.
 
 **Build approach:** Tracer Bullet (each feature is a thin, complete slice through database, API and screen, working for real before the next one starts).
 **Workflow:** Beta (after `/develop`: `/check verify`, then `/test`). The project default level of rigor. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (e.g. `· GA`) to do more or less.
@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | Error handling polish | Foundation | done |
 | 6 | Customers | Slice 1 | done |
 | 7 | Activity history | Slice 1 | done |
-| 8 | Categories | Slice 1 | planned |
+| 8 | Categories | Slice 1 | in-progress |
 | 9 | Quick views | Slice 1 | planned |
 | 10 | Waiting status | Slice 2 | planned |
 | 11 | Prise en charge target | Slice 2 | planned |
@@ -40,7 +40,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## Already built
 
-Built during the hiring test, before this workflow. Kept for context; `/develop` and `/sync` leave them alone.
+Built in the first version, before this workflow. Kept for context; `/develop` and `/sync` leave them alone.
 
 ### A. Login and session · existing
 Email and password login, 8 hour session in an `httpOnly` cookie, logout, login rate limit, CSRF origin check. code in `server/src/modules/auth/`, `client/src/auth/`
@@ -103,7 +103,7 @@ Spec: [0003](../specs/0003-hosted-database/index.md)
 - [ ] Test it: `/test hosted database` (skipped: the hosted checks need a live Neon account, nothing durable for CI)
 
 ### 4. Live demo · needs a decision
-The app runs online with the demo accounts, so an interviewer can open a link. Deploying early proves the whole chain works before features pile up.
+The app runs online with the demo accounts, so a visitor can open a link. Deploying early proves the whole chain works before features pile up.
 **Done when:** a public URL serves the client and the API over HTTPS on the hosted database; secrets stay out of the repo; a new version reaches the demo from the main branch.
 - [ ] Design it (spec): `/architect live demo`
 
@@ -147,10 +147,17 @@ Spec: [0006](../specs/0006-activity-history/index.md) · code in `server/src/mod
 - [x] Verify it: `/check verify activity history`
 - [x] Test it: `/test activity history`
 
-### 8. Categories · needs a decision
-Classify tickets (Matériel, Logiciel, Réseau, Facturation…) to filter the list and feed future reports. To confirm before designing.
+### 8. Categories · in-progress
+Classify tickets (Matériel, Logiciel, Réseau, Compte et accès, Facturation, Autre) to filter the list and feed future reports.
 **Done when:** every ticket has a category; the list filters by it and the URL keeps the filter.
-- [ ] Design it (spec): `/architect categories`
+Spec: [0007](../specs/0007-categories/index.md)
+- [x] Design it (spec): `/architect categories`
+- [ ] Build it: `/develop categories`
+  - [x] A ticket gets its category end to end: migration with the title guess, seed, create form, ticket page, table column (AC-1, AC-2, AC-3, AC-4, AC-7, AC-8, AC-11)
+  - [ ] Correct it and remember it: edit form, history entry (AC-4, AC-5, AC-6)
+  - [ ] Filter and contract: category filter in the URL, OpenAPI, Neon (AC-2, AC-9, AC-10, AC-12)
+- [ ] Verify it: `/check verify categories`
+- [ ] Test it: `/test categories`
 
 ### 9. Quick views · needs a decision
 One click lists for daily work: Mes tickets, Non assignés, En retard, Échéance aujourd'hui. To confirm before designing.

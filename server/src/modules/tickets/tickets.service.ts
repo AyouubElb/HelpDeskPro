@@ -13,6 +13,7 @@ const ticketSelect = {
   id: true,
   title: true,
   description: true,
+  category: true,
   status: true,
   priority: true,
   dueAt: true,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CATEGORIES } from '../format';
 
 // Same limits as the API, so most mistakes show before the request.
 export const ticketSchema = z.object({
@@ -8,6 +9,7 @@ export const ticketSchema = z.object({
     .trim()
     .min(3, 'Le titre doit contenir au moins 3 caractères.')
     .max(150, 'Le titre ne doit pas dépasser 150 caractères.'),
+  category: z.enum(CATEGORIES, 'Choisissez une catégorie.'),
   description: z
     .string()
     .trim()

@@ -26,6 +26,7 @@ test('an agent creates a ticket for a customer and finds it on their page', asyn
   await expect(form.getByRole('group', { name: 'Demandeur' })).toContainText('Karim Tazi');
 
   await form.getByLabel('Titre').fill('Scanner du quai numéro 2 en panne');
+  await form.getByLabel('Catégorie').selectOption('Matériel');
   await form.getByLabel('Description').fill('Le scanner ne lit plus aucun code-barres.');
   await form.getByRole('button', { name: 'Créer le ticket' }).click();
 

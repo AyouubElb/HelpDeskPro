@@ -1,4 +1,4 @@
-import type { Customer, Role, TicketPriority, TicketStatus, User } from '../generated/prisma/client.js';
+import type { Customer, Role, TicketCategory, TicketPriority, TicketStatus, User } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { hashPassword } from '../modules/auth/password.js';
 import { computeDueAt } from '../modules/tickets/sla.js';
@@ -49,6 +49,7 @@ export async function createCustomer({ name, email, phone = null, company }: Cus
 
 interface TicketOverrides {
   status?: TicketStatus;
+  category?: TicketCategory;
   priority?: TicketPriority;
   createdBy?: User;
   assignedTo?: User | null;
@@ -61,6 +62,7 @@ interface TicketOverrides {
 /** Fills the columns the CHECK constraints tie together: a finished ticket gets a resolvedAt. */
 export async function createTicket({
   status = 'open',
+  category = 'other',
   priority = 'medium',
   createdBy,
   assignedTo = null,
@@ -76,6 +78,7 @@ export async function createTicket({
       title: `Ticket ${sequence}`,
       description: 'Created by a test.',
       status,
+      category,
       priority,
       createdById: creator.id,
       requesterId: customer.id,

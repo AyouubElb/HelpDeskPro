@@ -41,11 +41,12 @@ describe('the entry written with each ticket change', () => {
   it('records the creation at the creation date of the ticket', async () => {
     const [agent, customer] = await Promise.all([createUser({ role: 'agent' }), createCustomer()]);
 
-    const res = await (
-      await loginAs(agent)
-    )
-      .post('/api/tickets')
-      .send({ title: 'Écran noir', description: 'Le poste ne démarre plus.', requesterId: customer.id });
+    const res = await (await loginAs(agent)).post('/api/tickets').send({
+      title: 'Écran noir',
+      description: 'Le poste ne démarre plus.',
+      category: 'hardware',
+      requesterId: customer.id,
+    });
 
     expect(res.status).toBe(201);
     const { id, createdAt } = res.body as { id: string; createdAt: string };

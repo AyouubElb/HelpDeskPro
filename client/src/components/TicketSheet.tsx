@@ -8,7 +8,7 @@ import { CloseIcon } from './Icons';
 import RequesterPicker from './RequesterPicker';
 import { SignalBars } from './TicketBadges';
 import { getErrorMessage, getFieldErrors } from '../lib/api/client';
-import { PRIORITY_LABELS, SLA_HOURS } from '../lib/format';
+import { CATEGORIES, CATEGORY_LABELS, PRIORITY_LABELS, SLA_HOURS } from '../lib/format';
 import { useCreateTicket, useUpdateTicket } from '../lib/hooks/useTickets';
 import { ticketSchema, type TicketInput } from '../lib/schemas/ticket.schema';
 import type { Requester, Ticket, TicketPriority } from '../types';
@@ -20,7 +20,7 @@ interface TicketSheetProps {
   onClose: () => void;
 }
 
-// No ticket: create one. A ticket: edit its requester, title, description and priority.
+// No ticket: create one. A ticket: edit its requester, title, category, description and priority.
 export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
@@ -40,6 +40,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
       ? {
           requesterId: ticket.requester.id,
           title: ticket.title,
+          category: ticket.category,
           description: ticket.description,
           priority: ticket.priority,
         }
@@ -135,6 +136,23 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
                 aria-describedby={describedBy('title')}
                 {...register('title')}
               />
+            </Field>
+
+            <Field id="category" label="Catégorie" error={errors.category?.message}>
+              <select
+                id="category"
+                className="input select"
+                aria-invalid={!!errors.category}
+                aria-describedby={describedBy('category')}
+                {...register('category')}
+              >
+                <option value="">Choisir une catégorie</option>
+                {CATEGORIES.map((value) => (
+                  <option key={value} value={value}>
+                    {CATEGORY_LABELS[value]}
+                  </option>
+                ))}
+              </select>
             </Field>
 
             <Field

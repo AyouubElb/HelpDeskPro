@@ -29,6 +29,17 @@ enum TicketPriority {
   high
 }
 
+enum TicketCategory {
+  hardware
+  software
+  network
+  account
+  billing
+  other
+
+  @@map("ticket_category")
+}
+
 enum ActivityType {
   created
   updated
@@ -93,6 +104,7 @@ model Ticket {
   id           String         @id @default(uuid(7)) @db.Uuid
   title        String
   description  String
+  category     TicketCategory
   priority     TicketPriority @default(medium)
   status       TicketStatus   @default(open)
   createdById  String         @map("created_by") @db.Uuid
@@ -112,6 +124,7 @@ model Ticket {
 
   @@index([status])
   @@index([priority])
+  @@index([category])
   @@index([assignedToId])
   @@index([createdAt])
   @@index([createdById])

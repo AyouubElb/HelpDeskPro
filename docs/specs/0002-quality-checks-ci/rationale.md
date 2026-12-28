@@ -4,7 +4,7 @@ Decision record for [index.md](index.md). `/develop` does not need this file.
 
 ## Context
 
-Nothing checks a change before it lands. Spec 0001 gave both packages a real test suite (`npm test`, `npm run test:e2e`), but it runs only when someone remembers to run it, on one Windows machine with a local Postgres. There is no linter, no formatter, and no CI. `client/AGENTS.md` still says "No lint is set up in this package yet". The repo is public and shown in interviews, so a red or missing check is visible to anyone who opens it.
+Nothing checks a change before it lands. Spec 0001 gave both packages a real test suite (`npm test`, `npm run test:e2e`), but it runs only when someone remembers to run it, on one Windows machine with a local Postgres. There is no linter, no formatter, and no CI. `client/AGENTS.md` still says "No lint is set up in this package yet". The repo is public, so a red or missing check is visible to anyone who opens it.
 
 Forces that shaped the choice:
 
@@ -15,7 +15,7 @@ Forces that shaped the choice:
 - **Windows with `core.autocrlf=true`.** A checkout can turn files into CRLF, while Prettier's default expects LF.
 - **Solo developer pushing straight to `main`**, with little time to build and review. The checks must stay cheap to keep green, and a failure must say clearly which package and which step broke.
 
-Without this, a broken type, rule or journey is found by hand, late, or by an interviewer.
+Without this, a broken type, rule or journey is found by hand, late, or by a visitor.
 
 ## Options considered
 

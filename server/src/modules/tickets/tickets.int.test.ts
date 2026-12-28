@@ -228,6 +228,63 @@ describe('finding tickets by requester with GET /api/tickets', () => {
   });
 });
 
+describe('the category of a ticket', () => {
+  const input = {
+    title: 'Imprimante en panne',
+    description: 'Le client ne peut plus imprimer ses factures.',
+    priority: 'medium',
+  };
+
+  it('is returned when the ticket is created', async () => {
+    const customer = await createCustomer();
+    const client = await loginAs(await createUser());
+
+    const res = await client.post('/api/tickets').send({ ...input, category: 'hardware', requesterId: customer.id });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ category: 'hardware' });
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['unknown', 'printer'],
+  ])('is refused when it is %s, on creation and on edit', async (_case, category) => {
+    const ticket = await createTicket();
+    const client = await loginAs(await createUser({ role: 'admin' }));
+    const body = { ...input, category, requesterId: ticket.requesterId };
+
+    const created = await client.post('/api/tickets').send(body);
+    const edited = await client.put(`/api/tickets/${ticket.id}`).send(body);
+
+    for (const res of [created, edited]) {
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        error: { code: 'VALIDATION_ERROR', details: [{ field: 'category', message: 'Choisissez une catégorie.' }] },
+      });
+    }
+  });
+
+  it('filters the list together with the priority', async () => {
+    const ticket = await createTicket({ category: 'network', priority: 'high' });
+    await createTicket({ category: 'network', priority: 'low' });
+    await createTicket({ category: 'hardware', priority: 'high' });
+    const client = await loginAs(await createUser());
+
+    const res = await client.get('/api/tickets').query({ category: 'network', priority: 'high' });
+
+    expect(res.body).toMatchObject({ data: [{ id: ticket.id }], meta: { total: 1 } });
+  });
+
+  it('is refused as a filter when it is unknown', async () => {
+    const client = await loginAs(await createUser());
+
+    const res = await client.get('/api/tickets').query({ category: 'printer' });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ error: { code: 'VALIDATION_ERROR', details: [{ field: 'category' }] } });
+  });
+});
+
 describe('slaStatus on ticket responses', () => {
   it('is computed on the list and on the detail', async () => {
     const agent = await createUser({ role: 'agent' });

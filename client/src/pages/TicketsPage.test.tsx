@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
@@ -55,6 +55,46 @@ describe('TicketsPage', () => {
   });
 });
 
+describe('the category filter', () => {
+  /** Serves one network ticket and records the category each request asks for. */
+  function serveNetworkTicket() {
+    const asked: (string | null)[] = [];
+    server.use(
+      http.get('*/api/tickets', ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('category'));
+        return HttpResponse.json<TicketPage>({
+          data: [makeTicket({ category: 'network' })],
+          meta: { page: 1, pageSize: 8, total: 1, totalPages: 1 },
+        });
+      }),
+    );
+    return asked;
+  }
+
+  it('asks for the chosen category', async () => {
+    const user = userEvent.setup();
+    const asked = serveNetworkTicket();
+    renderPage('/tickets', { user: makeUser() });
+
+    expect(await screen.findByRole('cell', { name: 'Réseau' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Catégorie'), 'Réseau');
+
+    await waitFor(() => expect(asked).toEqual([null, 'network']));
+  });
+
+  it.each([
+    ['network', 'network', 'network'],
+    ['abc', '', null],
+  ])('reads ?category=%s from the link', async (inLink, selected, sent) => {
+    const asked = serveNetworkTicket();
+    renderPage(`/tickets?category=${inLink}`, { user: makeUser() });
+
+    expect(await screen.findByRole('cell', { name: 'Réseau' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Catégorie')).toHaveValue(selected);
+    expect(asked).toEqual([sent]);
+  });
+});
+
 describe('choosing the requester of a new ticket', () => {
   const karim = makeCustomer({ name: 'Karim Alami', email: 'karim@atlas.example' });
 
@@ -88,6 +128,7 @@ describe('choosing the requester of a new ticket', () => {
     expect(await form.findByText('Choisissez un demandeur.')).toBeInTheDocument();
     expect(picker).toHaveAccessibleDescription('Choisissez un demandeur.');
     expect(picker).toHaveFocus();
+    expect(form.getByLabelText('Catégorie')).toHaveAccessibleDescription('Choisissez une catégorie.');
   });
 
   it('picks a customer with the keyboard without sending the form', async () => {

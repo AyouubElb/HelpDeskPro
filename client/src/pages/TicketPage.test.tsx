@@ -85,6 +85,32 @@ describe('TicketPage', () => {
     expect(alert).toHaveTextContent('Cette page n’a pas pu s’afficher');
     expect(alert).toHaveTextContent('Erreur interne du serveur. (réf. c3d4e5f6)');
   });
+
+  it('corrects the category from the edit form', async () => {
+    const user = userEvent.setup();
+    const agent = makeUser({ role: 'agent' });
+    const ticket = makeTicket({ category: 'software', createdBy: { id: agent.id, name: agent.name } });
+    let sent: unknown;
+    serveTicket(ticket);
+    server.use(
+      http.put(`*/api/tickets/${ticket.id}`, async ({ request }) => {
+        sent = await request.json();
+        serveTicket({ ...ticket, category: 'network' });
+        return HttpResponse.json<Ticket>({ ...ticket, category: 'network' });
+      }),
+    );
+    renderPage(`/tickets/${ticket.id}`, { user: agent });
+
+    expect(await screen.findByText(/^Logiciel · Créé par/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Modifier' }));
+    const form = within(screen.getByRole('dialog', { name: 'Modifier le ticket' }));
+    expect(form.getByLabelText('Catégorie')).toHaveValue('software');
+    await user.selectOptions(form.getByLabelText('Catégorie'), 'Réseau');
+    await user.click(form.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByText(/^Réseau · Créé par/)).toBeInTheDocument();
+    expect(sent).toMatchObject({ category: 'network' });
+  });
 });
 
 describe('the requester on the ticket page', () => {

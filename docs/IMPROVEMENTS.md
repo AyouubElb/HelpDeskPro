@@ -54,5 +54,4 @@ Frontend reviewed so far; backend items will be added during the server review.
 
 ## Small points
 
-- [ ] The dashboard's "Tickets récents" relies on the API's default sort; pass the sort explicitly.
 - [ ] `useUpdateTicket('')` is instantiated in create mode in `TicketSheet` (harmless, but could be avoided).

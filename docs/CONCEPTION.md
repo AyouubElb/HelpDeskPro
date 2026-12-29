@@ -26,7 +26,7 @@ HelpDeskPro est un outil interne : le personnel support enregistre les demandes 
 | **Client** (`customers`) | Une personne qui contacte le support : un nom, un email ou un téléphone, et parfois une entreprise. |
 | **Demandeur** (`requester_id`) | Le client qui a fait la demande. Chaque ticket en a exactement un. |
 | **Catégorie** (`category`) | Le type de problème, dans une liste fixe : matériel, logiciel, réseau, compte et accès, facturation ou autre. Chaque ticket en a exactement une. |
-| **Agent** | Utilisateur de rôle `agent`. Seuls les agents peuvent être assignés à un ticket et figurer dans le top 5. |
+| **Agent** | Utilisateur de rôle `agent`. Seuls les agents peuvent être assignés à un ticket et figurer dans la charge par agent. |
 | **Résolu** (`resolved`) | L'agent déclare le travail terminé. Le ticket reste actif : commentaires et réouverture restent possibles. |
 | **Fermé** (`closed`) | État final et figé : aucune modification, aucun changement de statut, aucun commentaire. |
 | **Modifier un ticket** | Modifier son contenu uniquement : demandeur, titre, catégorie, description, priorité. Le statut et l'assignation ont leurs propres routes. |
@@ -281,10 +281,10 @@ PostgreSQL n'indexe pas automatiquement les clés étrangères : chaque clé ét
 | `tickets_status_idx` | `status` | B-tree | Filtre `status`, compteurs du tableau de bord |
 | `tickets_priority_idx` | `priority` | B-tree | Filtre `priority`, clé étrangère vers `sla_policies` |
 | `tickets_category_idx` | `category` | B-tree | Filtre `category` |
-| `tickets_assigned_to_idx` | `assigned_to` | B-tree | Filtre `assignedTo`, top 5 des agents, clé étrangère |
+| `tickets_assigned_to_idx` | `assigned_to` | B-tree | Filtre `assignedTo`, tableau de bord d'un agent, charge par agent, clé étrangère |
 | `tickets_created_at_idx` | `created_at` | B-tree | Tri par date (plus récents d'abord) et pagination |
 | `tickets_created_by_idx` | `created_by` | B-tree | Clé étrangère (jointure vers le créateur) |
-| `tickets_due_at_idx` | `due_at` | B-tree | Tickets en retard (SLA) |
+| `tickets_due_at_idx` | `due_at` | B-tree | Tickets en retard (SLA), tri des tickets les plus urgents |
 | `tickets_title_trgm_idx` | `title` | GIN trigram | Recherche « contient » sur le titre |
 | `tickets_description_trgm_idx` | `description` | GIN trigram | Recherche « contient » sur la description |
 | `ticket_comments_ticket_id_created_at_idx` | `ticket_id, created_at` | B-tree composite | Historique d'un ticket dans l'ordre chronologique, clé étrangère, suppression en cascade |
@@ -340,7 +340,8 @@ stateDiagram-v2
 
 | Action | Admin | Agent |
 |---|---|---|
-| Voir les tickets, les commentaires, l'historique, le tableau de bord | ✅ tous | ✅ tous |
+| Voir les tickets, les commentaires, l'historique | ✅ tous | ✅ tous |
+| Voir le tableau de bord | ✅ toute l'équipe, avec la charge par agent | ✅ uniquement ses tickets assignés |
 | Créer un ticket | ✅ | ✅ |
 | Modifier le contenu (demandeur, titre, catégorie, description, priorité) | ✅ tout ticket | ✅ tickets qu'il a créés ou qui lui sont assignés |
 | Assigner, réassigner, désassigner | ✅ | ❌ 403 |
@@ -365,7 +366,7 @@ stateDiagram-v2
 ### 7.5 Suppression
 
 - Réservée à l'admin, et seulement pour un ticket `open` : la suppression sert aux erreurs de saisie et aux doublons, repérés tôt.
-- Un ticket qui a été traité fait partie de l'historique : le supprimer fausserait le top 5 et effacerait son suivi SLA (**409**).
+- Un ticket qui a été traité fait partie de l'historique : le supprimer fausserait le graphique du tableau de bord et effacerait son suivi SLA (**409**).
 - Ses commentaires et son historique sont supprimés avec lui (`ON DELETE CASCADE`).
 
 ### 7.6 SLA
@@ -384,15 +385,22 @@ stateDiagram-v2
 
 ### 7.7 Tableau de bord
 
-| Indicateur | Calcul |
-|---|---|
-| Total des tickets | `COUNT(*)` |
-| Tickets `open` | `COUNT(*) WHERE status = 'open'` |
-| Tickets `in_progress` | `COUNT(*) WHERE status = 'in_progress'` |
-| Tickets en retard (SLA) | `COUNT(*) WHERE status IN ('open','in_progress') AND due_at < now()` |
-| Top 5 des agents | Tickets `resolved` ou `closed` groupés par `assigned_to`, triés par nombre décroissant, limités à 5 |
+L'admin voit les chiffres de tous les tickets, un agent uniquement ceux des tickets qui lui sont assignés. Le rôle vient de la session : aucun paramètre ne permet de demander les chiffres d'un autre. Un ticket « actif » est `open` ou `in_progress`.
 
-Le top 5 compte aussi les tickets fermés depuis leur résolution : fermer un ticket ne fait jamais baisser le score d'un agent. Si l'admin résout ou ferme un ticket à la place de l'agent, le mérite reste à l'agent assigné.
+| Indicateur | Calcul | Visible par |
+|---|---|---|
+| Ouverts | `status = 'open'` | tous |
+| En cours | `status = 'in_progress'` | tous |
+| En retard (SLA) | tickets actifs avec `due_at < now()` | tous |
+| À traiter en priorité | les 5 tickets actifs dont l'échéance est la plus proche, donc les tickets en retard d'abord | tous |
+| Non assignés | tickets actifs sans agent | admin |
+| Charge par agent | tickets actifs et en retard de chaque agent, même sans ticket, du plus chargé au moins chargé | admin |
+| Graphique | par jour, sur 7 ou 30 jours : tickets créés (`created_at`), résolus à temps (`resolved_at <= due_at`) et résolus en retard (`resolved_at > due_at`) | tous |
+
+Pour le graphique :
+- Un jour va de minuit à minuit au Maroc (`Africa/Casablanca`), quel que soit le fuseau du serveur ou du visiteur. Les tickets sont comptés par jour dans l'API, pas en SQL.
+- Un ticket rouvert quitte les tickets résolus, puis revient le jour où il est résolu à nouveau.
+- Le graphique d'un agent suit l'agent assigné aujourd'hui : un ticket réassigné change de graphique avec tout son passé.
 
 ### 7.8 Clients et entreprises
 
@@ -419,7 +427,8 @@ Toutes les routes, sauf la connexion et la déconnexion, exigent une session : �
 | POST | `/api/auth/logout` | public | Supprime le cookie de session |
 | GET | `/api/auth/me` | connecté | Utilisateur courant (restaure la session au chargement du front) |
 | GET | `/api/users` | connecté | `id`, `name`, `email`, `role` (assignation et filtre) ; filtre optionnel `role` |
-| GET | `/api/dashboard/stats` | connecté | Indicateurs du §7.7 |
+| GET | `/api/dashboard/stats` | connecté | Indicateurs du §7.7, selon le rôle ; `team` (non assignés et charge par agent) seulement pour l'admin |
+| GET | `/api/dashboard/chart` | connecté | Graphique du §7.7 ; `days` : 7 (par défaut) ou 30 |
 | GET | `/api/customers` | connecté | Filtre `search` (nom, email, téléphone, entreprise) ; tri par nom ; pagination `page`, `pageSize` |
 | POST | `/api/customers` | connecté | `name`, `email`, `phone`, `company` (le nom de l'entreprise) |
 | GET | `/api/customers/:id` | connecté | Détail et nombre de tickets |
@@ -488,7 +497,7 @@ Chaque réponse porte un en-tête `X-Request-Id` : un UUID généré par le serv
 
 - 1 admin et 2 agents (identifiants dans le README), plus les 3 délais SLA.
 - 3 entreprises et 7 clients fictifs (emails en `.example`), dont deux sans téléphone, un sans email, un sans entreprise et un sans ticket.
-- 10 tickets couvrant les 4 statuts, dont des tickets en retard et des tickets résolus dans et hors délai, pour rendre le SLA et le top 5 visibles.
+- 10 tickets couvrant les 4 statuts, dont des tickets en retard et des tickets résolus dans et hors délai, pour rendre le SLA et le graphique du tableau de bord visibles.
 - 20 commentaires, tous antérieurs à la fermeture de leur ticket.
 - 43 entrées d'historique : chaque ticket en a une pour sa création, et la dernière mène à son état actuel.
 - Dates générées dans le passé ; toutes les données respectent les contraintes du §5.

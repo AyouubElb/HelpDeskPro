@@ -9,7 +9,7 @@ Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en Type
 ## Fonctionnalités
 
 - **Connexion** par e-mail et mot de passe ; session de 8 heures dans un cookie `httpOnly`.
-- **Tableau de bord** : total des tickets, ouverts, en cours, en retard (SLA), top 5 des agents, tickets récents.
+- **Tableau de bord** selon le rôle : l'agent voit ses tickets, l'admin ceux de toute l'équipe. Tickets ouverts, en cours, en retard (SLA), les 5 plus urgents, et un graphique des tickets créés, résolus à temps et résolus en retard sur 7 ou 30 jours. L'admin voit aussi les tickets non assignés et la charge de chaque agent.
 - **Liste des tickets** : filtres par statut, catégorie, priorité et agent assigné, recherche dans le titre, la description, le demandeur ou son entreprise, pagination. Les filtres sont dans l'URL (lien partageable, bouton retour).
 - **Fiche d'un ticket** : description, demandeur, commentaires, changement de statut, assignation, suivi SLA (échéance, état), modification et suppression, historique des changements (qui, quand, ancienne et nouvelle valeur).
 - **Clients** : liste avec recherche, fiche avec coordonnées, entreprise et tickets, création depuis le formulaire d'un ticket.

@@ -35,6 +35,7 @@ Thème clair uniquement.
 | Rouge | À traiter maintenant | En retard |
 
 - Un SLA dépassé est gris, pas rouge : le ticket est terminé, aucune action n'est plus possible. Le rouge signale uniquement ce qui demande d'agir.
+- Une exception : dans le graphique du tableau de bord, le rouge montre aussi les tickets résolus en retard, car en gris on ne les remarquerait pas. Le tampon « Dépassé » reste gris.
 - La priorité n'a pas de couleur : trois barres de signal suivies du libellé (Basse, Moyenne, Haute). Un ticket en retard reste ainsi le seul élément rouge d'une liste.
 
 ## 2. Typographie
@@ -87,6 +88,8 @@ Icônes : Phosphor, graisse regular.
 | Priorité | Trois barres de signal et le libellé, sans couleur |
 | Catégorie | Le libellé en texte simple, sans tampon ni couleur |
 | Tableau des tickets | Le titre ouvre la fiche ; le filtre de statut est en onglets ; la recherche, la catégorie, la priorité et l'agent sont au-dessus ; la pagination est en bas, 8 tickets par page |
+| Tableau de bord | Les chiffres en haut, puis « À traiter en priorité » à côté de « Charge par agent » (admin), et le graphique en dessous sur toute la largeur. Pour un agent, le graphique est à côté de la liste. Sur un téléphone, tout s'empile dans cet ordre |
+| Graphique | Deux barres par jour : créés (violet), puis résolus (vert à temps, rouge en retard au-dessus). Une légende nomme les trois couleurs ; pointer ou toucher un jour affiche ses chiffres ; « Voir les chiffres » ouvre le même contenu en tableau, du plus récent au plus ancien. Période de 7 ou 30 jours |
 | Activité | Du plus récent au plus ancien : l'auteur, son rôle, la date, une phrase (« a rouvert le ticket »), puis une ligne « ancien → nouveau » par champ. Une description modifiée se déplie avec « Voir ». 10 entrées par page |
 | Messages | Un succès apparaît en bas à droite pendant 5 secondes ; une erreur reste à côté du champ ou du bouton jusqu'à sa correction |
 | États | Vide : une phrase et une action. Chargement : des blocs gris à la forme du contenu. Échec : « Cette page n'a pas pu s'afficher » et « Réessayer » |

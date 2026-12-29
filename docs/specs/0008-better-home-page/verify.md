@@ -46,13 +46,6 @@ Code covered: server/src/modules/dashboard/, server/src/docs/openapi.ts, client/
 
 ## Automated tests already in the repo
 - client/src/pages/DashboardPage.test.tsx: the page error box when the stats fail → AC-11
-
-## Still for /test to lock
-- The stats by role, the order and limit of the urgent list, the ignored parameters → AC-1, AC-3, AC-5
-- The tile links by role, the rows of the urgent list, the empty message → AC-2, AC-3, AC-11
-- The `team` block by role, the order of the workload, an agent with no ticket → AC-1, AC-4, AC-5
-- The "Non assignés" tile and "Charge par agent": shown for the admin with their links, absent for an agent → AC-1, AC-4
-- `countPerDay`: the day limits in Morocco with a date before and one after 20 September 2026, on time, late, exactly at the deadline, reopened, outside the period → AC-6, AC-8, AC-9
-- The chart route by role, the two periods, the 400 and the 401 → AC-5, AC-6, AC-7
-- The period in the URL, the table and its order, the tooltip, the empty and error states → AC-7, AC-10, AC-11
-- The chart refreshed after a ticket change → AC-12
+- server/src/modules/dashboard/chart.test.ts: the day limits in Morocco before and after 20 September 2026, on time, late and exactly at the deadline, what is outside the period → AC-6, AC-8
+- server/src/modules/dashboard/dashboard.int.test.ts: the stats by role with the ignored parameters, the order and limit of the urgent list, the workload with an agent who has no ticket; the chart by role, the two periods, a reopened ticket; the 400 and the 401 → AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9, AC-13
+- client/src/pages/DashboardPage.test.tsx: the tiles and their links by role, the rows of the urgent list, "Charge par agent"; the period in the URL, the table, the tooltip, the empty and error states; new numbers after a ticket is resolved or deleted → AC-1, AC-2, AC-3, AC-4, AC-7, AC-10, AC-11, AC-12

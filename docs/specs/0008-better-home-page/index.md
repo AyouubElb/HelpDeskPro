@@ -1,7 +1,7 @@
 # 0008. Better home page: what to do now, per role
 
 **Date**: 2026-12-28
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -178,4 +178,4 @@ Update the OpenAPI schema of the stats route in slices 1 and 2 too, so the docum
 - [x] `docs/DESIGN-SYSTEM.md`: the home page blocks and the chart, with one exception to the color rule: red also means "resolved late" in the chart, while the stamp "Dépassé" stays gray.
 - [x] `docs/CONCEPTION.md` (§7.7 and the route table) and the dashboard line of `README.md`.
 - [x] `docs/IMPROVEMENTS.md`: the point about the sort of "Tickets récents" disappears with that block.
-- [ ] `/sync`: server and client `AGENTS.md` (role aware stats, days counted in Morocco time and never in SQL, `dashboardKeys.all`).
+- [x] `/sync`: server and client `AGENTS.md` (role aware stats, days counted in Morocco time and never in SQL, `dashboardKeys.all`).

@@ -26,7 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 6   | Customers                        | Slice 1    | done        |
 | 7   | Activity history                 | Slice 1    | done        |
 | 8   | Categories                       | Slice 1    | done        |
-| 9   | Better home page                 | Slice 1    | in-progress |
+| 9   | Better home page                 | Slice 1    | done        |
 | 10  | Waiting status                   | Slice 2    | planned     |
 | 11  | Prise en charge target           | Slice 2    | planned     |
 | 12  | Business hours and holidays      | Slice 2    | planned     |
@@ -182,7 +182,7 @@ Spec: [0007](../specs/0007-categories/index.md) · code in `server/src/modules/t
 - [ ] Verify it: `/check verify categories` (skipped: checked during the build, see `verify.md`)
 - [x] Test it: `/test categories`
 
-### 9. Better home page · in-progress
+### 9. Better home page · done
 
 Turn "Tableau de bord" into a page that says what to do now: number tiles, the most urgent tickets first (an agent's own, the whole team's for the admin), the workload per agent for the admin, and a chart of tickets created and resolved.
 Replaces "Quick views" (one click lists on the Tickets page), dropped: the system is too small to need them.
@@ -194,8 +194,8 @@ Spec: [0008](../specs/0008-better-home-page/index.md)
   - [x] What to do now: stats by role, tiles, "À traiter en priorité" (AC-1, AC-2, AC-3, AC-5, AC-11, AC-13)
   - [x] The admin's team: "Non assignés" and "Charge par agent", never sent to agents (AC-1, AC-4, AC-5)
   - [x] The chart: created, resolved on time and late, 7 or 30 days, OpenAPI (AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-14)
-- [ ] Verify it: `/check verify better home page`
-- [ ] Test it: `/test better home page`
+- [ ] Verify it: `/check verify better home page` (skipped: checked during the build, see `verify.md`)
+- [x] Test it: `/test better home page`
 
 ## Slice 2: SLA engine
 

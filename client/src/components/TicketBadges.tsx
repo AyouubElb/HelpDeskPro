@@ -44,7 +44,7 @@ export function SlaState({ status }: { status: SlaStatus }) {
 }
 
 /** The list's SLA cell: the due date while the ticket is active, the outcome once it is done. */
-export function SlaDue({ ticket }: { ticket: Ticket }) {
+export function SlaDue({ ticket }: { ticket: Pick<Ticket, 'dueAt' | 'slaStatus'> }) {
   if (ticket.slaStatus === 'on_track') return <>{formatDateTime(ticket.dueAt)}</>;
   if (ticket.slaStatus === 'overdue') {
     return (

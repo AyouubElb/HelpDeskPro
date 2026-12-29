@@ -240,21 +240,29 @@ export const openApiDocument = {
       DashboardStats: {
         type: 'object',
         properties: {
-          total: integer,
           open: integer,
           inProgress: integer,
           overdue: { ...integer, description: 'Tickets open ou in_progress dont l’échéance est dépassée' },
-          topAgents: {
+          urgent: {
             type: 'array',
             maxItems: 5,
+            description: 'Tickets open ou in_progress, échéance la plus proche d’abord',
             items: {
               type: 'object',
-              properties: { id: uuid, name: text, resolvedCount: integer },
-              required: ['id', 'name', 'resolvedCount'],
+              properties: {
+                id: uuid,
+                title: text,
+                status: { type: 'string', enum: ['open', 'in_progress'] },
+                priority: { type: 'string', enum: Object.values(TicketPriority) },
+                dueAt: dateTime,
+                slaStatus: { type: 'string', enum: ['on_track', 'overdue'] },
+                assignedTo: { oneOf: [userRef, { type: 'null' }] },
+              },
+              required: ['id', 'title', 'status', 'priority', 'dueAt', 'slaStatus', 'assignedTo'],
             },
           },
         },
-        required: ['total', 'open', 'inProgress', 'overdue', 'topAgents'],
+        required: ['open', 'inProgress', 'overdue', 'urgent'],
       },
       Error: {
         type: 'object',
@@ -341,6 +349,7 @@ export const openApiDocument = {
       get: {
         tags: ['Dashboard'],
         summary: 'Indicateurs du tableau de bord',
+        description: 'Admin : tous les tickets. Agent : uniquement ceux qui lui sont assignés.',
         responses: { 200: response('Indicateurs', 'DashboardStats'), ...errors(401) },
       },
     },

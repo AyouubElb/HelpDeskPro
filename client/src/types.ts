@@ -121,12 +121,13 @@ export interface ActivityParams {
   pageSize?: number;
 }
 
+export type UrgentTicket = Pick<Ticket, 'id' | 'title' | 'status' | 'priority' | 'dueAt' | 'slaStatus' | 'assignedTo'>;
+
 export interface DashboardStats {
-  total: number;
   open: number;
   inProgress: number;
   overdue: number;
-  topAgents: { id: string; name: string; resolvedCount: number }[];
+  urgent: UrgentTicket[];
 }
 
 export interface ApiErrorBody {

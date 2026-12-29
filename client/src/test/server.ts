@@ -11,7 +11,7 @@ export const server = setupServer(
     ),
   ),
   http.get('*/api/dashboard/stats', () =>
-    HttpResponse.json<DashboardStats>({ total: 0, open: 0, inProgress: 0, overdue: 0, topAgents: [] }),
+    HttpResponse.json<DashboardStats>({ open: 0, inProgress: 0, overdue: 0, urgent: [] }),
   ),
   http.get('*/api/tickets', () =>
     HttpResponse.json<TicketPage>({ data: [], meta: { page: 1, pageSize: 5, total: 0, totalPages: 0 } }),

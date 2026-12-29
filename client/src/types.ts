@@ -136,6 +136,15 @@ export interface DashboardStats {
   team?: { unassigned: number; workload: AgentWorkload[] };
 }
 
+export type ChartPeriod = 7 | 30;
+
+export interface ChartDay {
+  date: string;
+  created: number;
+  onTime: number;
+  late: number;
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;

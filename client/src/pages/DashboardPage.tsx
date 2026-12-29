@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { PlusIcon } from '../components/Icons';
 import { BrokenState, PageHead, SkeletonRows } from '../components/PageStates';
 import { PriorityLabel, SlaDue } from '../components/TicketBadges';
+import TicketsChart from '../components/TicketsChart';
 import TicketSheet from '../components/TicketSheet';
 import { formatToday } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
@@ -111,7 +112,9 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className={`grid items-start gap-4 ${stats.data.team ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
+          <div
+            className={`grid items-start gap-4 ${stats.data.team ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : 'lg:grid-cols-2'}`}
+          >
             <section className="card panel">
               <h2 className="cap">À traiter en priorité</h2>
               <p className="hint">
@@ -144,6 +147,9 @@ export default function DashboardPage() {
               )}
             </section>
             {stats.data.team && <Workload agents={stats.data.team.workload} />}
+            <div className={`min-w-0 ${stats.data.team ? 'lg:col-span-full' : ''}`}>
+              <TicketsChart />
+            </div>
           </div>
         </>
       )}

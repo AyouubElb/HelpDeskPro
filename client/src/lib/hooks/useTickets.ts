@@ -48,7 +48,7 @@ function useTicketChanged() {
     queryClient.setQueryData(ticketKeys.detail(ticket.id), ticket);
     void queryClient.invalidateQueries({ queryKey: ticketKeys.activities(ticket.id) });
     void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
-    void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
+    void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     void queryClient.invalidateQueries({ queryKey: customerKeys.all });
   };
 }
@@ -120,7 +120,7 @@ export function useDeleteTicket() {
     meta: { inlineError: true },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ticketKeys.lists() });
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.stats });
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
       void queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success('Ticket supprimé.');
     },

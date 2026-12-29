@@ -281,6 +281,16 @@ export const openApiDocument = {
         },
         required: ['open', 'inProgress', 'overdue', 'urgent'],
       },
+      ChartDay: {
+        type: 'object',
+        properties: {
+          date: { type: 'string', format: 'date', description: 'Jour au Maroc (`Africa/Casablanca`)' },
+          created: integer,
+          onTime: { ...integer, description: 'Tickets résolus ce jour-là, dans les délais' },
+          late: { ...integer, description: 'Tickets résolus ce jour-là, après l’échéance' },
+        },
+        required: ['date', 'created', 'onTime', 'late'],
+      },
       Error: {
         type: 'object',
         properties: {
@@ -369,6 +379,23 @@ export const openApiDocument = {
         description:
           'Admin : tous les tickets, plus la charge de l’équipe (`team`). Agent : uniquement ceux qui lui sont assignés.',
         responses: { 200: response('Indicateurs', 'DashboardStats'), ...errors(401) },
+      },
+    },
+    '/dashboard/chart': {
+      get: {
+        tags: ['Dashboard'],
+        summary: 'Tickets créés et résolus par jour',
+        description:
+          'Du plus ancien jour à aujourd’hui, jours vides compris. Admin : tous les tickets. Agent : uniquement ceux qui lui sont assignés.',
+        parameters: [
+          {
+            name: 'days',
+            in: 'query',
+            schema: { type: 'integer', enum: [7, 30], default: 7 },
+            description: 'Période en jours',
+          },
+        ],
+        responses: { 200: listResponse('Un élément par jour', 'ChartDay'), ...errors(400, 401) },
       },
     },
     '/tickets': {

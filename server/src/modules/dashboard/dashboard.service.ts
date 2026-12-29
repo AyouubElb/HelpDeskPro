@@ -3,6 +3,7 @@ import { prisma } from '../../lib/prisma.js';
 import type { AuthUser } from '../auth/auth.tokens.js';
 import { getSlaStatus } from '../tickets/sla.js';
 import { ACTIVE_STATUSES } from '../tickets/transitions.js';
+import { countPerDay, DAY_MS } from './chart.js';
 
 const URGENT_LIMIT = 5;
 
@@ -69,4 +70,16 @@ export async function getStats(user: AuthUser) {
     })),
     team,
   };
+}
+
+export async function getChart(user: AuthUser, days: number) {
+  const now = new Date();
+  const since = new Date(now.getTime() - (days + 1) * DAY_MS);
+
+  const tickets = await prisma.ticket.findMany({
+    where: { ...visibleTickets(user), OR: [{ createdAt: { gte: since } }, { resolvedAt: { gte: since } }] },
+    select: { createdAt: true, dueAt: true, resolvedAt: true },
+  });
+
+  return { data: countPerDay(tickets, days, now) };
 }

@@ -1,8 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { staffApi } from '../api/staff.api';
+import type { ChartPeriod } from '../../types';
 
 export const dashboardKeys = {
-  stats: ['dashboard', 'stats'] as const,
+  all: ['dashboard'] as const,
+  stats: () => [...dashboardKeys.all, 'stats'] as const,
+  chart: (days: ChartPeriod) => [...dashboardKeys.all, 'chart', days] as const,
 };
 
 export function useAgents() {
@@ -11,5 +14,13 @@ export function useAgents() {
 }
 
 export function useDashboardStats() {
-  return useQuery({ queryKey: dashboardKeys.stats, queryFn: staffApi.stats });
+  return useQuery({ queryKey: dashboardKeys.stats(), queryFn: staffApi.stats });
+}
+
+export function useDashboardChart(days: ChartPeriod) {
+  return useQuery({
+    queryKey: dashboardKeys.chart(days),
+    queryFn: () => staffApi.chart(days),
+    placeholderData: keepPreviousData,
+  });
 }

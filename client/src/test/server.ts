@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { setupServer } from 'msw/node';
-import type { ApiErrorBody, DashboardStats, TicketPage, User } from '../types';
+import type { ApiErrorBody, ChartDay, DashboardStats, TicketPage, User } from '../types';
 
 // Answers every page needs; a test adds or overrides the rest with server.use().
 export const server = setupServer(
@@ -13,6 +13,7 @@ export const server = setupServer(
   http.get('*/api/dashboard/stats', () =>
     HttpResponse.json<DashboardStats>({ open: 0, inProgress: 0, overdue: 0, urgent: [] }),
   ),
+  http.get('*/api/dashboard/chart', () => HttpResponse.json<{ data: ChartDay[] }>({ data: [] })),
   http.get('*/api/tickets', () =>
     HttpResponse.json<TicketPage>({ data: [], meta: { page: 1, pageSize: 5, total: 0, totalPages: 0 } }),
   ),

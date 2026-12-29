@@ -319,7 +319,8 @@
     font-size: 12.5px;
     cursor: pointer;
   }
-  .pg[aria-current='page'] {
+  .pg[aria-current='page'],
+  .pg[aria-pressed='true'] {
     border-color: var(--color-main);
     background: var(--color-main);
     color: #fff;

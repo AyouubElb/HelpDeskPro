@@ -46,6 +46,19 @@ const longDateFormat = new Intl.DateTimeFormat('fr-FR', {
   year: 'numeric',
 });
 
+const weekdayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+const longDayFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+const dayMonthFormat = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+
+export const formatWeekday = (day: string) => weekdayFormat.format(new Date(day));
+export const formatLongDay = (day: string) => longDayFormat.format(new Date(day));
+export const formatDayMonth = (day: string) => dayMonthFormat.format(new Date(day));
+
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 export const formatDateTime = (iso: string) => `${formatDate(iso)} ${timeFormat.format(new Date(iso))}`;
 export const formatDateAt = (iso: string) => `${formatDate(iso)} à ${timeFormat.format(new Date(iso))}`;

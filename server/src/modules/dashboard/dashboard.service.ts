@@ -10,12 +10,35 @@ const URGENT_LIMIT = 5;
 const visibleTickets = (user: AuthUser): Prisma.TicketWhereInput =>
   user.role === 'admin' ? {} : { assignedToId: user.id };
 
+async function getTeam(now: Date) {
+  const active = { status: { in: ACTIVE_STATUSES } };
+
+  const [unassigned, agents] = await Promise.all([
+    prisma.ticket.count({ where: { ...active, assignedToId: null } }),
+    prisma.user.findMany({
+      where: { role: 'agent' },
+      select: { id: true, name: true, assignedTickets: { where: active, select: { dueAt: true } } },
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+
+  const workload = agents
+    .map(({ assignedTickets, ...agent }) => ({
+      ...agent,
+      active: assignedTickets.length,
+      overdue: assignedTickets.filter((ticket) => ticket.dueAt < now).length,
+    }))
+    .sort((a, b) => b.active - a.active || b.overdue - a.overdue);
+
+  return { unassigned, workload };
+}
+
 export async function getStats(user: AuthUser) {
   const now = new Date();
   const scope = visibleTickets(user);
   const active = { ...scope, status: { in: ACTIVE_STATUSES } };
 
-  const [open, inProgress, overdue, urgent] = await Promise.all([
+  const [open, inProgress, overdue, urgent, team] = await Promise.all([
     prisma.ticket.count({ where: { ...scope, status: 'open' } }),
     prisma.ticket.count({ where: { ...scope, status: 'in_progress' } }),
     prisma.ticket.count({ where: { ...active, dueAt: { lt: now } } }),
@@ -33,6 +56,7 @@ export async function getStats(user: AuthUser) {
       orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
       take: URGENT_LIMIT,
     }),
+    user.role === 'admin' ? getTeam(now) : undefined,
   ]);
 
   return {
@@ -43,5 +67,6 @@ export async function getStats(user: AuthUser) {
       ...ticket,
       slaStatus: getSlaStatus({ ...ticket, resolvedAt }, now),
     })),
+    team,
   };
 }

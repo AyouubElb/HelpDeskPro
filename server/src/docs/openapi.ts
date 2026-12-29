@@ -261,6 +261,23 @@ export const openApiDocument = {
               required: ['id', 'title', 'status', 'priority', 'dueAt', 'slaStatus', 'assignedTo'],
             },
           },
+          team: {
+            type: 'object',
+            description: 'Admin uniquement : absent de la réponse pour un agent',
+            properties: {
+              unassigned: { ...integer, description: 'Tickets open ou in_progress sans agent' },
+              workload: {
+                type: 'array',
+                description: 'Tous les agents, du plus chargé au moins chargé',
+                items: {
+                  type: 'object',
+                  properties: { id: uuid, name: text, active: integer, overdue: integer },
+                  required: ['id', 'name', 'active', 'overdue'],
+                },
+              },
+            },
+            required: ['unassigned', 'workload'],
+          },
         },
         required: ['open', 'inProgress', 'overdue', 'urgent'],
       },
@@ -349,7 +366,8 @@ export const openApiDocument = {
       get: {
         tags: ['Dashboard'],
         summary: 'Indicateurs du tableau de bord',
-        description: 'Admin : tous les tickets. Agent : uniquement ceux qui lui sont assignés.',
+        description:
+          'Admin : tous les tickets, plus la charge de l’équipe (`team`). Agent : uniquement ceux qui lui sont assignés.',
         responses: { 200: response('Indicateurs', 'DashboardStats'), ...errors(401) },
       },
     },

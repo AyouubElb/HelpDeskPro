@@ -123,11 +123,17 @@ export interface ActivityParams {
 
 export type UrgentTicket = Pick<Ticket, 'id' | 'title' | 'status' | 'priority' | 'dueAt' | 'slaStatus' | 'assignedTo'>;
 
+export interface AgentWorkload extends UserRef {
+  active: number;
+  overdue: number;
+}
+
 export interface DashboardStats {
   open: number;
   inProgress: number;
   overdue: number;
   urgent: UrgentTicket[];
+  team?: { unassigned: number; workload: AgentWorkload[] };
 }
 
 export interface ApiErrorBody {

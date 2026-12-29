@@ -7,16 +7,52 @@ import TicketSheet from '../components/TicketSheet';
 import { formatToday } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
 import { useDashboardStats } from '../lib/hooks/useStaff';
+import type { AgentWorkload } from '../types';
 
 function Tile({ label, value, sub, late = false }: { label: string; value: number; sub: ReactNode; late?: boolean }) {
   return (
-    <div className={`card grid gap-[5px] p-3.5 ${late ? 'border-red' : ''}`}>
+    <div className={`card grid content-start gap-[5px] p-3.5 ${late ? 'border-red' : ''}`}>
       <span className="text-[12.5px] text-pencil">{label}</span>
       <b className={`text-2xl leading-tight font-bold tracking-[-0.01em] tabular-nums ${late ? 'text-red' : ''}`}>
         {value}
       </b>
       <span className="text-[12.5px] text-pencil">{sub}</span>
     </div>
+  );
+}
+
+function Workload({ agents }: { agents: AgentWorkload[] }) {
+  return (
+    <section className="card panel">
+      <h2 className="cap">Charge par agent</h2>
+      <p className="hint">Tickets ouverts ou en cours.</p>
+      <div className="overflow-x-auto">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th className="pl-0">Agent</th>
+              <th className="text-right">Actifs</th>
+              <th className="pr-0 text-right">En retard</th>
+            </tr>
+          </thead>
+          <tbody>
+            {agents.map((agent) => (
+              <tr key={agent.id}>
+                <td className="pl-0">
+                  <Link to={`/tickets?assignedTo=${agent.id}`} className="ticket-link">
+                    {agent.name}
+                  </Link>
+                </td>
+                <td className="text-right">{agent.active}</td>
+                <td className={`pr-0 text-right ${agent.overdue > 0 ? 'font-semibold text-red' : ''}`}>
+                  {agent.overdue}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -70,37 +106,45 @@ export default function DashboardPage() {
               sub="Échéance SLA dépassée, pas encore résolus"
               late={stats.data.overdue > 0}
             />
+            {stats.data.team && (
+              <Tile label="Non assignés" value={stats.data.team.unassigned} sub="Tickets actifs sans agent" />
+            )}
           </div>
 
-          <section className="card panel">
-            <h2 className="cap">À traiter en priorité</h2>
-            <p className="hint">
-              {me.role === 'admin' ? 'Les échéances les plus proches de l’équipe.' : 'Vos échéances les plus proches.'}
-            </p>
-            {stats.data.urgent.length === 0 ? (
-              <p className="text-pencil">Aucun ticket à traiter.</p>
-            ) : (
-              <ul className="grid">
-                {stats.data.urgent.map((ticket) => (
-                  <li
-                    key={ticket.id}
-                    className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-[9px] last:border-b-0"
-                  >
-                    <Link to={`/tickets/${ticket.id}`} className="ticket-link">
-                      {ticket.title}
-                    </Link>
-                    <span className="flex flex-wrap items-center gap-3">
-                      {me.role === 'admin' && (
-                        <span className="text-pencil">{ticket.assignedTo?.name ?? 'Non assigné'}</span>
-                      )}
-                      <PriorityLabel priority={ticket.priority} />
-                      <SlaDue ticket={ticket} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <div className={`grid items-start gap-4 ${stats.data.team ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
+            <section className="card panel">
+              <h2 className="cap">À traiter en priorité</h2>
+              <p className="hint">
+                {me.role === 'admin'
+                  ? 'Les échéances les plus proches de l’équipe.'
+                  : 'Vos échéances les plus proches.'}
+              </p>
+              {stats.data.urgent.length === 0 ? (
+                <p className="text-pencil">Aucun ticket à traiter.</p>
+              ) : (
+                <ul className="grid">
+                  {stats.data.urgent.map((ticket) => (
+                    <li
+                      key={ticket.id}
+                      className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-[9px] last:border-b-0"
+                    >
+                      <Link to={`/tickets/${ticket.id}`} className="ticket-link">
+                        {ticket.title}
+                      </Link>
+                      <span className="flex flex-wrap items-center gap-3">
+                        {me.role === 'admin' && (
+                          <span className="text-pencil">{ticket.assignedTo?.name ?? 'Non assigné'}</span>
+                        )}
+                        <PriorityLabel priority={ticket.priority} />
+                        <SlaDue ticket={ticket} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            {stats.data.team && <Workload agents={stats.data.team.workload} />}
+          </div>
         </>
       )}
 

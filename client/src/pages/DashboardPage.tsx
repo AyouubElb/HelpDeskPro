@@ -14,7 +14,7 @@ import Panel from '../components/Panel';
 import { PriorityLabel, SlaDue } from '../components/TicketBadges';
 import TicketsChart from '../components/TicketsChart';
 import TicketSheet from '../components/TicketSheet';
-import { formatToday } from '../lib/format';
+import { formatDateTime, formatToday } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
 import { useDashboardStats } from '../lib/hooks/useStaff';
 import type { AgentWorkload } from '../types';
@@ -155,11 +155,12 @@ export default function DashboardPage() {
               {stats.data.urgent.length === 0 ? (
                 <p className="text-pencil">Aucun ticket à traiter.</p>
               ) : (
-                <ul className="grid">
+                <ul className="-mx-3.5 grid">
                   {stats.data.urgent.map((ticket) => (
                     <li
                       key={ticket.id}
-                      className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-[9px] last:border-b-0"
+                      className={`row-link flex flex-wrap items-center justify-between gap-3 border-b border-line px-3.5 py-[9px] last:border-b-0 hover:bg-tint ${ticket.slaStatus === 'overdue' ? 'row-late' : ''}`}
+                      title={`Échéance : ${formatDateTime(ticket.dueAt)}`}
                     >
                       <Link to={`/tickets/${ticket.id}`} className="ticket-link">
                         {ticket.title}

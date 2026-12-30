@@ -18,6 +18,20 @@ export const PlusIcon = (props: IconProps) => (
   />
 );
 
+export const CaretLeftIcon = (props: IconProps) => (
+  <Icon
+    path="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"
+    {...props}
+  />
+);
+
+export const CaretRightIcon = (props: IconProps) => (
+  <Icon
+    path="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"
+    {...props}
+  />
+);
+
 export const SearchIcon = (props: IconProps) => (
   <Icon
     path="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"

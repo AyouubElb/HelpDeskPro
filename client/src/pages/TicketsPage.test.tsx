@@ -55,6 +55,31 @@ describe('TicketsPage', () => {
   });
 });
 
+describe('a page number that is too high', () => {
+  it('says so, and goes back to the first page with the same filters', async () => {
+    const user = userEvent.setup();
+    const asked: string[] = [];
+    server.use(
+      http.get('*/api/tickets', ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        const page = Number(query.get('page'));
+        asked.push(`${query.get('status')} ${page}`);
+        return HttpResponse.json<TicketPage>({
+          data: page === 1 ? [makeTicket({ title: 'Imprimante en panne' })] : [],
+          meta: { page, pageSize: 8, total: 1, totalPages: 1 },
+        });
+      }),
+    );
+    renderPage('/tickets?page=99&status=open', { user: makeUser() });
+
+    expect(await screen.findByRole('heading', { name: 'Cette page n’existe pas' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Voir la première page' }));
+
+    expect(await screen.findByRole('link', { name: 'Imprimante en panne' })).toBeInTheDocument();
+    expect(asked).toEqual(['open 99', 'open 1']);
+  });
+});
+
 describe('the category filter', () => {
   /** Serves one network ticket and records the category each request asks for. */
   function serveNetworkTicket() {
@@ -76,7 +101,7 @@ describe('the category filter', () => {
     const asked = serveNetworkTicket();
     renderPage('/tickets', { user: makeUser() });
 
-    expect(await screen.findByRole('cell', { name: 'Réseau' })).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: /Réseau · créé le/ })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Catégorie'), 'Réseau');
 
     await waitFor(() => expect(asked).toEqual([null, 'network']));
@@ -89,7 +114,7 @@ describe('the category filter', () => {
     const asked = serveNetworkTicket();
     renderPage(`/tickets?category=${inLink}`, { user: makeUser() });
 
-    expect(await screen.findByRole('cell', { name: 'Réseau' })).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: /Réseau · créé le/ })).toBeInTheDocument();
     expect(screen.getByLabelText('Catégorie')).toHaveValue(selected);
     expect(asked).toEqual([sent]);
   });

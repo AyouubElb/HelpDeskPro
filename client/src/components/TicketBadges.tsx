@@ -1,4 +1,4 @@
-import { PRIORITY_LABELS, SLA_LABELS, STATUS_LABELS, formatDateTime } from '../lib/format';
+import { PRIORITY_LABELS, SLA_LABELS, STATUS_LABELS, formatDateTime, formatDuration } from '../lib/format';
 import type { SlaStatus, Ticket, TicketPriority, TicketStatus } from '../types';
 
 export function StatusStamp({ status }: { status: TicketStatus }) {
@@ -43,16 +43,22 @@ export function SlaState({ status }: { status: SlaStatus }) {
   return <span>{SLA_LABELS.on_track}</span>;
 }
 
-/** The list's SLA cell: the due date while the ticket is active, the outcome once it is done. */
+/** The list's SLA cell: the time left or late while the ticket is active, the outcome once it is done. */
 export function SlaDue({ ticket }: { ticket: Pick<Ticket, 'dueAt' | 'slaStatus'> }) {
-  if (ticket.slaStatus === 'on_track') return <>{formatDateTime(ticket.dueAt)}</>;
-  if (ticket.slaStatus === 'overdue') {
+  const { dueAt, slaStatus } = ticket;
+  if (slaStatus === 'met' || slaStatus === 'breached') return <SlaState status={slaStatus} />;
+
+  if (slaStatus === 'overdue') {
     return (
-      <span className="inline-flex items-center gap-2">
-        {formatDateTime(ticket.dueAt)}
-        <LateStamp />
+      <span className="whitespace-nowrap">
+        <LateStamp /> de {formatDuration(dueAt)}
       </span>
     );
   }
-  return <SlaState status={ticket.slaStatus} />;
+  return (
+    <span className="whitespace-nowrap">
+      Dans {formatDuration(dueAt)}
+      <span className="block text-xs text-pencil">{formatDateTime(dueAt)}</span>
+    </span>
+  );
 }

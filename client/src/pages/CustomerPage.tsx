@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import ConfirmDelete from '../components/ConfirmDelete';
 import CustomerForm from '../components/CustomerForm';
 import { AddressBookIcon } from '../components/Icons';
-import { BrokenState, EmptyState, PageHead, SkeletonRows } from '../components/PageStates';
+import { BrokenState, EmptyState, MissingPage, PageHead, SkeletonRows } from '../components/PageStates';
 import Pagination from '../components/Pagination';
 import Panel from '../components/Panel';
 import TicketsTable from '../components/TicketsTable';
@@ -113,9 +113,13 @@ export default function CustomerPage() {
       <h2 className="cap">Tickets</h2>
       {!data && tickets.isPending && <SkeletonRows />}
       {!data && tickets.isError && <BrokenState error={tickets.error} onRetry={() => tickets.refetch()} />}
-      {data && data.data.length === 0 && (
-        <EmptyState title="Aucun ticket pour ce client" text="Ses tickets apparaîtront ici." />
-      )}
+      {data &&
+        data.data.length === 0 &&
+        (data.meta.total > 0 ? (
+          <MissingPage onFirstPage={() => updateParams({ page: undefined })} />
+        ) : (
+          <EmptyState title="Aucun ticket pour ce client" text="Ses tickets apparaîtront ici." />
+        ))}
       {data && data.data.length > 0 && (
         <>
           <TicketsTable tickets={data.data} refreshing={tickets.isPlaceholderData} />

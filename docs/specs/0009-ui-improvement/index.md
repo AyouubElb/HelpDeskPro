@@ -178,9 +178,9 @@ Tracer Bullet: each slice is a complete visible improvement, on every page it to
 2. [x] `Panel`, `Initials` and the icons, then every card, tile, dialog header and the side menu, satisfies **AC-2**, **AC-3**.
 
 **Slice 2: tables and pagination**
-3. [ ] `formatDuration` and the new deadline display, satisfies **AC-6**.
-4. [ ] The ticket table, the client table and "À traiter en priorité": columns, late mark, row click, satisfies **AC-4**, **AC-5**, **AC-7**, **AC-8**.
-5. [ ] `pageItems`, the new `Pagination` and the page too high message, satisfies **AC-9**, **AC-10**.
+3. [x] `formatDuration` and the new deadline display, satisfies **AC-6**.
+4. [x] The ticket table, the client table and "À traiter en priorité": columns, late mark, row click, satisfies **AC-4**, **AC-5**, **AC-7**, **AC-8**.
+5. [x] `pageItems`, the new `Pagination` and the page too high message, satisfies **AC-9**, **AC-10**.
 
 **Slice 3: phone**
 6. [ ] Top line, bottom menu and page margins, satisfies **AC-11**, **AC-14**.

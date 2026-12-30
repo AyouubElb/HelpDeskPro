@@ -63,6 +63,17 @@ export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 export const formatDateTime = (iso: string) => `${formatDate(iso)} ${timeFormat.format(new Date(iso))}`;
 export const formatDateAt = (iso: string) => `${formatDate(iso)} à ${timeFormat.format(new Date(iso))}`;
 
+/** The time between now and a date, in either direction, rounded down: "1 j 4 h", "11 h", "35 min". */
+export function formatDuration(iso: string): string {
+  const minutes = Math.floor(Math.abs(Date.parse(iso) - Date.now()) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+
+  if (days > 0) return hours % 24 > 0 ? `${days} j ${hours % 24} h` : `${days} j`;
+  if (hours > 0) return `${hours} h`;
+  return `${Math.max(minutes, 1)} min`;
+}
+
 export function formatToday(): string {
   const today = longDateFormat.format(new Date());
   return today.charAt(0).toUpperCase() + today.slice(1);

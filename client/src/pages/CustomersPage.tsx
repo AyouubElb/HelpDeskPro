@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import CustomerForm from '../components/CustomerForm';
 import { PlusIcon } from '../components/Icons';
-import { BrokenState, EmptyState, PageHead, SkeletonRows } from '../components/PageStates';
+import { BrokenState, EmptyState, MissingPage, PageHead, SkeletonRows } from '../components/PageStates';
 import Pagination from '../components/Pagination';
 import SearchBox from '../components/SearchBox';
 import { useCustomers } from '../lib/hooks/useCustomers';
@@ -38,7 +38,9 @@ export default function CustomersPage() {
       {!data && customers.isError && <BrokenState error={customers.error} onRetry={() => customers.refetch()} />}
       {data &&
         data.data.length === 0 &&
-        (urlSearch ? (
+        (data.meta.total > 0 ? (
+          <MissingPage onFirstPage={() => updateParams({ page: undefined })} />
+        ) : urlSearch ? (
           <EmptyState
             title={`Aucun client ne correspond à « ${urlSearch} »`}
             text="Essayez un autre nom, email, téléphone ou une autre entreprise."
@@ -58,7 +60,6 @@ export default function CustomersPage() {
               <thead>
                 <tr>
                   <th>Nom</th>
-                  <th>Entreprise</th>
                   <th>Email</th>
                   <th>Téléphone</th>
                   <th>Tickets</th>
@@ -66,13 +67,13 @@ export default function CustomersPage() {
               </thead>
               <tbody>
                 {data.data.map((customer) => (
-                  <tr key={customer.id}>
+                  <tr key={customer.id} className="row-link">
                     <td className="min-w-[180px] whitespace-normal">
                       <Link to={`/customers/${customer.id}`} className="ticket-link">
                         {customer.name}
                       </Link>
+                      {customer.company && <span className="block text-xs text-pencil">{customer.company.name}</span>}
                     </td>
-                    <td className={customer.company ? '' : 'text-pencil'}>{customer.company?.name ?? '—'}</td>
                     <td className={customer.email ? '' : 'text-pencil'}>{customer.email ?? '—'}</td>
                     <td className={customer.phone ? '' : 'text-pencil'}>{customer.phone ?? '—'}</td>
                     <td className="tabular-nums">{customer.ticketCount}</td>

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
+import { formatDateTime } from '../lib/format';
 import { makeTicket, makeUser } from '../test/fixtures';
 import { renderPage } from '../test/render';
 import { server } from '../test/server';
@@ -89,14 +90,17 @@ describe('the numbers', () => {
 });
 
 describe('the urgent tickets', () => {
+  const HOUR = 3_600_000;
+  const hoursFromNow = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
+
   const late = makeTicket({
     title: 'Imprimante en panne',
     priority: 'high',
     slaStatus: 'overdue',
-    dueAt: '2026-12-02T12:00:00.000Z',
+    dueAt: hoursFromNow(-28.5),
     assignedTo: { id: 'youssef', name: 'Youssef' },
   });
-  const unassigned = makeTicket({ title: 'Accès refusé', dueAt: '2026-12-05T12:00:00.000Z' });
+  const unassigned = makeTicket({ title: 'Accès refusé', dueAt: hoursFromNow(32.5) });
 
   const rowOf = (title: string) =>
     screen.getAllByRole('listitem').find((item) => within(item).queryByRole('link', { name: title }));
@@ -107,8 +111,10 @@ describe('the urgent tickets', () => {
 
     const link = await screen.findByRole('link', { name: 'Imprimante en panne' });
     expect(link).toHaveAttribute('href', `/tickets/${late.id}`);
-    expect(rowOf('Imprimante en panne')).toHaveTextContent(/Youssef.*Haute.*02\/12\/2026.*En retard/);
-    expect(rowOf('Accès refusé')).toHaveTextContent(/Non assigné.*Moyenne.*05\/12\/2026/);
+    expect(rowOf('Imprimante en panne')).toHaveTextContent(/Youssef.*Haute.*En retard de 1 j 4 h/);
+    expect(rowOf('Imprimante en panne')).toHaveAttribute('title', `Échéance : ${formatDateTime(late.dueAt)}`);
+    expect(rowOf('Accès refusé')).toHaveTextContent(/Non assigné.*Moyenne.*Dans 1 j 8 h/);
+    expect(rowOf('Accès refusé')).toHaveTextContent(formatDateTime(unassigned.dueAt));
     expect(rowOf('Accès refusé')).not.toHaveTextContent('En retard');
   });
 

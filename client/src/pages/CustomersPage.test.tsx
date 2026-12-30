@@ -46,8 +46,8 @@ describe('CustomersPage', () => {
     renderPage('/customers', { user: makeUser() });
 
     const karim = await screen.findByRole('row', { name: /Karim Alami/ });
-    expect(cells(karim)).toEqual(['Karim Alami', 'Atlas Logistique', 'karim@atlas.example', '0612345678', '3']);
-    expect(cells(screen.getByRole('row', { name: /Omar Idrissi/ }))).toEqual(['Omar Idrissi', '—', '—', '—', '0']);
+    expect(cells(karim)).toEqual(['Karim AlamiAtlas Logistique', 'karim@atlas.example', '0612345678', '3']);
+    expect(cells(screen.getByRole('row', { name: /Omar Idrissi/ }))).toEqual(['Omar Idrissi', '—', '—', '0']);
   });
 
   it('asks for the search and the page found in the URL', async () => {

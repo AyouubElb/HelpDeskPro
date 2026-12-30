@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PlusIcon } from '../components/Icons';
-import { BrokenState, EmptyState, PageHead, SkeletonRows } from '../components/PageStates';
+import { BrokenState, EmptyState, MissingPage, PageHead, SkeletonRows } from '../components/PageStates';
 import Pagination from '../components/Pagination';
 import SearchBox from '../components/SearchBox';
 import TicketSheet from '../components/TicketSheet';
@@ -124,7 +124,9 @@ export default function TicketsPage() {
       {!data && tickets.isError && <BrokenState error={tickets.error} onRetry={() => tickets.refetch()} />}
       {data &&
         data.data.length === 0 &&
-        (filtered ? (
+        (data.meta.total > 0 ? (
+          <MissingPage onFirstPage={() => updateParams({ page: undefined })} />
+        ) : filtered ? (
           <EmptyState
             title="Aucun ticket ne correspond"
             text="Changez les filtres ou la recherche."

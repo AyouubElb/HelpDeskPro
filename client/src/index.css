@@ -351,8 +351,24 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* The link covers its whole row, so a click anywhere follows it */
+  .row-link {
+    position: relative;
+  }
+  .row-link .ticket-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row-late td:first-child,
+  li.row-late {
+    box-shadow: inset 3px 0 0 var(--color-red);
+  }
 
   .pg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: 30px;
     padding: 5px 9px;
     border: 1.5px solid var(--color-line);
@@ -364,9 +380,14 @@
   }
   .pg[aria-current='page'],
   .pg[aria-pressed='true'] {
-    border-color: var(--color-main);
-    background: var(--color-main);
-    color: #fff;
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-ink);
+    font-weight: 700;
+  }
+  .pg:disabled {
+    background: var(--color-muted);
+    color: var(--color-pencil);
+    cursor: not-allowed;
   }
 
   /* Create and edit: a native <dialog> pinned to the right edge */

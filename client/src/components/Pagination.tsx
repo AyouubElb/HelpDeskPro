@@ -1,4 +1,6 @@
+import { CaretLeftIcon, CaretRightIcon } from './Icons';
 import { plural } from '../lib/format';
+import { pageItems } from '../lib/pagination';
 import type { PageMeta } from '../types';
 
 interface PaginationProps {
@@ -22,28 +24,42 @@ export default function Pagination({ meta, shown, page, unit, onPageChange }: Pa
       </span>
       {meta.totalPages > 1 && (
         <nav aria-label="Pages" className="flex flex-wrap gap-1">
-          {page > 1 && (
-            <button type="button" className="pg" onClick={() => onPageChange(page - 1)}>
-              Précédent
-            </button>
+          <button
+            type="button"
+            className="pg"
+            aria-label="Page précédente"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+          >
+            <CaretLeftIcon />
+          </button>
+          {pageItems(page, meta.totalPages).map((item, index) =>
+            item === '…' ? (
+              <span key={`gap-${index}`} className="grid min-w-[30px] place-items-center">
+                …
+              </span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                className="pg"
+                aria-label={`Page ${item}`}
+                aria-current={item === page ? 'page' : undefined}
+                onClick={() => onPageChange(item)}
+              >
+                {item}
+              </button>
+            ),
           )}
-          {Array.from({ length: meta.totalPages }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              type="button"
-              className="pg"
-              aria-label={`Page ${n}`}
-              aria-current={n === page ? 'page' : undefined}
-              onClick={() => onPageChange(n)}
-            >
-              {n}
-            </button>
-          ))}
-          {page < meta.totalPages && (
-            <button type="button" className="pg" onClick={() => onPageChange(page + 1)}>
-              Suivant
-            </button>
-          )}
+          <button
+            type="button"
+            className="pg"
+            aria-label="Page suivante"
+            disabled={page >= meta.totalPages}
+            onClick={() => onPageChange(page + 1)}
+          >
+            <CaretRightIcon />
+          </button>
         </nav>
       )}
     </div>

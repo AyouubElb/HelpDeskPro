@@ -1,7 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { PlusIcon } from '../components/Icons';
+import {
+  CircleDashedIcon,
+  ClockCountdownIcon,
+  PencilLineIcon,
+  PlusIcon,
+  UserMinusIcon,
+  UsersThreeIcon,
+  WarningIcon,
+} from '../components/Icons';
 import { BrokenState, PageHead, SkeletonRows } from '../components/PageStates';
+import Panel from '../components/Panel';
 import { PriorityLabel, SlaDue } from '../components/TicketBadges';
 import TicketsChart from '../components/TicketsChart';
 import TicketSheet from '../components/TicketSheet';
@@ -10,22 +19,36 @@ import { useCurrentUser } from '../lib/hooks/useAuth';
 import { useDashboardStats } from '../lib/hooks/useStaff';
 import type { AgentWorkload } from '../types';
 
-function Tile({ label, value, sub, late = false }: { label: string; value: number; sub: ReactNode; late?: boolean }) {
+interface TileProps {
+  label: string;
+  icon: ReactNode;
+  value: number;
+  sub: ReactNode;
+  late?: boolean;
+}
+
+function Tile({ label, icon, value, sub, late = false }: TileProps) {
   return (
-    <div className={`card grid content-start gap-[5px] p-3.5 ${late ? 'border-red' : ''}`}>
-      <span className="text-[12.5px] text-pencil">{label}</span>
-      <b className={`text-2xl leading-tight font-bold tracking-[-0.01em] tabular-nums ${late ? 'text-red' : ''}`}>
-        {value}
-      </b>
-      <span className="text-[12.5px] text-pencil">{sub}</span>
+    <div className={`card ${late ? 'border-red' : ''}`}>
+      <div className={`panel-head ${late ? 'border-red' : ''}`}>
+        <span className="cap">
+          {icon}
+          {label}
+        </span>
+      </div>
+      <div className="panel-body gap-[5px]">
+        <b className={`text-2xl leading-tight font-bold tracking-[-0.01em] tabular-nums ${late ? 'text-red' : ''}`}>
+          {value}
+        </b>
+        <span className="text-[12.5px] text-pencil">{sub}</span>
+      </div>
     </div>
   );
 }
 
 function Workload({ agents }: { agents: AgentWorkload[] }) {
   return (
-    <section className="card panel">
-      <h2 className="cap">Charge par agent</h2>
+    <Panel title="Charge par agent" icon={<UsersThreeIcon />}>
       <p className="hint">Tickets ouverts ou en cours.</p>
       <div className="overflow-x-auto">
         <table className="tbl">
@@ -53,7 +76,7 @@ function Workload({ agents }: { agents: AgentWorkload[] }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   );
 }
 
@@ -85,6 +108,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3">
             <Tile
               label="Ouverts"
+              icon={<CircleDashedIcon />}
               value={stats.data.open}
               sub={
                 <Link to={`/tickets?status=open${mine}`} className={tileLink}>
@@ -94,6 +118,7 @@ export default function DashboardPage() {
             />
             <Tile
               label="En cours"
+              icon={<PencilLineIcon />}
               value={stats.data.inProgress}
               sub={
                 <Link to={`/tickets?status=in_progress${mine}`} className={tileLink}>
@@ -103,20 +128,25 @@ export default function DashboardPage() {
             />
             <Tile
               label="En retard"
+              icon={<WarningIcon />}
               value={stats.data.overdue}
               sub="Échéance SLA dépassée, pas encore résolus"
               late={stats.data.overdue > 0}
             />
             {stats.data.team && (
-              <Tile label="Non assignés" value={stats.data.team.unassigned} sub="Tickets actifs sans agent" />
+              <Tile
+                label="Non assignés"
+                icon={<UserMinusIcon />}
+                value={stats.data.team.unassigned}
+                sub="Tickets actifs sans agent"
+              />
             )}
           </div>
 
           <div
             className={`grid items-start gap-4 ${stats.data.team ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : 'lg:grid-cols-2'}`}
           >
-            <section className="card panel">
-              <h2 className="cap">À traiter en priorité</h2>
+            <Panel title="À traiter en priorité" icon={<ClockCountdownIcon />}>
               <p className="hint">
                 {me.role === 'admin'
                   ? 'Les échéances les plus proches de l’équipe.'
@@ -145,7 +175,7 @@ export default function DashboardPage() {
                   ))}
                 </ul>
               )}
-            </section>
+            </Panel>
             {stats.data.team && <Workload agents={stats.data.team.workload} />}
             <div className={`min-w-0 ${stats.data.team ? 'lg:col-span-full' : ''}`}>
               <TicketsChart />

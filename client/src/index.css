@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* The "Registre" design: docs/DESIGN-SYSTEM.html */
+/* The "Registre" design tokens */
 @theme {
   --font-sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', monospace;
@@ -12,10 +12,10 @@
   --color-line: #e1e3ea;
   --color-field: #8f92a6;
   --color-muted: #edeef2;
-  --color-main: #6050dc;
-  --color-main-hover: #4f40c4;
-  --color-tint: #eeebfd;
-  --color-main-text: #3f35b5;
+  --color-main: #2b4fc2;
+  --color-main-hover: #1f3d9e;
+  --color-tint: #e8edfb;
+  --color-main-text: #2341a0;
   --color-green: #13703f;
   --color-red: #b42318;
 
@@ -29,7 +29,7 @@
   background-color: var(--color-paper);
   background-image:
     linear-gradient(90deg, transparent 29px, rgb(198 52 52 / 0.45) 29px, rgb(198 52 52 / 0.45) 30px, transparent 30px),
-    repeating-linear-gradient(180deg, transparent 0 23px, rgb(96 80 220 / 0.09) 23px 24px);
+    repeating-linear-gradient(180deg, transparent 0 23px, rgb(43 79 194 / 0.1) 23px 24px);
 }
 
 @layer base {
@@ -85,11 +85,40 @@
     border-radius: 4px;
     background: var(--color-card);
   }
-  .panel {
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px 9px;
+    border-bottom: 1.5px solid var(--color-main);
+  }
+  .panel-head .cap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .panel-head .cap svg {
+    color: var(--color-pencil);
+  }
+  .panel-tabs {
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 4px 4px 0;
+  }
+  .panel-tabs .tab[aria-selected='true'] {
+    border-radius: 4px 4px 0 0;
+    background: var(--color-tint);
+  }
+  .panel-body {
     display: grid;
     gap: 10px;
-    padding: 14px;
+    padding: 12px 14px 14px;
     font-size: 13px;
+  }
+  .panel-row + .panel-row {
+    border-top: 1px solid color-mix(in srgb, var(--color-main) 14%, transparent);
   }
   .cap {
     font-family: var(--font-mono);
@@ -244,6 +273,20 @@
   .stamp-late {
     color: var(--color-red);
   }
+  .initials {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--color-field);
+    border-radius: 4px;
+    background: var(--color-card);
+    color: var(--color-pencil);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+  }
   .role-tag {
     padding: 0 5px;
     border: 1px solid var(--color-line);
@@ -296,7 +339,7 @@
     border-bottom: 0;
   }
   .tbl tbody tr:hover td {
-    background: #f7f7fb;
+    background: var(--color-tint);
   }
   .ticket-link {
     color: var(--color-ink);

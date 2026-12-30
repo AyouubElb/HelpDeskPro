@@ -38,10 +38,13 @@ export default function ConfirmDelete({
       aria-describedby="confirm-text"
       className="dialog"
     >
-      <h2 id="confirm-title" className="px-5 pt-[18px] font-mono text-base leading-snug font-semibold">
+      <h2
+        id="confirm-title"
+        className="border-b-[1.5px] border-main px-5 py-4 font-mono text-base leading-snug font-semibold"
+      >
         {title}
       </h2>
-      <p id="confirm-text" className="px-5 pt-3 text-[13.5px]">
+      <p id="confirm-text" className="px-5 pt-4 text-[13.5px]">
         {text}
       </p>
       {error !== null && (

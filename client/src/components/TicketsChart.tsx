@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { ChartBarIcon } from './Icons';
+import Panel from './Panel';
 import { getErrorMessage } from '../lib/api/client';
 import { formatDayMonth, formatLongDay, formatWeekday } from '../lib/format';
 import { useCurrentUser } from '../lib/hooks/useAuth';
@@ -127,12 +129,10 @@ export default function TicketsChart() {
   const isEmpty = chart.data?.every((day) => day.created + day.onTime + day.late === 0);
 
   return (
-    <section className="card panel">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid gap-2.5">
-          <h2 className="cap">Tickets créés et résolus</h2>
-          <p className="hint">{me.role === 'admin' ? 'Tous les tickets, par jour.' : 'Vos tickets, par jour.'}</p>
-        </div>
+    <Panel
+      title="Tickets créés et résolus"
+      icon={<ChartBarIcon />}
+      aside={
         <div role="group" aria-label="Période" className="flex gap-1">
           {PERIODS.map((days) => (
             <button
@@ -146,7 +146,9 @@ export default function TicketsChart() {
             </button>
           ))}
         </div>
-      </div>
+      }
+    >
+      <p className="hint">{me.role === 'admin' ? 'Tous les tickets, par jour.' : 'Vos tickets, par jour.'}</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {LEGEND.map(({ key, label, color }) => (
           <li key={key} className="flex items-center gap-1.5">
@@ -171,6 +173,6 @@ export default function TicketsChart() {
           <Numbers days={chart.data} />
         </>
       )}
-    </section>
+    </Panel>
   );
 }

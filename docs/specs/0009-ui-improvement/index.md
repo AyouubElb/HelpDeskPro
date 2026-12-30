@@ -174,8 +174,8 @@ The current page has an ink border and the ink shadow. The period buttons of the
 Tracer Bullet: each slice is a complete visible improvement, on every page it touches, with `npm run check` green and one commit.
 
 **Slice 1: blue ink and index cards**
-1. [ ] Color tokens, paper lines and row hover. Correct the comment at the top of `index.css`, which points to the deleted HTML file, satisfies **AC-1**, **AC-20**.
-2. [ ] `Panel`, `Initials` and the icons, then every card, tile, dialog header and the side menu, satisfies **AC-2**, **AC-3**.
+1. [x] Color tokens, paper lines and row hover. Correct the comment at the top of `index.css`, which points to the deleted HTML file, satisfies **AC-1**, **AC-20**.
+2. [x] `Panel`, `Initials` and the icons, then every card, tile, dialog header and the side menu, satisfies **AC-2**, **AC-3**.
 
 **Slice 2: tables and pagination**
 3. [ ] `formatDuration` and the new deadline display, satisfies **AC-6**.

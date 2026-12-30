@@ -2,9 +2,11 @@ import { NavLink, Outlet } from 'react-router';
 import { ROLE_LABELS } from '../lib/format';
 import { useCurrentUser, useLogout } from '../lib/hooks/useAuth';
 import { PageBoundary } from './ErrorBoundaries';
+import { GaugeIcon, TicketIcon, UsersIcon } from './Icons';
+import Initials from './Initials';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded px-2 py-1.5 ${isActive ? 'bg-tint font-semibold text-main-text' : 'text-ink hover:bg-paper'}`;
+  `flex items-center gap-2.5 rounded px-2 py-1.5 ${isActive ? 'bg-tint font-semibold text-main-text' : 'text-ink hover:bg-paper'}`;
 
 // The side menu on a computer; on a phone it sits above the page.
 export default function AppLayout() {
@@ -20,18 +22,26 @@ export default function AppLayout() {
         </div>
         <nav aria-label="Menu" className="flex gap-0.5 md:flex-col">
           <NavLink to="/" end className={navLinkClass}>
+            <GaugeIcon size={17} />
             Tableau de bord
           </NavLink>
           <NavLink to="/tickets" className={navLinkClass}>
+            <TicketIcon size={17} />
             Tickets
           </NavLink>
           <NavLink to="/customers" className={navLinkClass}>
+            <UsersIcon size={17} />
             Clients
           </NavLink>
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-x-3 md:mt-auto md:ml-0 md:flex-col md:items-start md:gap-0.5 md:border-t md:border-line md:px-2 md:pt-2.5">
-          <b className="text-[13px]">{user.name}</b>
-          <span className="text-xs text-pencil">{ROLE_LABELS[user.role]}</span>
+          <div className="flex items-center gap-2">
+            <Initials name={user.name} />
+            <div className="flex flex-col">
+              <b className="text-[13px]">{user.name}</b>
+              <span className="text-xs text-pencil">{ROLE_LABELS[user.role]}</span>
+            </div>
+          </div>
           <button
             type="button"
             className="btn-link mt-1 font-semibold"

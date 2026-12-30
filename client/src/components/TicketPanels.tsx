@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { FlagIcon, TimerIcon, UserIcon, UserPlusIcon } from './Icons';
+import Panel from './Panel';
 import { PriorityLabel, SlaState, StatusStamp } from './TicketBadges';
 import { getErrorMessage } from '../lib/api/client';
 import { formatDateTime, phoneHref } from '../lib/format';
@@ -11,7 +13,7 @@ import type { Requester, Ticket, TicketStatus } from '../types';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <div className="panel-row flex flex-wrap items-center justify-between gap-2.5 py-1.5">
       <span className="text-pencil">{label}</span>
       {children}
     </div>
@@ -31,8 +33,7 @@ export function StatusPanel({ ticket }: { ticket: Ticket }) {
   const blocked = statusBlockedReason(user, ticket);
 
   return (
-    <section className="card panel">
-      <h2 className="cap">Statut</h2>
+    <Panel title="Statut" icon={<FlagIcon />}>
       <Row label="Actuel">
         <StatusStamp status={ticket.status} />
       </Row>
@@ -55,37 +56,38 @@ export function StatusPanel({ ticket }: { ticket: Ticket }) {
           {getErrorMessage(change.error)}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }
 
 export function RequesterPanel({ requester }: { requester: Requester }) {
   return (
-    <section className="card panel">
-      <h2 className="cap">Demandeur</h2>
-      <Row label="Nom">
-        <Link to={`/customers/${requester.id}`} className="font-semibold">
-          {requester.name}
-        </Link>
-      </Row>
-      {requester.company && (
-        <Row label="Entreprise">
-          <b>{requester.company.name}</b>
+    <Panel title="Demandeur" icon={<UserIcon />}>
+      <div>
+        <Row label="Nom">
+          <Link to={`/customers/${requester.id}`} className="font-semibold">
+            {requester.name}
+          </Link>
         </Row>
-      )}
-      {requester.email && (
-        <Row label="Email">
-          <a href={`mailto:${requester.email}`} className="break-all">
-            {requester.email}
-          </a>
-        </Row>
-      )}
-      {requester.phone && (
-        <Row label="Téléphone">
-          <a href={phoneHref(requester.phone)}>{requester.phone}</a>
-        </Row>
-      )}
-    </section>
+        {requester.company && (
+          <Row label="Entreprise">
+            <b>{requester.company.name}</b>
+          </Row>
+        )}
+        {requester.email && (
+          <Row label="Email">
+            <a href={`mailto:${requester.email}`} className="break-all">
+              {requester.email}
+            </a>
+          </Row>
+        )}
+        {requester.phone && (
+          <Row label="Téléphone">
+            <a href={phoneHref(requester.phone)}>{requester.phone}</a>
+          </Row>
+        )}
+      </div>
+    </Panel>
   );
 }
 
@@ -98,8 +100,7 @@ export function AssignPanel({ ticket }: { ticket: Ticket }) {
   }
 
   return (
-    <section className="card panel">
-      <h2 className="cap">Assignation</h2>
+    <Panel title="Assignation" icon={<UserPlusIcon />}>
       <Row label="Agent">
         {ticket.assignedTo ? <b>{ticket.assignedTo.name}</b> : <span className="text-pencil">Non assigné</span>}
       </Row>
@@ -110,7 +111,7 @@ export function AssignPanel({ ticket }: { ticket: Ticket }) {
             : 'Rouvrez le ticket pour changer d’agent.'}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -120,8 +121,7 @@ function AssignForm({ ticket }: { ticket: Ticket }) {
   const [agentId, setAgentId] = useState(ticket.assignedTo?.id ?? '');
 
   return (
-    <section className="card panel">
-      <h2 className="cap">Assignation</h2>
+    <Panel title="Assignation" icon={<UserPlusIcon />}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="agent" className="label">
           Agent
@@ -165,7 +165,7 @@ function AssignForm({ ticket }: { ticket: Ticket }) {
           {getErrorMessage(assign.error)}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -174,28 +174,29 @@ export function SlaPanel({ ticket }: { ticket: Ticket }) {
   const hours = Math.round((Date.parse(ticket.dueAt) - Date.parse(ticket.createdAt)) / 3_600_000);
 
   return (
-    <section className="card panel tabular-nums">
-      <h2 className="cap">Suivi SLA</h2>
-      <Row label="Priorité">
-        <PriorityLabel priority={ticket.priority} />
-      </Row>
-      <Row label="Délai">
-        <b>{hours} h</b>
-      </Row>
-      <Row label="Échéance">
-        <b>{formatDateTime(ticket.dueAt)}</b>
-      </Row>
-      <Row label="État">
-        <SlaState status={ticket.slaStatus} />
-      </Row>
-      {ticket.resolvedAt && (
-        <Row label="Résolu le">
-          <span>{formatDateTime(ticket.resolvedAt)}</span>
+    <Panel title="Suivi SLA" icon={<TimerIcon />}>
+      <div className="tabular-nums">
+        <Row label="Priorité">
+          <PriorityLabel priority={ticket.priority} />
         </Row>
-      )}
-      <Row label="Modifié le">
-        <span>{formatDateTime(ticket.updatedAt)}</span>
-      </Row>
-    </section>
+        <Row label="Délai">
+          <b>{hours} h</b>
+        </Row>
+        <Row label="Échéance">
+          <b>{formatDateTime(ticket.dueAt)}</b>
+        </Row>
+        <Row label="État">
+          <SlaState status={ticket.slaStatus} />
+        </Row>
+        {ticket.resolvedAt && (
+          <Row label="Résolu le">
+            <span>{formatDateTime(ticket.resolvedAt)}</span>
+          </Row>
+        )}
+        <Row label="Modifié le">
+          <span>{formatDateTime(ticket.updatedAt)}</span>
+        </Row>
+      </div>
+    </Panel>
   );
 }

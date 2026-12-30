@@ -2,8 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import ConfirmDelete from '../components/ConfirmDelete';
 import CustomerForm from '../components/CustomerForm';
+import { AddressBookIcon } from '../components/Icons';
 import { BrokenState, EmptyState, PageHead, SkeletonRows } from '../components/PageStates';
 import Pagination from '../components/Pagination';
+import Panel from '../components/Panel';
 import TicketsTable from '../components/TicketsTable';
 import { isNotFound } from '../lib/api/client';
 import { phoneHref } from '../lib/format';
@@ -17,8 +19,8 @@ const PAGE_SIZE = 10;
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1">
-      <dt className="cap">{label}</dt>
+    <div className="panel-row grid grid-cols-[110px_minmax(0,1fr)] gap-2.5 py-1.5">
+      <dt className="text-pencil">{label}</dt>
       <dd>{children ?? <span className="text-pencil">—</span>}</dd>
     </div>
   );
@@ -92,17 +94,21 @@ export default function CustomerPage() {
         }
       />
 
-      <dl className="card flex flex-wrap gap-x-10 gap-y-3 p-3.5 text-[13px]">
-        <Detail label="Entreprise">{customer.company?.name}</Detail>
-        <Detail label="Email">
-          {customer.email && (
-            <a href={`mailto:${customer.email}`} className="break-all">
-              {customer.email}
-            </a>
-          )}
-        </Detail>
-        <Detail label="Téléphone">{customer.phone && <a href={phoneHref(customer.phone)}>{customer.phone}</a>}</Detail>
-      </dl>
+      <Panel title="Coordonnées" icon={<AddressBookIcon />}>
+        <dl>
+          <Detail label="Entreprise">{customer.company?.name}</Detail>
+          <Detail label="Email">
+            {customer.email && (
+              <a href={`mailto:${customer.email}`} className="break-all">
+                {customer.email}
+              </a>
+            )}
+          </Detail>
+          <Detail label="Téléphone">
+            {customer.phone && <a href={phoneHref(customer.phone)}>{customer.phone}</a>}
+          </Detail>
+        </dl>
+      </Panel>
 
       <h2 className="cap">Tickets</h2>
       {!data && tickets.isPending && <SkeletonRows />}

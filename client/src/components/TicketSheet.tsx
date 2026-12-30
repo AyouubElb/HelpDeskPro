@@ -105,7 +105,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
           onSubmit={(event) => void handleSubmit(onSubmit)(event)}
           className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]"
         >
-          <div className="flex items-center justify-between gap-2.5 border-b border-line px-5 py-4">
+          <div className="flex items-center justify-between gap-2.5 border-b-[1.5px] border-main px-5 py-4">
             <h2 id="ticket-sheet-title" className="font-mono text-base font-semibold">
               {ticket ? 'Modifier le ticket' : 'Nouveau ticket'}
             </h2>

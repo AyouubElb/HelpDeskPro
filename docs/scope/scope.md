@@ -278,7 +278,7 @@ Spec: [0009](../specs/0009-ui-improvement/index.md)
 
 - [x] Design it (spec): `/architect UI improvement`
 - [ ] Build it: `/develop UI improvement`
-  - [ ] Blue ink and index cards: color tokens, `Panel`, menu icons, initials (AC-1, AC-2, AC-3, AC-20)
+  - [x] Blue ink and index cards: color tokens, `Panel`, menu icons, initials (AC-1, AC-2, AC-3, AC-20)
   - [ ] Tables and pagination: two line rows, time left or late, clickable rows, page too high (AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10)
   - [ ] Phone: bottom menu, rows as entries, status first on the ticket page (AC-9, AC-11, AC-12, AC-13, AC-14)
   - [ ] Login: the open register and the two demo buttons (AC-15, AC-16, AC-17, AC-18)

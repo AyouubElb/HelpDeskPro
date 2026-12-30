@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Field from './Field';
+import Initials from './Initials';
 import { getErrorMessage } from '../lib/api/client';
 import { ROLE_LABELS, formatDateTime } from '../lib/format';
 import { useAddComment, useComments } from '../lib/hooks/useTickets';
@@ -37,6 +38,7 @@ export default function CommentsPanel({ ticket }: { ticket: Ticket }) {
           {list.map((comment) => (
             <li key={comment.id} className="grid gap-1 border-b border-line py-3 first:pt-0">
               <div className="flex flex-wrap items-center gap-2">
+                <Initials name={comment.author.name} />
                 <b className="text-[13px]">{comment.author.name}</b>
                 <span className="role-tag">{ROLE_LABELS[comment.author.role]}</span>
                 <time dateTime={comment.createdAt} className="text-xs text-pencil tabular-nums">

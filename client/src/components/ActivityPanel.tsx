@@ -1,3 +1,4 @@
+import Initials from './Initials';
 import Pagination from './Pagination';
 import { FIELD_LABELS, activitySentence, changeTexts } from '../lib/activity';
 import { ROLE_LABELS, formatDateTime } from '../lib/format';
@@ -70,6 +71,7 @@ export default function ActivityPanel({ ticketId, page, onPageChange }: Activity
         {data.map((entry) => (
           <li key={entry.id} className="grid gap-1 border-b border-line py-3 first:pt-0">
             <div className="flex flex-wrap items-center gap-2">
+              <Initials name={entry.author.name} />
               <b className="text-[13px]">{entry.author.name}</b>
               <span className="role-tag">{ROLE_LABELS[entry.author.role]}</span>
               <time dateTime={entry.createdAt} className="text-xs text-pencil tabular-nums">

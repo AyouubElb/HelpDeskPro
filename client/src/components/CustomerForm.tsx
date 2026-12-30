@@ -69,7 +69,10 @@ export default function CustomerForm({ customer, initialName = '', onClose, onSa
   return (
     <dialog ref={dialogRef} onClose={onClose} aria-labelledby="customer-form-title" className="dialog">
       <form noValidate onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
-        <h2 id="customer-form-title" className="px-5 pt-[18px] font-mono text-base font-semibold">
+        <h2
+          id="customer-form-title"
+          className="border-b-[1.5px] border-main px-5 py-4 font-mono text-base font-semibold"
+        >
           {customer ? 'Modifier le client' : 'Nouveau client'}
         </h2>
 

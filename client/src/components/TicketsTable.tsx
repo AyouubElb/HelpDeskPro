@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import Initials from './Initials';
 import { PriorityLabel, SlaDue, StatusStamp } from './TicketBadges';
 import { CATEGORY_LABELS, formatDate } from '../lib/format';
 import type { Ticket } from '../types';
@@ -48,7 +49,14 @@ export default function TicketsTable({ tickets, refreshing, showRequester = fals
               <td>
                 <PriorityLabel priority={ticket.priority} />
               </td>
-              <td className={ticket.assignedTo ? '' : 'text-pencil'}>{ticket.assignedTo?.name ?? 'Non assigné'}</td>
+              <td>
+                <span className="flex items-center gap-2">
+                  <Initials name={ticket.assignedTo?.name ?? null} />
+                  <span className={ticket.assignedTo ? '' : 'text-pencil'}>
+                    {ticket.assignedTo?.name ?? 'Non assigné'}
+                  </span>
+                </span>
+              </td>
               <td>
                 <SlaDue ticket={ticket} />
               </td>

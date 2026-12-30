@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import ConfirmDelete from '../components/ConfirmDelete';
+import ConfirmDialog from '../components/ConfirmDialog';
 import CustomerForm from '../components/CustomerForm';
 import { AddressBookIcon } from '../components/Icons';
 import { BrokenState, EmptyState, MissingPage, PageHead, SkeletonRows } from '../components/PageStates';
@@ -135,7 +135,7 @@ export default function CustomerPage() {
 
       {editing && <CustomerForm customer={customer} onClose={() => setEditing(false)} />}
       {deleting && (
-        <ConfirmDelete
+        <ConfirmDialog
           title={`Supprimer le client « ${customer.name} » ?`}
           text="Cette action est définitive."
           keepLabel="Garder le client"

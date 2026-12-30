@@ -1,27 +1,27 @@
 import { useEffect, useRef } from 'react';
 import { getErrorMessage } from '../lib/api/client';
 
-interface ConfirmDeleteProps {
+interface ConfirmDialogProps {
   title: string;
   text: string;
   keepLabel: string;
   confirmLabel: string;
-  pending: boolean;
-  error: unknown;
+  pending?: boolean;
+  error?: unknown;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export default function ConfirmDelete({
+export default function ConfirmDialog({
   title,
   text,
   keepLabel,
   confirmLabel,
-  pending,
-  error,
+  pending = false,
+  error = null,
   onConfirm,
   onClose,
-}: ConfirmDeleteProps) {
+}: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

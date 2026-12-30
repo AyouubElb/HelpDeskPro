@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import ActivityPanel from '../components/ActivityPanel';
 import CommentsPanel from '../components/CommentsPanel';
-import ConfirmDelete from '../components/ConfirmDelete';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { TextAlignLeftIcon } from '../components/Icons';
 import { BrokenState, EmptyState, SkeletonRows } from '../components/PageStates';
 import Panel from '../components/Panel';
@@ -160,7 +160,7 @@ export default function TicketPage() {
 
       {editing && <TicketSheet ticket={ticket} onClose={() => setEditing(false)} />}
       {deleting && (
-        <ConfirmDelete
+        <ConfirmDialog
           title={`Supprimer le ticket « ${ticket.title} » ?`}
           text={`${consequence}Cette action est définitive.`}
           keepLabel="Garder le ticket"

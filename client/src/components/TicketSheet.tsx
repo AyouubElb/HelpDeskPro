@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { useController, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router';
+import ConfirmDialog from './ConfirmDialog';
 import CustomerForm from './CustomerForm';
 import Field from './Field';
 import { CloseIcon } from './Icons';
@@ -33,7 +35,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
     setError,
     setValue,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<TicketInput>({
     resolver: zodResolver(ticketSchema),
     defaultValues: ticket
@@ -44,7 +46,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
           description: ticket.description,
           priority: ticket.priority,
         }
-      : { requesterId: '', title: '', description: '', priority: 'medium' },
+      : { requesterId: '', title: '', category: undefined, description: '', priority: 'medium' },
   });
   // Called before the other fields register, so an empty form focuses this one first.
   const {
@@ -52,6 +54,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
   } = useController({ control, name: 'requesterId' });
   const [requester, setRequester] = useState<Requester | null>(ticket?.requester ?? null);
   const [newCustomerName, setNewCustomerName] = useState<string | null>(null);
+  const [abandoning, setAbandoning] = useState(false);
   const priority = useWatch({ control, name: 'priority' });
   const otherDelays = PRIORITIES.filter((p) => p !== priority)
     .reverse()
@@ -65,9 +68,22 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
 
   const close = () => dialogRef.current?.close();
 
+  const leave = () => (isDirty ? setAbandoning(true) : close());
+
+  const abandon = () => {
+    flushSync(() => setAbandoning(false));
+    close();
+  };
+
+  const askOnEscape = (event: SyntheticEvent) => {
+    if (!isDirty || event.defaultPrevented) return;
+    event.preventDefault();
+    setAbandoning(true);
+  };
+
   const selectRequester = (selected: Requester | null) => {
     setRequester(selected);
-    setValue('requesterId', selected?.id ?? '', { shouldValidate: selected !== null });
+    setValue('requesterId', selected?.id ?? '', { shouldDirty: true, shouldValidate: selected !== null });
   };
 
   const onSubmit = (values: TicketInput) => {
@@ -99,7 +115,16 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
 
   return (
     <>
-      <dialog ref={dialogRef} onClose={onClose} aria-labelledby="ticket-sheet-title" className="sheet">
+      <dialog
+        ref={dialogRef}
+        onClose={onClose}
+        onCancel={askOnEscape}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') askOnEscape(event);
+        }}
+        aria-labelledby="ticket-sheet-title"
+        className="sheet"
+      >
         <form
           noValidate
           onSubmit={(event) => void handleSubmit(onSubmit)(event)}
@@ -109,7 +134,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
             <h2 id="ticket-sheet-title" className="font-mono text-base font-semibold">
               {ticket ? 'Modifier le ticket' : 'Nouveau ticket'}
             </h2>
-            <button type="button" className="btn p-2" aria-label="Fermer le panneau" onClick={close}>
+            <button type="button" className="btn p-2" aria-label="Fermer le panneau" onClick={leave}>
               <CloseIcon />
             </button>
           </div>
@@ -144,7 +169,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
                 className="input select"
                 aria-invalid={!!errors.category}
                 aria-describedby={describedBy('category')}
-                {...register('category')}
+                {...register('category', { setValueAs: (value: string) => value || undefined })}
               >
                 <option value="">Choisir une catégorie</option>
                 {CATEGORIES.map((value) => (
@@ -198,7 +223,7 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
           </div>
 
           <div className="flex justify-end gap-2 border-t border-line px-5 py-3.5">
-            <button type="button" className="btn" onClick={close}>
+            <button type="button" className="btn" onClick={leave}>
               Annuler
             </button>
             <button type="submit" className="btn btn-primary" disabled={saving}>
@@ -219,6 +244,16 @@ export default function TicketSheet({ ticket, onClose }: TicketSheetProps) {
           initialName={newCustomerName}
           onClose={() => setNewCustomerName(null)}
           onSaved={selectRequester}
+        />
+      )}
+      {abandoning && (
+        <ConfirmDialog
+          title="Abandonner la saisie ?"
+          text="Ce que vous avez écrit sera perdu."
+          keepLabel="Continuer la saisie"
+          confirmLabel="Oui, abandonner"
+          onConfirm={abandon}
+          onClose={() => setAbandoning(false)}
         />
       )}
     </>

@@ -209,6 +209,43 @@ describe('choosing the requester of a new ticket', () => {
     expect(picker).toHaveValue('karim');
   });
 
+  it('asks before losing what was typed', async () => {
+    const { user, form } = await openForm();
+    await user.type(form.getByLabelText('Titre'), 'Imprimante');
+
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Continuer la saisie' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(form.getByLabelText('Titre')).toHaveValue('Imprimante');
+
+    await user.click(form.getByRole('button', { name: 'Annuler' }));
+    await user.click(screen.getByRole('button', { name: 'Oui, abandonner' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes without asking when the typed text was erased', async () => {
+    const { user, form } = await openForm();
+    await user.type(form.getByLabelText('Titre'), 'Imprimante');
+    await user.clear(form.getByLabelText('Titre'));
+
+    await user.click(form.getByRole('button', { name: 'Annuler' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks when only the requester was chosen', async () => {
+    const { user, form, picker } = await openForm();
+    await user.type(picker, 'karim');
+    await user.click(await form.findByRole('option', { name: /Karim Alami/ }));
+
+    await user.click(form.getByRole('button', { name: 'Fermer le panneau' }));
+
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+
   it('creates the customer who was not found and keeps the ticket already typed', async () => {
     const omar = makeCustomer({ name: 'Omar', email: null, phone: '0612345678' });
     server.use(http.post('*/api/customers', () => HttpResponse.json<Customer>(omar, { status: 201 })));

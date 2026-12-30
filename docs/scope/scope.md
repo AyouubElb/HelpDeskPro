@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1   | Test foundation                  | Foundation | done        |
 | 2   | Quality checks in CI             | Foundation | done        |
 | 3   | Hosted database                  | Foundation | done        |
-| 4   | Live demo                        | Foundation | planned     |
+| 4   | Live demo                        | Foundation | in-progress |
 | 5   | Error handling polish            | Foundation | done        |
 | 6   | Customers                        | Slice 1    | done        |
 | 7   | Activity history                 | Slice 1    | done        |
@@ -115,12 +115,19 @@ Spec: [0003](../specs/0003-hosted-database/index.md)
 - [x] Verify it: `/check verify hosted database`
 - [ ] Test it: `/test hosted database` (skipped: the hosted checks need a live Neon account, nothing durable for CI)
 
-### 4. Live demo · needs a decision
+### 4. Live demo · in-progress
 
 The app runs online with the demo accounts, so a visitor can open a link. Deploying early proves the whole chain works before features pile up.
 **Done when:** a public URL serves the client and the API over HTTPS on the hosted database; secrets stay out of the repo; a new version reaches the demo from the main branch.
+Spec: [0010](../specs/0010-live-demo/index.md)
 
-- [ ] Design it (spec): `/architect live demo`
+- [x] Design it (spec): `/architect live demo`
+- [ ] Build it: `/develop live demo`
+  - [ ] The app online end to end: `vercel.json`, database pool and visitor address on the server, first deploy, login, Swagger (AC-1, AC-2, AC-4, AC-5, AC-8, AC-9, AC-11, AC-12)
+  - [ ] Safe releases and reset: wait for the GitHub checks, only `main`, fixed user ids, leak check, wake up time (AC-3, AC-6, AC-7, AC-8, AC-10)
+  - [ ] Ready to share: link card, README, repository website, local checks unchanged (AC-13, AC-14, AC-15)
+- [ ] Verify it: `/check verify live demo`
+- [ ] Test it: `/test live demo`
 
 ### 5. Error handling polish · done
 

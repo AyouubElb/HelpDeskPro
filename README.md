@@ -94,6 +94,7 @@ Les variables sont validées au démarrage : l'API refuse de démarrer si l'une 
 | Variable | Exemple | Rôle |
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:3000/api` | Adresse de l'API |
+| `VITE_DEMO_LOGIN` | `true` | Affiche les deux boutons de démo sur la page de connexion ; toute autre valeur les masque. À ne jamais activer avec de vraies données |
 
 ## Base de données hébergée
 

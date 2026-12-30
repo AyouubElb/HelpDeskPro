@@ -2,9 +2,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Navigate } from 'react-router';
 import Field from '../components/Field';
+import LoginRegister from '../components/LoginRegister';
 import { getErrorMessage } from '../lib/api/client';
 import { useLogin, useMe } from '../lib/hooks/useAuth';
 import { loginSchema, type LoginInput } from '../lib/schemas/auth.schema';
+
+const DEMO_ACCOUNTS = [
+  { label: 'Comme Admin', credentials: { email: 'admin@helpdeskpro.ma', password: 'Admin123!' } },
+  { label: 'Comme Agent', credentials: { email: 'youssef@helpdeskpro.ma', password: 'Agent123!' } },
+];
 
 export default function LoginPage() {
   const { data: user } = useMe();
@@ -15,19 +21,26 @@ export default function LoginPage() {
     formState: { errors },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
 
+  const showDemo = import.meta.env.VITE_DEMO_LOGIN === 'true';
+  const pendingDemo = login.isPending && DEMO_ACCOUNTS.find(({ credentials }) => credentials === login.variables);
+  const formPending = login.isPending && !pendingDemo;
+
   if (user) return <Navigate to="/" replace />;
 
   return (
-    <main className="ruled grid min-h-screen place-items-center px-5 py-10 md:pl-14">
-      <div className="grid w-full max-w-[380px] gap-3">
+    <main className="desk">
+      <div className="notebook">
+        <LoginRegister />
         <form
           noValidate
           onSubmit={handleSubmit((values) => login.mutate(values))}
-          className="card grid gap-3.5 border-[1.5px] border-ink p-6 shadow-ink-lg"
+          className="mx-auto grid w-full max-w-[398px] content-center gap-3.5 px-6 py-8"
         >
           <span className="logo">HelpDeskPro</span>
-          <span className="-mt-2 text-xs text-pencil">Support client</span>
           <h1 className="h-title">Connexion</h1>
+          <p className="-mt-2 text-pencil">
+            {'Le registre du support\u202f: chaque demande, son agent, son échéance.'}
+          </p>
 
           {login.isError && (
             <p role="alert" className="inline-err">
@@ -40,6 +53,7 @@ export default function LoginPage() {
               id="email"
               type="email"
               autoComplete="email"
+              autoFocus={matchMedia('(hover: hover) and (pointer: fine)').matches}
               className="input"
               aria-invalid={!!errors.email}
               aria-describedby={errors.email ? 'email-error' : undefined}
@@ -60,11 +74,32 @@ export default function LoginPage() {
           </Field>
 
           <button type="submit" className="btn btn-primary w-full" disabled={login.isPending}>
-            {login.isPending && <span aria-hidden="true" className="spin" />}
-            {login.isPending ? 'Connexion en cours' : 'Se connecter'}
+            {formPending && <span aria-hidden="true" className="spin" />}
+            {formPending ? 'Connexion en cours' : 'Se connecter'}
           </button>
+
+          {showDemo && (
+            <>
+              <p className="flex items-center gap-2.5 text-xs text-pencil before:flex-1 before:border-t before:border-dashed before:border-field after:flex-1 after:border-t after:border-dashed after:border-field">
+                ou essayer la démo
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.label}
+                    type="button"
+                    className="btn"
+                    disabled={login.isPending}
+                    onClick={() => login.mutate(account.credentials)}
+                  >
+                    {account === pendingDemo && <span aria-hidden="true" className="spin" />}
+                    {account.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </form>
-        <p className="text-center text-xs text-pencil">Votre session reste ouverte 8 heures.</p>
       </div>
     </main>
   );

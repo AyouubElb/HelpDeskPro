@@ -187,8 +187,8 @@ Tracer Bullet: each slice is a complete visible improvement, on every page it to
 7. [x] Table rows as entries, the short pagination and the order of the ticket page, satisfies **AC-9**, **AC-12**, **AC-13**, **AC-14**.
 
 **Slice 4: login**
-8. [ ] The open register, its phone strip, the stamp, the pen and the cursor, satisfies **AC-15**, **AC-16**, **AC-17**.
-9. [ ] `VITE_DEMO_LOGIN` and the two demo buttons, satisfies **AC-18**.
+8. [x] The open register, its phone strip, the stamp, the pen and the cursor, satisfies **AC-15**, **AC-16**, **AC-17**.
+9. [x] `VITE_DEMO_LOGIN` and the two demo buttons, satisfies **AC-18**.
 
 **Slice 5: form warning and documents**
 10. [ ] The question before leaving the ticket form, satisfies **AC-19**.

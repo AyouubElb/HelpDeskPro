@@ -69,6 +69,25 @@ Differences from the spec, same result for the user:
 - Entries use flex, not a grid, so the status, priority and deadline keep their natural width.
 - On the phone top line, the user's name stays in the page for screen readers, instead of a label on `Initials`.
 
+## Login (verified 2026-12-30)
+Code covered: client/src/index.css, client/src/components/LoginRegister.tsx, client/src/pages/LoginPage.tsx, client/src/test/setup.ts, client/src/vite-env.d.ts, client/.env.example
+
+Browser steps ran in Chromium.
+- [x] Login page at 900, 1024, 1366 and 1440 px → two pages on a blue ground; the left one shows its title, today's date, four examples with their stamps and the large "Résolu" → AC-15
+- [x] Page load → the stamp lands once, and a refused login does not replay it; with reduced motion → it is there at once, with no movement → AC-15
+- [x] 360, 390, 768 and 899 px → a strip above the form with the title, one example and the stamp → AC-16
+- [x] 1439 px → no pen; 1440 and 1920 px → the pen beside the notebook; at 1440 px with a visible scrollbar → no sideways scroll → AC-16
+- [x] 360, 390, 768, 899, 900, 1024, 1366 and 1440 px → nothing scrolls sideways → AC-14
+- [x] Computer screen, and a 390 px window on a computer → the cursor is in the e-mail field; simulated touch phone (Pixel 7) → it is not → AC-17
+- [x] Setting on, local API → "Comme Admin" opens the dashboard as Nadia Benali, "Comme Agent" as Youssef Amrani → AC-18
+- [x] A faked slow login → the three buttons are disabled and only the clicked one has the spinner; a faked refusal → the message shows above the fields and the buttons work again → AC-18
+- [x] Setting empty → no demo button and no "ou essayer la démo" → AC-18
+- [x] Client formatting, lint, types, 142 tests and build → pass
+- [x] The 5 Playwright journeys → pass
+- [ ] Login page with a screen reader → the left page is not read → AC-15
+- [ ] A real phone → the keyboard stays closed until a field is touched → AC-17
+- [ ] Firefox and Safari → AC-15, AC-16
+
 ## Still to do from the spec
 - `ConfirmDelete` becomes `ConfirmDialog` with the question before leaving the ticket form (task 10).
 - `Panel` has no `tone` option: only the "En retard" tile needs the red line, and it is not a `Panel`.
@@ -79,6 +98,7 @@ Differences from the spec, same result for the user:
 - `client/src/lib/pagination.test.ts`: `pageItems`, the cases of the spec → AC-9
 - `client/src/pages/TicketsPage.test.tsx`: page too high, back to page 1 with the same filter → AC-10
 - `client/src/pages/CustomersPage.test.tsx`: the four cells of a client row → AC-4
+- `client/src/pages/LoginPage.test.tsx`: "Comme Agent" sends Youssef's account and opens the dashboard; no demo button when the setting is off → AC-18
 
 ## Still for /test to lock
 - On a phone sized screen, a ticket opens from its entry and the menu is reachable at the bottom (Playwright) → AC-11, AC-12

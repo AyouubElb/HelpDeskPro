@@ -1,11 +1,13 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeUser } from '../test/fixtures';
 import { renderPage } from '../test/render';
 import { server } from '../test/server';
 import type { ApiErrorBody, User } from '../types';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('LoginPage', () => {
   it('shows the API message when the credentials are wrong', async () => {
@@ -38,5 +40,32 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Se connecter' }));
 
     expect(await screen.findByRole('heading', { name: 'Tableau de bord' })).toBeInTheDocument();
+  });
+
+  it('signs in with one click on a demo button when the demo setting is on', async () => {
+    vi.stubEnv('VITE_DEMO_LOGIN', 'true');
+    let sent: unknown;
+    server.use(
+      http.post('*/api/auth/login', async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json<User>(makeUser());
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage('/login', { user: null });
+
+    await user.click(await screen.findByRole('button', { name: 'Comme Agent' }));
+
+    expect(await screen.findByRole('heading', { name: 'Tableau de bord' })).toBeInTheDocument();
+    expect(sent).toEqual({ email: 'youssef@helpdeskpro.ma', password: 'Agent123!' });
+  });
+
+  it('hides the demo buttons when the demo setting is off', async () => {
+    vi.stubEnv('VITE_DEMO_LOGIN', '');
+    renderPage('/login', { user: null });
+
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Comme/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('ou essayer la démo')).not.toBeInTheDocument();
   });
 });

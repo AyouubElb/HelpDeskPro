@@ -18,6 +18,8 @@ HTMLDialogElement.prototype.close = function () {
   this.dispatchEvent(new Event('close'));
 };
 
+window.matchMedia = () => ({ matches: false }) as MediaQueryList;
+
 const unhandled: string[] = [];
 
 beforeAll(() =>

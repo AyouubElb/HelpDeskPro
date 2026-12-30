@@ -9,14 +9,14 @@ Code covered: client/src/index.css, client/src/components/Icons.tsx, client/src/
 - [x] Login, dashboard, ticket list and ticket page in the browser → buttons, links, active menu, tabs, "En cours" stamp and "Créés" bars are blue; green, red and the margin line did not change → AC-1
 - [x] Dashboard as the admin and as an agent, ticket page and customer page → every titled card has an icon, its title and the ink line; label and value rows have thin lines between them → AC-2
 - [x] Dashboard with late tickets → the header line of "En retard" is red, the others are blue → AC-2
-- [ ] Dashboard with no late ticket → the header line of "En retard" is blue → AC-2
+- [x] Dashboard with no late ticket → the header line of "En retard" is blue → AC-2
 - [x] Ticket panel, customer form and delete question → the ink line is under the title → AC-2
 - [x] Side menu → an icon before each entry, the initials before the name → AC-3
 - [x] Ticket table, comments → initials before each name; a ticket without an agent shows a dashed square with "?" → AC-3
-- [ ] "Activité" tab → initials before each author → AC-3
+- [x] "Activité" tab → initials before each author → AC-3
 - [x] Contrast calculated for the new pairs → from 5.25 (green on a hovered row) to 9.46 → AC-20
 - [x] Tab through the first 9 stops of the dashboard → a 2 px blue outline each time → AC-20
-- [ ] Tab through the ticket page, the customer page and the dialogs → visible focus everywhere → AC-20
+- [x] Tab through the ticket page, the customer page and the dialogs → visible focus everywhere → AC-20
 - [x] Client formatting, lint, types, 126 tests and build → pass
 - [x] The 5 Playwright journeys → pass. Three of them first failed on a login slower than 5 s while the computer was busy, and passed when run again with the same code
 
@@ -26,7 +26,7 @@ Code covered: client/src/index.css, client/src/lib/format.ts, client/src/lib/pag
 Browser steps ran in Chromium, as the admin, with the demo data.
 - [x] Ticket list → six columns; category and creation date under the title, company under the requester → AC-4
 - [x] Client list → four columns, company under the name → AC-4
-- [ ] Tickets of a customer → the same table without "Demandeur" → AC-4
+- [x] Tickets of a customer → the same table without "Demandeur" → AC-4
 - [x] Ticket list (both pages) and client list at 1280, 1366 and 1440 px → no sideways scroll → AC-5
 - [x] Late ticket → "En retard" stamp and "de 1 j 18 h"; on time → "Dans 17 h" with the full date below; finished → "Respecté" or "Dépassé" → AC-6
 - [x] Each ticket row, in the table and in "À traiter en priorité", carries "Échéance : " and the full date as its `title` → AC-6
@@ -34,7 +34,7 @@ Browser steps ran in Chromium, as the admin, with the demo data.
 - [x] Every row of the ticket list, the client list and "À traiter en priorité" → each point tried across the row belongs to its own link → AC-8
 - [x] Click and Ctrl click in the middle of a row in the three lists → the page opens, or a new tab opens and the list stays → AC-8
 - [x] Ticket list, focus on the title and Enter → the ticket opens → AC-8
-- [ ] Middle click on a row → a new tab → AC-8
+- [x] Middle click on a row → a new tab → AC-8
 - [ ] Row click in Firefox and Safari → AC-8
 - [x] Ticket list with a faked answer of 50 pages, pages 1, 2, 4, 5 and 50 → 7 places at most, arrows disabled at the ends, range and filter kept → AC-9
 - [x] Page 99 on the ticket list, the client list and the tickets of a customer → "Cette page n'existe pas", then the button opens the first page and keeps the filter or search → AC-10
@@ -63,7 +63,7 @@ Browser steps ran in Chromium with the demo data, at phone sizes but not on a re
 - [x] The 5 Playwright journeys → pass
 - [ ] A real phone, with its keyboard open in a form → AC-11, AC-14
 - [ ] Firefox and Safari → AC-11, AC-12
-- [ ] The two full screen errors (session check failed, app crash) at 360 px → centered → AC-14
+- [x] The two full screen errors (session check failed, app crash) at 360 px → centered → AC-14
 
 Differences from the spec, same result for the user:
 - Entries use flex, not a grid, so the status, priority and deadline keep their natural width.
@@ -98,7 +98,7 @@ Browser steps ran in Chromium, as the admin, with the demo data.
 - [x] Esc with the customer list open → only the list closes → AC-19
 - [x] Change the title of an existing ticket, Esc → the question → AC-19
 - [x] The question at 360 px → it fits, no sideways scroll → AC-14, AC-19
-- [ ] Save a ticket after a change → it closes without the question → AC-19 (creating one is covered by a Playwright journey, editing one was not tried)
+- [x] Save an existing ticket after a change → it closes without the question → AC-19 (creating one is covered by a Playwright journey)
 - [ ] Back button of an Android phone in a changed form → the question → AC-19
 - [x] Search "violet", the old color values and the HTML file name outside the specs and the scope → none left; every color of the design document is in `index.css` → AC-21
 - [x] README → four screenshots taken from the app, every link to a local file works → AC-21

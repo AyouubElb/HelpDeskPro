@@ -1,7 +1,7 @@
 # 0009. UI improvement: Registre in ballpoint blue
 
 **Date**: 2026-12-29
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

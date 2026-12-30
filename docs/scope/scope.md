@@ -36,7 +36,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 16  | Live ticket updates              | Slice 3    | planned     |
 | 17  | User management                  | Slice 4    | planned     |
 | 18  | Small fixes                      | Slice 5    | planned     |
-| 19  | UI improvement                   | Slice 5    | in-progress |
+| 19  | UI improvement                   | Slice 5    | done        |
 
 ## Already built
 
@@ -270,7 +270,7 @@ The form and list items listed in `docs/IMPROVEMENTS.md`: save only when somethi
 
 - [ ] Build it: `/develop small fixes`
 
-### 19. UI improvement · in-progress
+### 19. UI improvement · done
 
 Improve the look and feel once the new screens exist. Polish or a new direction is decided at design time; if it becomes a new look, move it before Slice 1 so new screens are built once.
 **Done when:** the agreed changes are recorded in `docs/DESIGN-SYSTEM.md` and applied to every screen.
@@ -283,8 +283,8 @@ Spec: [0009](../specs/0009-ui-improvement/index.md)
   - [x] Phone: bottom menu, rows as entries, status first on the ticket page (AC-9, AC-11, AC-12, AC-13, AC-14)
   - [x] Login: the open register and the two demo buttons (AC-15, AC-16, AC-17, AC-18)
   - [x] Form warning, design document and README screenshots (AC-19, AC-21)
-- [ ] Verify it: `/check verify UI improvement`
-- [ ] Test it: `/test UI improvement`
+- [ ] Verify it: `/check verify UI improvement` (skipped: checked during the build, see `verify.md`)
+- [ ] Test it: `/test UI improvement` (skipped: the main behaviors were tested during the build, the rest is listed in `verify.md`)
 
 ## Deferred
 

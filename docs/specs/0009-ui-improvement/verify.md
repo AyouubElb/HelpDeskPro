@@ -42,8 +42,34 @@ Browser steps ran in Chromium, as the admin, with the demo data.
 - [x] Client formatting, lint, types, 140 tests and build → pass
 - [x] The 5 Playwright journeys → pass
 
+## Phone (verified 2026-12-30)
+Code covered: client/src/index.css, client/src/main.tsx, client/src/auth/ProtectedRoute.tsx, client/src/components/AppLayout.tsx, client/src/components/ErrorBoundaries.tsx, client/src/components/Icons.tsx, client/src/components/Pagination.tsx, client/src/components/TicketsTable.tsx, client/src/pages/CustomersPage.tsx, client/src/pages/LoginPage.tsx, client/src/pages/TicketPage.tsx
+
+Browser steps ran in Chromium with the demo data, at phone sizes but not on a real phone.
+- [x] 360 and 390 px → the menu is fixed at the bottom with three entries; logo, initials and a 40 px logout button in one line at the top; at 768 and 1280 px → the side menu → AC-11
+- [x] 360, 390 and 700 px → no red margin line and 16 px on each side; from 768 px → the line is back → AC-11
+- [x] End of every page at 360 and 390 px → the content stops at least 24 px above the bar; Tab through the ticket list → no focused element behind it → AC-11
+- [x] A faked logout error at 360, 390, 700, 768 and 1280 px → the notification is above the bar → AC-11
+- [x] Ticket list and tickets of a customer at 360, 390, 768 and 1024 px → entries without category, date and agent; at 1280 and 1440 px → the table → AC-12
+- [x] Client list at 360, 390, 768 and 1024 px → entries with name, company, email, phone and "Tickets : 2"; at 1280 px → the table → AC-12
+- [x] Entries read as a screen reader sees them at 360 px → still a table with its titles, rows and cells; the title of a hidden column is hidden too → AC-12
+- [x] A very long name, company and email (faked) at 360 px → they wrap, no sideways scroll → AC-12, AC-14
+- [x] Entries of the three lists → each point tried belongs to its own link; the red mark is on late tickets only → AC-7, AC-8
+- [x] A faked list of 50 pages at 360, 390 and 767 px → "Page 5 sur 50" between two 40 px arrows, disabled at the ends; at 768 and 1280 px → the numbers → AC-9
+- [x] Ticket page at 360, 390 and 768 px, as the admin and as an agent → status, assignment, description, comments and activity, requester, SLA → AC-13
+- [x] Ticket page at 1024 and 1280 px with 30 faked comments → two columns, 12 px between all the cards → AC-13
+- [x] Login, dashboard, both lists, ticket page with its two tabs, client page, both forms and the delete question at 360 and 390 px → nothing scrolls sideways → AC-14
+- [x] Client formatting, lint, types, 140 tests and build → pass
+- [x] The 5 Playwright journeys → pass
+- [ ] A real phone, with its keyboard open in a form → AC-11, AC-14
+- [ ] Firefox and Safari → AC-11, AC-12
+- [ ] The two full screen errors (session check failed, app crash) at 360 px → centered → AC-14
+
+Differences from the spec, same result for the user:
+- Entries use flex, not a grid, so the status, priority and deadline keep their natural width.
+- On the phone top line, the user's name stays in the page for screen readers, instead of a label on `Initials`.
+
 ## Still to do from the spec
-- The short pagination of phones ("Page 5 sur 50") comes with the phone slice (task 7) → AC-9.
 - `ConfirmDelete` becomes `ConfirmDialog` with the question before leaving the ticket form (task 10).
 - `Panel` has no `tone` option: only the "En retard" tile needs the red line, and it is not a `Panel`.
 
@@ -55,4 +81,5 @@ Browser steps ran in Chromium, as the admin, with the demo data.
 - `client/src/pages/CustomersPage.test.tsx`: the four cells of a client row → AC-4
 
 ## Still for /test to lock
+- On a phone sized screen, a ticket opens from its entry and the menu is reachable at the bottom (Playwright) → AC-11, AC-12
 - `Initials`: two letters from a longer name, "?" without a name → AC-3

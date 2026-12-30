@@ -12,48 +12,53 @@ interface TicketsTableProps {
 
 export default function TicketsTable({ tickets, refreshing, showRequester = false }: TicketsTableProps) {
   return (
-    <div className={`card overflow-x-auto transition-opacity ${refreshing ? 'opacity-60' : ''}`}>
-      <table className="tbl">
-        <thead>
-          <tr>
-            <th>Ticket</th>
-            {showRequester && <th>Demandeur</th>}
-            <th>Statut</th>
-            <th>Priorité</th>
-            <th>Assigné à</th>
-            <th>Échéance SLA</th>
+    <div className={`card tbl-entries overflow-x-auto transition-opacity ${refreshing ? 'opacity-60' : ''}`}>
+      <table role="table" className="tbl">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader">Ticket</th>
+            {showRequester && <th role="columnheader">Demandeur</th>}
+            <th role="columnheader">Statut</th>
+            <th role="columnheader">Priorité</th>
+            <th role="columnheader" className="@max-[830px]:hidden">
+              Assigné à
+            </th>
+            <th role="columnheader">Échéance SLA</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {tickets.map((ticket) => (
             <tr
               key={ticket.id}
+              role="row"
               className={`row-link ${ticket.slaStatus === 'overdue' ? 'row-late' : ''}`}
               title={`Échéance : ${formatDateTime(ticket.dueAt)}`}
             >
-              <td className="min-w-[240px] whitespace-normal">
+              <td role="cell" className="entry-line min-w-[240px] whitespace-normal">
                 <Link to={`/tickets/${ticket.id}`} className="ticket-link">
                   {ticket.title}
                 </Link>
-                <span className="block text-xs text-pencil">
+                <span className="block text-xs text-pencil @max-[830px]:hidden">
                   {CATEGORY_LABELS[ticket.category]} · créé le {formatDate(ticket.createdAt)}
                 </span>
               </td>
               {showRequester && (
-                <td>
+                <td role="cell" className="entry-line">
                   {ticket.requester.name}
                   {ticket.requester.company && (
-                    <span className="block text-xs text-pencil">{ticket.requester.company.name}</span>
+                    <span className="block text-xs text-pencil @max-[830px]:inline @max-[830px]:text-[13px] @max-[830px]:before:content-['_·_']">
+                      {ticket.requester.company.name}
+                    </span>
                   )}
                 </td>
               )}
-              <td>
+              <td role="cell">
                 <StatusStamp status={ticket.status} />
               </td>
-              <td>
+              <td role="cell">
                 <PriorityLabel priority={ticket.priority} />
               </td>
-              <td>
+              <td role="cell" className="@max-[830px]:hidden">
                 <span className="flex items-center gap-2">
                   <Initials name={ticket.assignedTo?.name ?? null} />
                   <span className={ticket.assignedTo ? '' : 'text-pencil'}>
@@ -61,7 +66,7 @@ export default function TicketsTable({ tickets, refreshing, showRequester = fals
                   </span>
                 </span>
               </td>
-              <td>
+              <td role="cell">
                 <SlaDue ticket={ticket} />
               </td>
             </tr>

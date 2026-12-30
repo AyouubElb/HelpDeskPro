@@ -29,7 +29,7 @@ export function AppBoundary({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary
       fallbackRender={() => (
-        <div className="ruled grid min-h-screen place-items-center pr-5 pl-14">
+        <div className="ruled grid min-h-screen place-items-center px-5 md:pl-14">
           <CrashScreen />
         </div>
       )}

@@ -10,7 +10,7 @@ export default function ProtectedRoute() {
   }
   if (isError) {
     return (
-      <div className="ruled grid min-h-screen place-items-center pr-5 pl-14">
+      <div className="ruled grid min-h-screen place-items-center px-5 md:pl-14">
         <BrokenState error={error} onRetry={() => refetch()} />
       </div>
     );

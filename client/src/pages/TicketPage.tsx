@@ -91,8 +91,12 @@ export default function TicketPage() {
         )}
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="grid min-w-0 gap-3">
+      <div className="grid items-start gap-x-4 gap-y-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr]">
+        <div className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-1">
+          <StatusPanel ticket={ticket} />
+          <AssignPanel ticket={ticket} />
+        </div>
+        <div className="grid min-w-0 gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <Panel title="Description" icon={<TextAlignLeftIcon />}>
             <p className="text-sm leading-relaxed whitespace-pre-line">{ticket.description}</p>
           </Panel>
@@ -148,10 +152,8 @@ export default function TicketPage() {
             </div>
           </section>
         </div>
-        <div className="grid min-w-0 gap-3">
-          <StatusPanel ticket={ticket} />
+        <div className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-2">
           <RequesterPanel requester={ticket.requester} />
-          <AssignPanel ticket={ticket} />
           <SlaPanel ticket={ticket} />
         </div>
       </div>

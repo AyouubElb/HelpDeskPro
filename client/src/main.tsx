@@ -18,6 +18,8 @@ createRoot(document.getElementById('root')!).render(
       </BrowserRouter>
       <Toaster
         position="bottom-right"
+        offset={{ bottom: 'calc(var(--menu-bar) + 24px)' }}
+        mobileOffset={{ bottom: 'calc(var(--menu-bar) + 16px)' }}
         duration={5000}
         toastOptions={{ unstyled: true, classNames: { toast: 'toast', error: 'toast-error' } }}
         icons={{

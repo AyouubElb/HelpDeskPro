@@ -55,28 +55,44 @@ export default function CustomersPage() {
         ))}
       {data && data.data.length > 0 && (
         <>
-          <div className={`card overflow-x-auto transition-opacity ${customers.isPlaceholderData ? 'opacity-60' : ''}`}>
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Email</th>
-                  <th>Téléphone</th>
-                  <th>Tickets</th>
+          <div
+            className={`card tbl-entries overflow-x-auto transition-opacity ${customers.isPlaceholderData ? 'opacity-60' : ''}`}
+          >
+            <table role="table" className="tbl">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Nom</th>
+                  <th role="columnheader">Email</th>
+                  <th role="columnheader">Téléphone</th>
+                  <th role="columnheader">Tickets</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {data.data.map((customer) => (
-                  <tr key={customer.id} className="row-link">
-                    <td className="min-w-[180px] whitespace-normal">
+                  <tr key={customer.id} role="row" className="row-link">
+                    <td role="cell" className="entry-line min-w-[180px] whitespace-normal">
                       <Link to={`/customers/${customer.id}`} className="ticket-link">
                         {customer.name}
                       </Link>
                       {customer.company && <span className="block text-xs text-pencil">{customer.company.name}</span>}
                     </td>
-                    <td className={customer.email ? '' : 'text-pencil'}>{customer.email ?? '—'}</td>
-                    <td className={customer.phone ? '' : 'text-pencil'}>{customer.phone ?? '—'}</td>
-                    <td className="tabular-nums">{customer.ticketCount}</td>
+                    <td
+                      role="cell"
+                      data-label={customer.email ? undefined : 'Email'}
+                      className={`entry-line ${customer.email ? '' : 'text-pencil'}`}
+                    >
+                      {customer.email ?? '—'}
+                    </td>
+                    <td
+                      role="cell"
+                      data-label={customer.phone ? undefined : 'Téléphone'}
+                      className={customer.phone ? '' : 'text-pencil'}
+                    >
+                      {customer.phone ?? '—'}
+                    </td>
+                    <td role="cell" data-label="Tickets" className="tabular-nums">
+                      {customer.ticketCount}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -18,7 +18,7 @@ export default function LoginPage() {
   if (user) return <Navigate to="/" replace />;
 
   return (
-    <main className="ruled grid min-h-screen place-items-center py-10 pr-5 pl-14">
+    <main className="ruled grid min-h-screen place-items-center px-5 py-10 md:pl-14">
       <div className="grid w-full max-w-[380px] gap-3">
         <form
           noValidate

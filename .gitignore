@@ -17,6 +17,9 @@ playwright-report/
 # Generated Prisma client
 server/src/generated/
 
+# Swagger files copied by the Vercel build
+server/public/
+
 # Logs
 *.log
 

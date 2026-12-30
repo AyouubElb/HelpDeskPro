@@ -10,7 +10,7 @@
     "server": {
       "root": "server",
       "entrypoint": "src/server.ts",
-      "buildCommand": "npm run db:generate && npm run db:deploy"
+      "buildCommand": "npm run db:generate && npm run db:deploy && mkdir -p public/api/docs && cd node_modules/swagger-ui-dist && cp swagger-ui.css swagger-ui-bundle.js swagger-ui-standalone-preset.js ../../public/api/docs"
     }
   },
   "rewrites": [

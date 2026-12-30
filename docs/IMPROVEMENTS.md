@@ -42,14 +42,14 @@ Frontend reviewed so far; backend items will be added during the server review.
 ## Forms
 
 - [ ] **Unchanged edits can be submitted.** Disable "Enregistrer" in `TicketSheet` until `formState.isDirty`.
-- [ ] **Unsaved changes are lost silently.** Esc or ✕ closes `TicketSheet` without warning.
+- [x] **Unsaved changes are lost silently.** Esc or ✕ closes `TicketSheet` without warning.
 - [ ] **No character counters** for the title (150) and description (5000) limits.
 
 ## UI
 
-- [ ] **Pagination shows every page number** (`client/src/components/Pagination.tsx`). With 50 pages that is 50 buttons. Truncate: 1 … 4 5 6 … 50.
+- [x] **Pagination shows every page number** (`client/src/components/Pagination.tsx`). With 50 pages that is 50 buttons. Truncate: 1 … 4 5 6 … 50.
 - [ ] **Hard-coded text.** All UI text is French with no i18n layer; "8 heures" on the login page is hard-coded too.
-- [ ] **Page out of range shows the wrong empty state.** `/tickets?page=99` with no filters returns no rows, so `TicketsPage` says "Aucun ticket pour l'instant" although tickets exist. Detect `page > totalPages` and offer a link back to page 1.
+- [x] **Page out of range shows the wrong empty state.** `/tickets?page=99` with no filters returns no rows, so `TicketsPage` says "Aucun ticket pour l'instant" although tickets exist. Detect `page > totalPages` and offer a link back to page 1.
 - [ ] **Each search adds a history entry.** Every settled search writes the URL with a new history entry, so Back steps through partial searches ("pri", "printer"). Write the search with `{ replace: true }`.
 
 ## Small points

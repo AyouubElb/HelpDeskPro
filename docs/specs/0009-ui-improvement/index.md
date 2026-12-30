@@ -191,8 +191,8 @@ Tracer Bullet: each slice is a complete visible improvement, on every page it to
 9. [x] `VITE_DEMO_LOGIN` and the two demo buttons, satisfies **AC-18**.
 
 **Slice 5: form warning and documents**
-10. [ ] The question before leaving the ticket form, satisfies **AC-19**.
-11. [ ] `DESIGN-SYSTEM.md`, removal of the HTML file and its links, README screenshots in `docs/screenshots/`, satisfies **AC-21**.
+10. [x] The question before leaving the ticket form, satisfies **AC-19**.
+11. [x] `DESIGN-SYSTEM.md`, removal of the HTML file and its links, README screenshots in `docs/screenshots/`, satisfies **AC-21**.
 
 Existing tests to adjust, because the page really changes: `TicketsPage.test.tsx` looks for a category cell, and `CustomersPage.test.tsx` lists five cells per row. Change what they look for, not what they protect.
 
@@ -218,6 +218,6 @@ Existing tests to adjust, because the page really changes: `TicketsPage.test.tsx
 
 ## Follow-up
 
-- [ ] `docs/IMPROVEMENTS.md`: tick the pagination, page out of range and unsaved changes items. Small fixes (18) keeps the rest.
+- [x] `docs/IMPROVEMENTS.md`: tick the pagination, page out of range and unsaved changes items. Small fixes (18) keeps the rest.
 - [ ] Live demo (4): set `VITE_DEMO_LOGIN` for the hosted build, decide what happens when visitors change or delete the shared demo data, and add the demo link and a short English intro to the README.
-- [ ] `/sync`: `client/AGENTS.md` (`Panel`, tables that become entries, `VITE_DEMO_LOGIN`, `matchMedia` in the tests).
+- [x] `/sync`: `client/AGENTS.md` (`Panel`, tables that become entries, `VITE_DEMO_LOGIN`, `matchMedia` in the tests).

@@ -1,6 +1,6 @@
 # HelpDeskPro — Design system « Registre »
 
-Ce document décrit l'apparence et le ton de chaque écran. **Référence visuelle** : ouvrir [DESIGN-SYSTEM.html](DESIGN-SYSTEM.html) dans un navigateur pour voir les couleurs, la typographie, les composants et les six écrans de référence, remplis avec les données du seed. Le front applique ce document.
+Ce document décrit l'apparence et le ton de chaque écran. Le front l'applique.
 
 **L'idée** : le registre du support, version moderne. Un fond de cahier ligné avec sa marge rouge, les titres imprimés en police monospace, les statuts tamponnés comme sur papier, des angles nets et une seule ombre « encre » sur ce que l'on presse.
 
@@ -18,10 +18,10 @@ Thème clair uniquement.
 | `pencil` | `#5C5F73` | Texte secondaire, statuts au repos |
 | `line` | `#E1E3EA` | Séparateurs de lignes, bordure des cartes |
 | `field` | `#8F92A6` | Bordure des champs au repos |
-| `main` | `#6050DC`, survol `#4F40C4`, teinte `#EEEBFD` | Bouton principal, menu actif, onglet actif, page courante, focus |
-| `main-text` | `#3F35B5` | Liens, petit texte dans la couleur principale, tampon « En cours » |
-| `ruling` | `main` à 9 %, une ligne toutes les 24 px | Les lignes du cahier |
-| `margin` | `#C63434` à 45 %, à 30 px du bord gauche | La marge rouge |
+| `main` | `#2B4FC2`, survol `#1F3D9E`, teinte `#E8EDFB` | Le bleu du stylo bille : bouton principal, menu actif, onglet actif, trait des cartes, focus. La teinte sert au survol des lignes de tableau |
+| `main-text` | `#2341A0` | Liens, petit texte dans la couleur principale, tampon « En cours » |
+| `ruling` | `main` à 10 %, une ligne toutes les 24 px | Les lignes du cahier |
+| `margin` | `#C63434` à 45 %, à 30 px du bord gauche | La marge rouge, à partir de 768 px |
 | `green` | `#13703F` | Terminé |
 | `red` | `#B42318` | À traiter maintenant, danger |
 
@@ -60,21 +60,22 @@ Les chiffres sont à chasse fixe (`tabular-nums`) dans les tableaux et les indic
 
 | Règle | Valeur |
 |---|---|
-| Densité | Champs de 36 px, lignes de tableau d'environ 37 px |
+| Densité | Champs de 36 px, lignes de tableau d'environ 54 px, sur deux lignes de texte |
 | Espacements | 4, 8, 12, 16, 24, 32 px, aucune valeur intermédiaire |
-| Angles | 4 px partout, 3 px sur les tampons ; rien d'arrondi ni en forme de pilule |
-| Traits | 1 px pour les lignes et les cartes ; 1,5 px pour les boutons, les champs et les tampons ; double trait sous les en-têtes de tableau |
-| Profondeur | Aucune ombre floue. Ombre encre décalée de 2 px sur le bouton principal (il s'enfonce au clic), de 3 à 4 px sur le panneau latéral, les dialogues, les notifications et la carte de connexion |
+| Angles | 4 px partout, 3 px sur les tampons, 6 px sur le cahier de connexion ; rien d'arrondi ni en forme de pilule |
+| Traits | 1 px pour les lignes et les cartes ; 1,5 px pour les boutons, les champs et les tampons ; double trait sous les en-têtes de tableau ; trait bleu de 1,5 px sous le titre d'une carte, d'un panneau ou d'un dialogue |
+| Profondeur | Aucune ombre floue. Ombre encre décalée de 2 px sur le bouton principal (il s'enfonce au clic), de 3 à 4 px sur le panneau latéral, les dialogues et les notifications. Le cahier de connexion montre l'épaisseur de ses pages |
 | Focus | Contour de 2 px dans la couleur principale, plus un halo teinté de 3 px autour des champs |
 | Lignes du cahier | Seulement sur le fond de page ; cartes, tableaux et formulaires sont posés dessus, en `card` |
 
 ## 4. Mise en page
 
-- **Menu à gauche**, 220 px : Tableau de bord, Tickets, Clients. En bas, le nom, le rôle (Admin ou Agent) et « Se déconnecter ». Pas de barre en haut.
-- **Chaque page commence de la même façon** : le contexte en petit, le titre, l'action principale à droite. L'action principale est le seul bouton violet de l'écran.
-- **Six pages** : connexion, tableau de bord, liste des tickets, fiche d'un ticket, liste des clients, fiche d'un client. La fiche d'un ticket montre le contenu à gauche (description, puis commentaires et activité en deux onglets) et le pilotage à droite (statut, demandeur, assignation, suivi SLA). La fiche d'un client montre ses coordonnées, puis ses tickets.
+- **Menu à gauche**, 220 px : Tableau de bord, Tickets, Clients, chacun avec son icône. En bas, les initiales, le nom, le rôle (Admin ou Agent) et « Se déconnecter ». Pas de barre en haut.
+- **Chaque page commence de la même façon** : le contexte en petit, le titre, l'action principale à droite. L'action principale est le seul bouton bleu de l'écran.
+- **Six pages** : connexion, tableau de bord, liste des tickets, fiche d'un ticket, liste des clients, fiche d'un client. La fiche d'un ticket montre le contenu à gauche (description, puis commentaires et activité en deux onglets) et le pilotage à droite (statut, assignation, demandeur, suivi SLA). Sous 1024 px, une seule colonne : statut, assignation, description, commentaires et activité, demandeur, suivi SLA. La fiche d'un client montre ses coordonnées, puis ses tickets.
 - **La création et la modification d'un ticket** s'ouvrent dans un panneau latéral au-dessus de la page ; **la création et la modification d'un client**, comme **les confirmations**, s'ouvrent dans un petit dialogue.
-- **Sur téléphone** : le menu passe au-dessus du contenu, les barres d'outils passent à la ligne, les tableaux défilent dans leur cadre.
+- **La page de connexion** est un cahier ouvert sur un fond bleu. La page de gauche montre à quoi sert l'application : la date, quatre exemples de tickets et un grand tampon « Résolu » qui se pose une fois. Elle reste plus discrète que le formulaire, à droite, et les lecteurs d'écran l'ignorent. Sous 900 px, elle devient une bande au-dessus du formulaire ; à partir de 1440 px, un stylo est posé à côté. Les boutons de démo, « Comme Admin » et « Comme Agent », sont secondaires et n'apparaissent que si la démo est activée.
+- **Sur téléphone (moins de 768 px)** : le menu est une barre fixée en bas, avec trois entrées (icône et libellé). Le logo, les initiales et « Se déconnecter » (une icône) tiennent sur une ligne en haut. Aucune page ne défile sur le côté.
 
 ## 5. Composants
 
@@ -82,17 +83,22 @@ Icônes : Phosphor, graisse regular.
 
 | Composant | Règle |
 |---|---|
-| Boutons | Principal (violet, ombre encre), secondaire (contour encre), danger (contour rouge ; fond rouge seulement pour le clic final d'une confirmation). Un bouton désactivé dit pourquoi juste en dessous : « Assignez un agent pour changer le statut. » Un bouton en cours d'action dit ce qu'il fait : « Création en cours » |
+| Boutons | Principal (bleu, ombre encre), secondaire (contour encre), danger (contour rouge ; fond rouge seulement pour le clic final d'une confirmation). Un bouton désactivé dit pourquoi juste en dessous : « Assignez un agent pour changer le statut. » Un bouton en cours d'action dit ce qu'il fait : « Création en cours » |
 | Champs | Libellé au-dessus ; aide ou erreur en dessous. Les messages d'erreur de l'API sont déjà en français et s'affichent tels quels |
+| Cartes | Une fiche : une petite icône et le titre, un trait bleu en dessous, puis le contenu. Un trait fin sépare les lignes « libellé, valeur ». Le trait de l'indicateur « En retard » devient rouge si son nombre dépasse 0 |
+| Initiales | Deux lettres dans un petit carré, devant le nom de la personne. Un ticket sans agent montre un carré en pointillés avec « ? » |
 | Tampons | Statut du ticket et retard SLA, colorés selon les familles du §1 |
 | Priorité | Trois barres de signal et le libellé, sans couleur |
 | Catégorie | Le libellé en texte simple, sans tampon ni couleur |
-| Tableau des tickets | Le titre ouvre la fiche ; le filtre de statut est en onglets ; la recherche, la catégorie, la priorité et l'agent sont au-dessus ; la pagination est en bas, 8 tickets par page |
+| Échéance | Le temps, pas seulement la date. En retard : le tampon et « de 1 j 4 h ». Dans les délais : « Dans 1 j 8 h » et la date en dessous. Terminé : « Respecté » ou « Dépassé ». Pointer la durée affiche la date complète |
+| Tableaux | Deux lignes par cellule : l'essentiel, puis le détail en petit. Toute la ligne ouvre la fiche, et le titre ou le nom reste un vrai lien. Sans la place pour les colonnes (moins de 830 px), chaque ligne devient une entrée |
+| Pagination | 7 places au plus : la première page, la dernière, la page courante et ses voisines, « … » pour le reste. Les deux flèches sont toujours là, désactivées aux extrémités. Sur téléphone : « Page 5 sur 50 » entre les deux flèches |
+| Tableau des tickets | Un trait rouge au bord gauche signale un ticket en retard ; le filtre de statut est en onglets ; la recherche, la catégorie, la priorité et l'agent sont au-dessus ; la pagination est en bas, 8 tickets par page |
 | Tableau de bord | Les chiffres en haut, puis « À traiter en priorité » à côté de « Charge par agent » (admin), et le graphique en dessous sur toute la largeur. Pour un agent, le graphique est à côté de la liste. Sur un téléphone, tout s'empile dans cet ordre |
-| Graphique | Deux barres par jour : créés (violet), puis résolus (vert à temps, rouge en retard au-dessus). Une légende nomme les trois couleurs ; pointer ou toucher un jour affiche ses chiffres ; « Voir les chiffres » ouvre le même contenu en tableau, du plus récent au plus ancien. Période de 7 ou 30 jours |
+| Graphique | Deux barres par jour : créés (bleu), puis résolus (vert à temps, rouge en retard au-dessus). Une légende nomme les trois couleurs ; pointer ou toucher un jour affiche ses chiffres ; « Voir les chiffres » ouvre le même contenu en tableau, du plus récent au plus ancien. Période de 7 ou 30 jours |
 | Activité | Du plus récent au plus ancien : l'auteur, son rôle, la date, une phrase (« a rouvert le ticket »), puis une ligne « ancien → nouveau » par champ. Une description modifiée se déplie avec « Voir ». 10 entrées par page |
 | Messages | Un succès apparaît en bas à droite pendant 5 secondes ; une erreur reste à côté du champ ou du bouton jusqu'à sa correction |
-| États | Vide : une phrase et une action. Chargement : des blocs gris à la forme du contenu. Échec : « Cette page n'a pas pu s'afficher » et « Réessayer » |
+| États | Vide : une phrase et une action. Page trop haute : « Cette page n'existe pas » et « Voir la première page », les filtres sont gardés. Chargement : des blocs gris à la forme du contenu. Échec : « Cette page n'a pas pu s'afficher » et « Réessayer » |
 
 ## 6. Rédaction
 
@@ -113,7 +119,7 @@ Icônes : Phosphor, graisse regular.
 | Marquer résolu | Ouvert ou En cours → Résolu | Terminer, Clôturer |
 | Rouvrir | Résolu → En cours | Réactiver |
 | Fermer le ticket | Résolu → Fermé, définitif | Archiver, Clôturer |
-| Annuler | Fermer un panneau ou un dialogue sans rien changer | Fermer (réservé au ticket) |
+| Annuler | Fermer un panneau ou un dialogue sans rien changer. Le formulaire de ticket demande d'abord « Abandonner la saisie ? » si quelque chose a été modifié | Fermer (réservé au ticket) |
 | Supprimer le ticket | Admin, ticket ouvert uniquement, après confirmation | Effacer |
 | Ajouter le commentaire | Publier un commentaire | Envoyer, Poster |
 

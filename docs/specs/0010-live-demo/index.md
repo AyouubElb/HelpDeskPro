@@ -5,7 +5,7 @@
 
 ## Summary
 
-The app goes online at `https://help-desk-pro.vercel.app`, on Vercel's free plan, next to the Neon database in Frankfurt. The React pages and the Express API share this one address, so the login cookie keeps working as it is. A push to `main` applies the new migrations and builds the new version, which goes online only once the GitHub checks are green. You reset the demo data by hand with the script you already have.
+The app goes online at `https://helpdeskpro-demo.vercel.app`, on Vercel's free plan, next to the Neon database in Frankfurt. The React pages and the Express API share this one address, so the login cookie keeps working as it is. A push to `main` applies the new migrations and builds the new version, which goes online only once the GitHub checks are green. You reset the demo data by hand with the script you already have.
 
 ## Rationale
 
@@ -19,7 +19,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 - As the developer, I want the link to look finished when I share it, so that people want to open it.
 
 **Acceptance criteria**:
-- **AC-1**: One address. `https://help-desk-pro.vercel.app` serves the client over HTTPS, and the same address under `/api` serves the API. Opening or reloading a deep link such as `/tickets?status=open` or `/tickets/<id>` shows that page, not a 404. An unknown path under `/api` still answers with the API's own JSON 404.
+- **AC-1**: One address. `https://helpdeskpro-demo.vercel.app` serves the client over HTTPS, and the same address under `/api` serves the API. Opening or reloading a deep link such as `/tickets?status=open` or `/tickets/<id>` shows that page, not a 404. An unknown path under `/api` still answers with the API's own JSON 404.
 - **AC-2**: Login works. Both demo buttons and the normal form log in. The `access_token` cookie is `HttpOnly`, `Secure` and `SameSite=Strict`. The dashboard, the ticket list, a new comment and logout work, and the comment is stored in Neon.
 - **AC-3**: Speed. After at least 15 minutes with no visitor, the login page is visible in 5 seconds or less, and a demo login then succeeds without an error or a second try. The measured times are written in `verify.md`.
 - **AC-4**: Region. The API runs in Frankfurt (`fra1`), the same city as Neon.
@@ -102,7 +102,7 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 |---|---|---|
 | server, build and run | `DATABASE_URL` | Vercel variable, Production, Secret: the same direct Neon URL as `server/.env.hosted` |
 | server, run | `JWT_SECRET` | Vercel variable, Production, Secret: new, from `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
-| server, run | `CLIENT_URL` | Vercel variable, Production: `https://help-desk-pro.vercel.app` |
+| server, run | `CLIENT_URL` | Vercel variable, Production: `https://helpdeskpro-demo.vercel.app` |
 | server, run | `NODE_ENV` | `production`, set by Vercel at run time. Never add it by hand: the build would then skip development packages, and it needs `prisma` |
 | server, run | `PORT` | default 3000 in `env.ts`; Vercel handles the listening |
 | client, build | `VITE_API_URL` | Vercel variable, Production: `/api` (same address, so no host) |
@@ -110,7 +110,7 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 | login limit, log line | visitor IP | `req.ip`, from `X-Forwarded-For`, which Vercel overwrites on each request |
 | seed | user ids | constants in `seed.ts` |
 | link card | title, sentence | title: `HelpDeskPro`; sentence: "Le registre du support : chaque demande, son agent, son échéance." (the login page's own sentence) |
-| link card | image and page address | `https://help-desk-pro.vercel.app/og.png` and `https://help-desk-pro.vercel.app/`, written in full since these tags need absolute addresses |
+| link card | image and page address | `https://helpdeskpro-demo.vercel.app/og.png` and `https://helpdeskpro-demo.vercel.app/`, written in full since these tags need absolute addresses |
 | release | the three checks | GitHub Actions jobs `server`, `client`, `e2e` |
 
 **Key invariants**:
@@ -129,7 +129,7 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 - **A migration fails**: the old version stays online. Follow the repair steps of spec [0003](../0003-hosted-database/index.md), then push again.
 - **A bad version is online**: use "Instant Rollback" in the Vercel dashboard, then fix. It does not undo a migration.
 - **The free limits are passed**: Vercel pauses the feature for up to 30 days. Expected use is far below them.
-- **The name `help-desk-pro` is refused**: use `helpdeskpro-demo`, and change `CLIENT_URL`, the link card, the README and this spec.
+- **The name `help-desk-pro` was refused** at the import (Vercel gave `help-desk-pro-rho`): the address is `helpdeskpro-demo.vercel.app`, set under Settings, Domains.
 
 **Security model**:
 - Anyone with the link can log in as the admin or an agent and change the demo data. This is the purpose of the demo. It must never hold real data.

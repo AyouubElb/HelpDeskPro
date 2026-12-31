@@ -62,7 +62,10 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
     "server": {
       "root": "server",
       "entrypoint": "src/server.ts",
-      "buildCommand": "npm run db:generate && npm run db:deploy"
+      "buildCommand": "npm run db:generate && npm run db:deploy",
+      "functions": {
+        "src/server.ts": { "includeFiles": "server/node_modules/swagger-ui-dist/*.{css,js,png}" }
+      }
     }
   },
   "rewrites": [
@@ -124,7 +127,7 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 - **The Services beta does not fit** (slice 1 cannot serve both parts): use Option 2 in [rationale.md](rationale.md), two linked projects, and update this spec first.
 - **Vercel does not build `src/server.ts` correctly** (types, `.js` imports or the generated Prisma client): add `npm run build` to `buildCommand` and set `entrypoint` to `dist/server.js`. If the client is generated too late, move `npm run db:generate` to an `installCommand` after `npm ci`.
 - **`NODE_ENV` is not `production` at run time** (the cookie has no `Secure`): add the variable, with `installCommand` set to `npm ci --include=dev`.
-- **Swagger has no styles** (its files come from `node_modules` and may be left out of the deploy): copy `swagger-ui.css`, `swagger-ui-bundle.js` and `swagger-ui-standalone-preset.js` from `swagger-ui-dist` to `server/public/api/docs/` in `buildCommand`; Vercel serves that folder itself. Ignore the copied folder in git.
+- **Swagger has no styles** (its files come from `node_modules`, and Vercel leaves out what the code does not import): `functions` in the `server` service packs them with `includeFiles`, a path written from the repo root. Copying them to `server/public/` does not work: Vercel ignores that folder for a service.
 - **The free plan refuses to wait for GitHub checks**: deploy at each push instead, note it in `verify.md`, and run `npm run check` before pushing. No deploy from GitHub Actions, since that needs a secret there.
 - **A migration fails**: the old version stays online. Follow the repair steps of spec [0003](../0003-hosted-database/index.md), then push again.
 - **A bad version is online**: use "Instant Rollback" in the Vercel dashboard, then fix. It does not undo a migration.

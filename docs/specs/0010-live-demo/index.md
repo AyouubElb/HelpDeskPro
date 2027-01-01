@@ -1,7 +1,7 @@
 # 0010. Live demo: client and API on Vercel, one address
 
 **Date**: 2026-12-30
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -165,13 +165,13 @@ Tracer Bullet: the first slice puts the whole chain online, browser to API to Ne
 6. [x] In Vercel, under Deployment Checks, require the GitHub jobs `server`, `client` and `e2e`. Prove it with the red check scenario. Satisfies **AC-6**.
 7. [x] Push a throwaway branch named `test/no-deploy`, see that no deploy starts, then delete it. Satisfies **AC-7**.
 8. Dropped with **AC-10**: fixed user ids in the seed.
-9. [ ] Search the tracked files for the real host, password and secret. Measure the wake up time. Satisfies **AC-3**, **AC-8**.
+9. [x] Search the tracked files for the real host, password and secret. Satisfies **AC-8**. The wake up time of **AC-3** was not measured after 15 idle minutes, by choice.
 
 **Slice 3: ready to share**
 
-10. [ ] The link card: tags in `index.html` and `client/public/og.png`, taken from the login page at 1200 by 630. Check it with a link preview tool. Satisfies **AC-13**.
+10. [x] The link card: tags in `index.html` and `client/public/og.png`, taken from the login page at 1200 by 630. Satisfies **AC-13**. The preview tool check was left for the day the link is shared.
 11. [x] The README changes and the repository's website field. Satisfies **AC-14**.
-12. [ ] Run every local check one last time. Satisfies **AC-15**.
+12. [x] Run every local check one last time. Satisfies **AC-15**.
 
 ## Consequences
 

@@ -28,12 +28,12 @@ Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en Type
 
 ## Documentation
 
-| Document                                                                                               | Contenu                                                                                                              |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| [docs/CONCEPTION.md](docs/CONCEPTION.md)                                                               | Modèle de données (ERD), clés primaires et étrangères, contraintes, index, règles métier, API et gestion des erreurs |
-| [server/prisma/migrations/…/migration.sql](server/prisma/migrations/20261013214935_init/migration.sql) | Script SQL de création de la base (tables, enums, clés, contraintes CHECK, index dont trigram)                       |
-| [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                                         | Design system de l'interface : couleurs, typographie, composants, rédaction                                          |
-| Swagger                                                                                                | [En ligne](https://helpdeskpro-demo.vercel.app/api/docs/), ou http://localhost:3000/api/docs une fois l'API lancée (JSON : `/api/docs.json`)                                      |
+| Document                                                                                               | Contenu                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [docs/CONCEPTION.md](docs/CONCEPTION.md)                                                               | Modèle de données (ERD), clés primaires et étrangères, contraintes, index, règles métier, API et gestion des erreurs                         |
+| [server/prisma/migrations/…/migration.sql](server/prisma/migrations/20261013214935_init/migration.sql) | Script SQL de création de la base (tables, enums, clés, contraintes CHECK, index dont trigram)                                               |
+| [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                                         | Design system de l'interface : couleurs, typographie, composants, rédaction                                                                  |
+| Swagger                                                                                                | [En ligne](https://helpdeskpro-demo.vercel.app/api/docs/), ou http://localhost:3000/api/docs une fois l'API lancée (JSON : `/api/docs.json`) |
 
 ## Stack
 
@@ -113,13 +113,13 @@ Les autres branches ne sont jamais déployées.
 
 Variables à définir dans Vercel, environnement Production :
 
-| Variable | Valeur |
-| --- | --- |
-| `DATABASE_URL` (secrète) | Connexion directe à Neon, sans `-pooler` |
-| `JWT_SECRET` (secrète) | Une valeur aléatoire, différente de celle en local |
-| `CLIENT_URL` | `https://helpdeskpro-demo.vercel.app` |
-| `VITE_API_URL` | `/api` |
-| `VITE_DEMO_LOGIN` | `true` |
+| Variable                 | Valeur                                             |
+| ------------------------ | -------------------------------------------------- |
+| `DATABASE_URL` (secrète) | Connexion directe à Neon, sans `-pooler`           |
+| `JWT_SECRET` (secrète)   | Une valeur aléatoire, différente de celle en local |
+| `CLIENT_URL`             | `https://helpdeskpro-demo.vercel.app`              |
+| `VITE_API_URL`           | `/api`                                             |
+| `VITE_DEMO_LOGIN`        | `true`                                             |
 
 Remettre les données de démo à zéro : `npm run db:seed:hosted` dans `server`, à faire de préférence avant de partager le lien.
 

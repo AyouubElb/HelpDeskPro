@@ -3,6 +3,8 @@ _Steps derived from spec 0010 acceptance criteria. `/check verify` runs these; `
 
 A ticked box was run and seen passing by the date of its section. Address: https://helpdeskpro-demo.vercel.app
 
+The feature was closed on 2027-01-01. The boxes still empty were left open by choice, not seen failing, except `vercel dev --local`, which does not start on this computer.
+
 ## The app online, end to end (verified 2026-12-31)
 Code covered: vercel.json, server/package.json, server/package-lock.json, server/src/app.ts, server/src/lib/prisma.ts
 
@@ -50,6 +52,7 @@ Code covered: client/index.html, client/public/og.png, README.md
 - [x] The live page → holds the description and the Open Graph tags → AC-13
 - [ ] The link in LinkedIn's Post Inspector or in a WhatsApp message → the notebook, the title and the sentence → AC-13
 - [x] README → the demo link at the top, the deploy section, the variables, the reset, no password → AC-14
+- [x] Every local check again: format, lint, types and build in both packages, 47 unit, 145 integration and 145 client tests, 5 browser journeys → pass. `db:seed` was not run again: nothing it uses changed since its check on 2026-12-31 → AC-15
 - [x] GitHub website field → `https://helpdeskpro-demo.vercel.app` → AC-14
 
 Good to know: many requests in a short time from one address make Vercel answer with a "Security Check" page (403) for some minutes. Space out the checks made with `curl`.

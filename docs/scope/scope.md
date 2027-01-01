@@ -124,7 +124,7 @@ Spec: [0010](../specs/0010-live-demo/index.md)
 - [x] Design it (spec): `/architect live demo`
 - [ ] Build it: `/develop live demo`
   - [x] The app online end to end: `vercel.json`, database pool and visitor address on the server, first deploy, login, Swagger (AC-1, AC-2, AC-4, AC-5, AC-8, AC-9, AC-11, AC-12)
-  - [ ] Safe releases and reset: wait for the GitHub checks, only `main`, fixed user ids, leak check, wake up time (AC-3, AC-6, AC-7, AC-8, AC-10)
+  - [ ] Safe releases and reset: wait for the GitHub checks, only `main`, leak check, wake up time (AC-3, AC-6, AC-7, AC-8)
   - [ ] Ready to share: link card, README, repository website, local checks unchanged (AC-13, AC-14, AC-15)
 - [ ] Verify it: `/check verify live demo`
 - [ ] Test it: `/test live demo`

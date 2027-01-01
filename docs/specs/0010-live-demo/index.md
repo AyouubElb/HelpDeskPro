@@ -28,7 +28,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 - **AC-7**: Only `main`. A push to any other branch, including one with a `/` in its name such as `dependabot/...`, creates no deploy.
 - **AC-8**: Secrets. `DATABASE_URL` and `JWT_SECRET` exist only in Vercel, as Secret variables for the Production environment. `JWT_SECRET` is a new random value, not the local one. No tracked file contains the Neon host, the password or the secret, and GitHub Actions still holds no secret.
 - **AC-9**: Visitor address. The API sees each visitor's real IP address: the request log line shows it, and a fake `X-Forwarded-For` header sent by the visitor does not change it. The login limit (10 failed tries in 15 minutes) therefore blocks one visitor, not everybody.
-- **AC-10**: Reset while in use. The three demo users keep the same ids each time the seed runs. A visitor logged in before `npm run db:seed:hosted` can still add a comment after it, without logging in again.
+- **AC-10**: Dropped on 2027-01-01. It asked for fixed user ids, so that a reset keeps open sessions. This is a demo with no real users: after a reset, a visitor who was logged in logs in again.
 - **AC-11**: API docs. `/api/docs` shows the full Swagger page online, with its styles, and `/api/docs.json` answers.
 - **AC-12**: Hidden from search. Every response, pages and API, carries `X-Robots-Tag: noindex`.
 - **AC-13**: Link card. The page has a French description and the Open Graph tags (the title, sentence and image that LinkedIn or WhatsApp show for a link). The image is a 1200 by 630 view of the login page, and opens at its full address.
@@ -45,7 +45,7 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 
 ## Feature design
 
-**Data model**: no change and no migration. The seed gives the three users fixed ids.
+**Data model**: no change and no migration.
 
 **`vercel.json`** (repo root, new):
 
@@ -143,12 +143,12 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 
 **Configuration required** (Vercel, Production only): `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, `VITE_API_URL`, `VITE_DEMO_LOGIN`. Nothing new in `env.ts` or the `.env.example` files.
 
-**Critical test scenarios** (by hand in a browser and with `curl`, once online; AC-10 is also a candidate for `/test`):
+**Critical test scenarios** (by hand in a browser and with `curl`, once online):
 - Happy path: open the link in a private window, click the Agent button, open a ticket, comment, reload, log out. Verifies **AC-1**, **AC-2**.
 - Wake up: wait 15 minutes, then time the first page and the login. Verifies **AC-3**.
 - Red check: push a throwaway failing test to `main`, see the old version stay, then revert. Verifies **AC-6**.
 - Wrong visitor address: send a login with a fake `X-Forwarded-For`, and read the log line. Verifies **AC-9**.
-- Reset: log in, run `db:seed:hosted`, add a comment. Verifies **AC-10**.
+- Reset: dropped with **AC-10**.
 - Permission: as the agent, a request to assign a ticket still gets 403. Verifies **AC-2**.
 
 ## Build plan
@@ -164,9 +164,9 @@ Tracer Bullet: the first slice puts the whole chain online, browser to API to Ne
 
 **Slice 2: safe releases and reset**
 
-6. [ ] In Vercel, under Deployment Checks, require the GitHub jobs `server`, `client` and `e2e`. Prove it with the red check scenario. Satisfies **AC-6**.
-7. [ ] Push a throwaway branch named `test/no-deploy`, see that no deploy starts, then delete it. Satisfies **AC-7**.
-8. [ ] Fixed user ids in the seed, then the reset scenario on Neon. Satisfies **AC-10**.
+6. [x] In Vercel, under Deployment Checks, require the GitHub jobs `server`, `client` and `e2e`. Prove it with the red check scenario. Satisfies **AC-6**.
+7. [x] Push a throwaway branch named `test/no-deploy`, see that no deploy starts, then delete it. Satisfies **AC-7**.
+8. Dropped with **AC-10**: fixed user ids in the seed.
 9. [ ] Search the tracked files for the real host, password and secret. Measure the wake up time. Satisfies **AC-3**, **AC-8**.
 
 **Slice 3: ready to share**
@@ -199,7 +199,7 @@ Tracer Bullet: the first slice puts the whole chain online, browser to API to Ne
 ## Follow-up
 
 - [ ] `vercel-services` and `vercel-functions` are not yet in root `AGENTS.md` `## Agent skills`. Snyk rated `vercel-functions` "Critical"; I read through its links and commands and found only Vercel's documentation and code examples. The Vercel MCP server belongs on the `Declined:` line.
-- [ ] `server/AGENTS.md` should record, once built: the migration rule (add first, remove later), the fixed user ids, `trust proxy`, and that a push to `main` changes Neon.
+- [ ] `server/AGENTS.md` should record, once built: the migration rule (add first, remove later), `trust proxy`, and that a push to `main` changes Neon.
 - [ ] A nightly automatic reset, if resetting by hand becomes a burden. Vercel can run a scheduled task.
 - [ ] The API's security headers (helmet) do not cover the client pages. Add them in `vercel.json` if the app ever holds real data.
 - [ ] A tab icon for the client: there is none today.

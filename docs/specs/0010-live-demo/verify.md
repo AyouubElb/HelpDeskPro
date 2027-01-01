@@ -1,4 +1,4 @@
-# Verify: live demo · spec 0010 · updated 2026-12-31
+# Verify: live demo · spec 0010 · updated 2027-01-01
 _Steps derived from spec 0010 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
 A ticked box was run and seen passing by the date of its section. Address: https://helpdeskpro-demo.vercel.app
@@ -20,7 +20,8 @@ On the live site:
 - [x] Session cookie → `HttpOnly`, `Secure`, `SameSite=Strict` → AC-2
 - [x] Agent button in a private window, a comment, reload → the comment is still there → AC-2
 - [x] An agent assigns a ticket → 403; a request from another site → 403 → AC-2
-- [ ] Admin button, and the normal form with an email and a password → log in → AC-2
+- [x] Admin button → logs in → AC-2
+- [ ] The normal form with an email and a password → logs in → AC-2
 - [x] `x-vercel-id` of the API answers → `fra1` → AC-4
 - [x] Build log → "No pending migrations to apply" → AC-5
 - [x] Login line in the Vercel log → the visitor's real address → AC-9
@@ -28,6 +29,18 @@ On the live site:
 - [x] `/api/docs/` → its style and both scripts arrive with the right types; `/api/docs.json` answers → AC-11
 - [x] Pages and API answers → `X-Robots-Tag: noindex` → AC-12
 - [x] GitHub checks `server`, `client` and `e2e` on the deployed version → green → AC-15
-- [x] The Neon host and password in the tracked files → not found → AC-8 (`JWT_SECRET` still to search)
+- [x] The Neon host and password in the tracked files → not found → AC-8
+
+## Safe releases and reset (started 2027-01-01)
+Setting covered: Vercel Deployment Checks on the GitHub jobs `server`, `client` and `e2e`
+
+- [x] Push to `main` with green checks → Vercel's build is ready first, waits for the three checks, then goes online → AC-6
+- [x] Push to `main` with a failing client test → Vercel reports "Checks for Deployment have failed" and the address still serves the old version; after the revert, the clean version goes online → AC-6
+- [x] Push of the branch `test/no-deploy` → the GitHub checks start, Vercel creates no deploy → AC-7
+- [x] Neon host and password, and the local `JWT_SECRET`, in the tracked files and in the whole Git history → not found → AC-8
+- [x] Every `JWT_SECRET` value in the tracked files → only examples and test values. The live one exists only in Vercel, so it cannot be searched from here → AC-8
+- [x] GitHub Actions → 0 secrets, 0 variables → AC-8
+- [ ] After at least 15 minutes with no visitor → the login page in 5 seconds or less, then a demo login on the first try → AC-3
+- AC-10 (open sessions survive a reset): dropped on 2027-01-01, this is a demo with no real users
 
 Good to know: many requests in a short time from one address make Vercel answer with a "Security Check" page (403) for some minutes. Space out the checks made with `curl`.

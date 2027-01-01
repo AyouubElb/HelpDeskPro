@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/AyouubElb/HelpDeskPro/actions/workflows/ci.yml/badge.svg)](https://github.com/AyouubElb/HelpDeskPro/actions/workflows/ci.yml)
 
+**[Essayer la démo en ligne](https://helpdeskpro-demo.vercel.app)** : connexion en un clic avec « Comme Admin » ou « Comme Agent ».
+
 Système de tickets support avec suivi des délais de résolution (SLA) : le personnel enregistre les demandes des clients, l'admin les répartit entre les agents, les agents les traitent, et chacun voit d'un coup d'œil ce qui est en retard.
 
 Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en TypeScript de bout en bout.
@@ -31,7 +33,7 @@ Application PERN : **PostgreSQL · Express · React (Vite) · Node.js**, en Type
 | [docs/CONCEPTION.md](docs/CONCEPTION.md)                                                               | Modèle de données (ERD), clés primaires et étrangères, contraintes, index, règles métier, API et gestion des erreurs |
 | [server/prisma/migrations/…/migration.sql](server/prisma/migrations/20261013214935_init/migration.sql) | Script SQL de création de la base (tables, enums, clés, contraintes CHECK, index dont trigram)                       |
 | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                                         | Design system de l'interface : couleurs, typographie, composants, rédaction                                          |
-| Swagger                                                                                                | http://localhost:3000/api/docs (JSON : `/api/docs.json`), une fois l'API lancée                                      |
+| Swagger                                                                                                | [En ligne](https://helpdeskpro-demo.vercel.app/api/docs/), ou http://localhost:3000/api/docs une fois l'API lancée (JSON : `/api/docs.json`)                                      |
 
 ## Stack
 
@@ -73,13 +75,9 @@ npm run dev               # application sur http://localhost:5173
 
 Le front doit tourner sur le port **5173** : c'est l'origine autorisée par l'API (`CLIENT_URL`, utilisée par CORS et par la protection CSRF).
 
-## Comptes de test
+## Rôles
 
-| Rôle  | E-mail                 | Mot de passe |
-| ----- | ---------------------- | ------------ |
-| Admin | admin@helpdeskpro.ma   | `Admin123!`  |
-| Agent | youssef@helpdeskpro.ma | `Agent123!`  |
-| Agent | sara@helpdeskpro.ma    | `Agent123!`  |
+Les boutons « Comme Admin » et « Comme Agent » de la page de connexion ouvrent une session en un clic, en ligne comme en local (`VITE_DEMO_LOGIN=true`).
 
 L'admin répartit les tickets (assignation) et peut tout faire ; un agent voit tous les tickets, modifie ceux qu'il a créés ou qui lui sont assignés, et change le statut de ses tickets assignés.
 
@@ -104,9 +102,30 @@ Les variables sont validées au démarrage : l'API refuse de démarrer si l'une 
 | `VITE_API_URL`    | `http://localhost:3000/api` | Adresse de l'API                                                                                                                      |
 | `VITE_DEMO_LOGIN` | `true`                      | Affiche les deux boutons de démo sur la page de connexion ; toute autre valeur les masque. À ne jamais activer avec de vraies données |
 
+## Déploiement de la démo
+
+Le front et l'API tournent sur **Vercel**, à la même adresse, et la base chez **Neon**. La configuration est dans [vercel.json](vercel.json).
+
+1. Un push sur `main` lance les trois vérifications GitHub (`server`, `client`, `e2e`) et le build Vercel, qui applique les migrations en attente sur Neon.
+2. La nouvelle version passe en ligne seulement si les trois vérifications sont vertes. Sinon, l'ancienne reste en place.
+
+Les autres branches ne sont jamais déployées.
+
+Variables à définir dans Vercel, environnement Production :
+
+| Variable | Valeur |
+| --- | --- |
+| `DATABASE_URL` (secrète) | Connexion directe à Neon, sans `-pooler` |
+| `JWT_SECRET` (secrète) | Une valeur aléatoire, différente de celle en local |
+| `CLIENT_URL` | `https://helpdeskpro-demo.vercel.app` |
+| `VITE_API_URL` | `/api` |
+| `VITE_DEMO_LOGIN` | `true` |
+
+Remettre les données de démo à zéro : `npm run db:seed:hosted` dans `server`, à faire de préférence avant de partager le lien.
+
 ## Base de données hébergée
 
-La démo en ligne utilise une base PostgreSQL gérée chez **Neon**. Le développement, les tests et la CI restent sur la base locale : seuls les trois scripts `*:hosted` ci dessous touchent Neon.
+La démo en ligne utilise une base PostgreSQL gérée chez **Neon**. Le développement, les tests et la CI restent sur la base locale : Neon n'est touché que par la démo en ligne (son API et son build) et par les trois scripts `*:hosted` ci dessous.
 
 **Créer `server/.env.hosted`** (ignoré par git, ne jamais le committer) :
 
@@ -128,7 +147,7 @@ Seul `DATABASE_URL` vient de ce fichier ; les autres variables restent lues dans
 
 > **Attention :** avec `dev:hosted`, tout ce que vous créez ou modifiez part dans la démo en ligne. `db:seed:hosted` efface tout et remet les données de démo.
 
-Seul `migrate deploy` s'exécute sur Neon : un changement de schéma se crée en local avec `db:migrate`, est committé, puis déployé avec `db:deploy:hosted`.
+Seul `migrate deploy` s'exécute sur Neon : un changement de schéma se crée en local avec `db:migrate`, est committé, puis appliqué par le build Vercel au push sur `main`. `db:deploy:hosted` fait la même chose à la main.
 
 Si `db:seed:hosted` échoue avec `P2028` juste après une période d'inactivité, il suffit de le relancer : le réveil de la base a dépassé le délai de 2 secondes accordé à la transaction.
 

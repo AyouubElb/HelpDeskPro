@@ -32,7 +32,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 - **AC-11**: API docs. `/api/docs` shows the full Swagger page online, with its styles, and `/api/docs.json` answers.
 - **AC-12**: Hidden from search. Every response, pages and API, carries `X-Robots-Tag: noindex`.
 - **AC-13**: Link card. The page has a French description and the Open Graph tags (the title, sentence and image that LinkedIn or WhatsApp show for a link). The image is a 1200 by 630 view of the login page, and opens at its full address.
-- **AC-14**: README. The demo link is at the top of the French README, and a short section says how the demo is deployed, which variables it needs and how to reset it. The GitHub repository's website field holds the link.
+- **AC-14**: README. The demo link is at the top of the French README, and a short section says how the demo is deployed, which variables it needs and how to reset it. It shows no password: the two demo buttons are enough. The GitHub repository's website field holds the link.
 - **AC-15**: Local work unchanged. `npm run dev`, `npm run check` in both packages, `npm run test:e2e` and the CI workflow work as before, and `npm run db:seed` still ends by itself.
 
 ## Decision
@@ -86,7 +86,6 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 | `server/src/lib/prisma.ts` | Create the `pg` `Pool` (the set of open database connections) here, with `idleTimeoutMillis: 5000`, call `attachDatabasePool(pool)` from `@vercel/functions`, then `new PrismaPg(pool, { disposeExternalPool: true })` |
 | `server/package.json` | Add `pg` and `@vercel/functions`, plus `@types/pg` for development |
 | `server/src/app.ts` | `app.set('trust proxy', 1)` when `NODE_ENV` is `production`: Express then reads the visitor's IP from the header that Vercel writes |
-| `server/prisma/seed.ts` | A fixed, valid UUID for each of the three users |
 | `client/index.html` | Description, Open Graph tags, `twitter:card` |
 | `client/public/og.png` | The link card image (the folder is new) |
 | `README.md` | See AC-14; also correct the sentence saying that only the three `*:hosted` scripts touch Neon |
@@ -111,8 +110,7 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 | client, build | `VITE_API_URL` | Vercel variable, Production: `/api` (same address, so no host) |
 | client, build | `VITE_DEMO_LOGIN` | Vercel variable, Production: `true` |
 | login limit, log line | visitor IP | `req.ip`, from `X-Forwarded-For`, which Vercel overwrites on each request |
-| seed | user ids | constants in `seed.ts` |
-| link card | title, sentence | title: `HelpDeskPro`; sentence: "Le registre du support : chaque demande, son agent, son échéance." (the login page's own sentence) |
+| link card | title, sentence | title: `HelpDeskPro`; sentence: "Gestion de tickets support avec suivi des délais. Démo en ligne, connexion en un clic." |
 | link card | image and page address | `https://helpdeskpro-demo.vercel.app/og.png` and `https://helpdeskpro-demo.vercel.app/`, written in full since these tags need absolute addresses |
 | release | the three checks | GitHub Actions jobs `server`, `client`, `e2e` |
 
@@ -172,7 +170,7 @@ Tracer Bullet: the first slice puts the whole chain online, browser to API to Ne
 **Slice 3: ready to share**
 
 10. [ ] The link card: tags in `index.html` and `client/public/og.png`, taken from the login page at 1200 by 630. Check it with a link preview tool. Satisfies **AC-13**.
-11. [ ] The README changes and the repository's website field. Satisfies **AC-14**.
+11. [x] The README changes and the repository's website field. Satisfies **AC-14**.
 12. [ ] Run every local check one last time. Satisfies **AC-15**.
 
 ## Consequences

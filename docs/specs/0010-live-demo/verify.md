@@ -43,4 +43,13 @@ Setting covered: Vercel Deployment Checks on the GitHub jobs `server`, `client` 
 - [ ] After at least 15 minutes with no visitor → the login page in 5 seconds or less, then a demo login on the first try → AC-3
 - AC-10 (open sessions survive a reset): dropped on 2027-01-01, this is a demo with no real users
 
+## Ready to share (started 2027-01-01)
+Code covered: client/index.html, client/public/og.png, README.md
+
+- [x] `/og.png` at its full address → the 1200 by 630 image, identical to the file in the repo → AC-13
+- [x] The live page → holds the description and the Open Graph tags → AC-13
+- [ ] The link in LinkedIn's Post Inspector or in a WhatsApp message → the notebook, the title and the sentence → AC-13
+- [x] README → the demo link at the top, the deploy section, the variables, the reset, no password → AC-14
+- [x] GitHub website field → `https://helpdeskpro-demo.vercel.app` → AC-14
+
 Good to know: many requests in a short time from one address make Vercel answer with a "Security Check" page (403) for some minutes. Space out the checks made with `curl`.

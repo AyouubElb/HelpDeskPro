@@ -156,24 +156,24 @@ Host both packages in one Vercel project on the free Hobby plan, described by a 
 Tracer Bullet: the first slice puts the whole chain online, browser to API to Neon, and tests the beta at once. The next ones make it safe, then ready to share.
 
 **Slice 1: the app online, end to end**
-1. Server: the attached pool in `prisma.ts`, its packages, and `trust proxy`. Run the server checks, and see that `npm run db:seed` still ends by itself. Satisfies **AC-9**, **AC-15**.
-2. Write `vercel.json`. Try it on your computer with `npx vercel dev --local`: the login page, a deep link and `/api/docs.json`. If this command does not work on Windows, go to the next step. Satisfies **AC-1**, **AC-4**, **AC-12**.
-3. In Vercel (your steps): create the account with GitHub and two factor login, on the Hobby plan and without a card. Commit and push, then import the repo as `help-desk-pro`. On the import screen, before the first deploy, enter the five variables; keep them for Production only. Satisfies **AC-1**, **AC-8**.
-4. First deploy: read the build log (Prisma client, "No pending migrations"), then run the happy path. Apply the matching fallback if a part fails. Satisfies **AC-1**, **AC-2**, **AC-5**.
-5. Check the region, the cookie, the visitor IP in the log, Swagger and the `noindex` header. Satisfies **AC-2**, **AC-4**, **AC-9**, **AC-11**, **AC-12**.
+1. [x] Server: the attached pool in `prisma.ts`, its packages, and `trust proxy`. Run the server checks, and see that `npm run db:seed` still ends by itself. Satisfies **AC-9**, **AC-15**.
+2. [x] Write `vercel.json`. Try it on your computer with `npx vercel dev --local`: the login page, a deep link and `/api/docs.json`. If this command does not work on Windows, go to the next step. Satisfies **AC-1**, **AC-4**, **AC-12**.
+3. [x] In Vercel (your steps): create the account with GitHub and two factor login, on the Hobby plan and without a card. Commit and push, then import the repo as `help-desk-pro`. On the import screen, before the first deploy, enter the five variables; keep them for Production only. Satisfies **AC-1**, **AC-8**.
+4. [x] First deploy: read the build log (Prisma client, "No pending migrations"), then run the happy path. Apply the matching fallback if a part fails. Satisfies **AC-1**, **AC-2**, **AC-5**.
+5. [x] Check the region, the cookie, the visitor IP in the log, Swagger and the `noindex` header. Satisfies **AC-2**, **AC-4**, **AC-9**, **AC-11**, **AC-12**.
 
 **Slice 2: safe releases and reset**
 
-6. In Vercel, under Deployment Checks, require the GitHub jobs `server`, `client` and `e2e`. Prove it with the red check scenario. Satisfies **AC-6**.
-7. Push a throwaway branch named `test/no-deploy`, see that no deploy starts, then delete it. Satisfies **AC-7**.
-8. Fixed user ids in the seed, then the reset scenario on Neon. Satisfies **AC-10**.
-9. Search the tracked files for the real host, password and secret. Measure the wake up time. Satisfies **AC-3**, **AC-8**.
+6. [ ] In Vercel, under Deployment Checks, require the GitHub jobs `server`, `client` and `e2e`. Prove it with the red check scenario. Satisfies **AC-6**.
+7. [ ] Push a throwaway branch named `test/no-deploy`, see that no deploy starts, then delete it. Satisfies **AC-7**.
+8. [ ] Fixed user ids in the seed, then the reset scenario on Neon. Satisfies **AC-10**.
+9. [ ] Search the tracked files for the real host, password and secret. Measure the wake up time. Satisfies **AC-3**, **AC-8**.
 
 **Slice 3: ready to share**
 
-10. The link card: tags in `index.html` and `client/public/og.png`, taken from the login page at 1200 by 630. Check it with a link preview tool. Satisfies **AC-13**.
-11. The README changes and the repository's website field. Satisfies **AC-14**.
-12. Run every local check one last time. Satisfies **AC-15**.
+10. [ ] The link card: tags in `index.html` and `client/public/og.png`, taken from the login page at 1200 by 630. Check it with a link preview tool. Satisfies **AC-13**.
+11. [ ] The README changes and the repository's website field. Satisfies **AC-14**.
+12. [ ] Run every local check one last time. Satisfies **AC-15**.
 
 ## Consequences
 
